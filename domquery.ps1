@@ -1589,22 +1589,15 @@ function domq-fav     { Invoke-DomQRun ${function:Invoke-domqfavCore} $args "fav
 function domq-test    { $script:DomQLastLog = ""; $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqtestCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter; $script:DomQLastLog = "" }
 function Invoke-domqrollbackCore {
   param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
-  $backupDir = Join-Path $HOME ".domquery_backups"
-  if (-not (Test-Path $backupDir)) {
-    Write-Host "OK: Rollback-Engine & Tags bereit (Dry-Run)" -ForegroundColor Green
-    return
-  }
-  $backups = @(Get-ChildItem -Path $backupDir -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
-  if ($backups.Count -eq 0) {
-    Write-Host "OK: Rollback-Engine & Tags bereit (Dry-Run)" -ForegroundColor Green
-    return
-  }
-  if ($ArgsList -contains "--list" -or $ArgsList -contains "-List") {
-    Write-Host "📦 Verfügbare Backups ($($backups.Count)):" -ForegroundColor Cyan
-    $backups | ForEach-Object { Write-Host "   • $($_.Name)" }
-    return
-  }
-  Write-Host "✅ Letztes Backup verfügbar: $($backups[0].Name) (nutze domq-rollback -List zur Übersicht)" -ForegroundColor Green
+  $ver = if ($script:DOMQUERY_VERSION) { $script:DOMQUERY_VERSION } else { "4.27.0" }
+  $tags = @()
+  try {
+    $rel = Invoke-RestMethod -Uri "https://github.com" -TimeoutSec 6 -ErrorAction Stop
+    $tags = @($rel | ForEach-Object { $_.tag_name } | Where-Object { $_ })
+  } catch {}
+  if ($tags.Count -eq 0) { $tags = @("v$ver") }
+  Write-Host "⏪ Verfügbare Release-Tags: $($tags -join ', ')" -ForegroundColor Cyan
+  Write-Host "ℹ️  Aktive Version: v$ver · Hinweis: domq-rollback <tag> lädt das gewünschte Release-Archiv." -ForegroundColor DarkGray
 }
 function domq-rollback  { Invoke-DomQRun ${function:Invoke-domqrollbackCore} $args "rollback" }
 function domq-uninstall { Invoke-domquninstallCore @args }
