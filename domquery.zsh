@@ -1914,7 +1914,7 @@ _domq_live_test_core() {
   done
   echo ""
   echo "🎬 Live-Test abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen."
-  (( fail > 0 )) && echo "❌ Fehlgeschlagene Live-Szenarien (${fail}): ${(j:, :)failed_live}"
+  if [ "$fail" -gt 0 ]; then local _fl="" _fi; for _fi in "${failed_live[@]}"; do _fl="${_fl:+$_fl, }$_fi"; done; echo "❌ Fehlgeschlagene Live-Szenarien (${fail}): ${_fl}"; fi
   [ "$fail" -eq 0 ] && return 0 || return 1
 }
 
@@ -1984,7 +1984,7 @@ local outdir="$HOME/_/DomQuery"
 
   echo "" | tee -a "$testlog"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
-  (( fail > 0 )) && echo "❌ Fehlgeschlagene Tests (${fail}): ${(j:, :)failed_tests}" | tee -a "$testlog"
+  if [ "$fail" -gt 0 ]; then local _ft="" _fi; for _fi in "${failed_tests[@]}"; do _ft="${_ft:+$_ft, }$_fi"; done; echo "❌ Fehlgeschlagene Tests (${fail}): ${_ft}" | tee -a "$testlog"; fi
   local tv="v2.9.2"; [[ -f "$HOME/.domquery/VERSION" ]] && tv="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
   echo "🌐 MKIT-DomQuery ${tv} · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" >> "$testlog"
   echo "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" >> "$testlog"
