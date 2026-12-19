@@ -1860,19 +1860,19 @@ function domq-diff {
     if (-not (Test-Path $snapDir)) { New-Item -ItemType Directory -Path $snapDir -Force | Out-Null }
     if ($Watch) {
         $favFile = Join-Path $env:USERPROFILE "_\DomQuery\favorites.txt"
-        if (-not (Test-Path $favFile)) { Write-Host "Watchlist ist leer." -ForegroundColor Yellow; Write-DomqFooter; return }
+        if (-not (Test-Path $favFile)) { Write-Host "Watchlist ist leer." -ForegroundColor Yellow; Show-DomQFooter; return }
         Get-Content $favFile | ForEach-Object {
             $d = ($_ -split "\s+")[0].Trim()
             if ($d -and -not $d.StartsWith("#")) { domq-diff -Domain $d }
         }
-        Write-DomqFooter
+        Show-DomQFooter
         return
     }
-    if (-not $Domain) { Write-Host "Verwendung: domq-diff <domain.tld> [-Reset] [-Watch]" -ForegroundColor Yellow; Write-DomqFooter; return }
+    if (-not $Domain) { Write-Host "Verwendung: domq-diff <domain.tld> [-Reset] [-Watch]" -ForegroundColor Yellow; Show-DomQFooter; return }
     $safe = $Domain -replace "[^a-zA-Z0-9.-]", "_"
     $snapFile = Join-Path $snapDir "$safe.txt"
-    if ($Reset -and (Test-Path $snapFile)) { Remove-Item $snapFile -Force; Write-Host "Snapshot fuer $Domain zurueckgesetzt." -ForegroundColor Cyan; Write-DomqFooter; return }
-    $cur = (domq-info $Domain -NoLog | Out-String).Trim()
+    if ($Reset -and (Test-Path $snapFile)) { Remove-Item $snapFile -Force; Write-Host "Snapshot fuer $Domain zurueckgesetzt." -ForegroundColor Cyan; Show-DomQFooter; return }
+    $cur = (Invoke-domqinfoCore $Domain | Out-String).Trim()
     if (-not (Test-Path $snapFile)) {
         Set-Content -Path $snapFile -Value $cur -Encoding UTF8
         Write-Host "Erst-Snapshot gespeichert: $Domain" -ForegroundColor Green
@@ -1885,7 +1885,7 @@ function domq-diff {
             Set-Content -Path $snapFile -Value $cur -Encoding UTF8
         }
     }
-    Write-DomqFooter
+    Show-DomQFooter
 }
 
 function domq-expire {
