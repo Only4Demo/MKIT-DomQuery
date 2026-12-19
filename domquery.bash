@@ -1274,7 +1274,7 @@ _domq_release_core() {
   # Paketmanager-Taps (Homebrew Silicon & MacPorts Intel) automatisch aktualisieren
   local vnum="${ver#v}"
   local tb="/tmp/mkit-domquery-${ver}.tar.gz"
-  local gh_base="https://" "github.com"
+  local gh_base="https://github.com"
   if curl -fsSL "${gh_base}/Only4Demo/MKIT-DomQuery/archive/refs/tags/${ver}.tar.gz" -o "$tb" 2>/dev/null; then
     local sha=$(shasum -a 256 "$tb" | awk "{print \$1}")
     local sz=$(wc -c < "$tb" | tr -d " ")
