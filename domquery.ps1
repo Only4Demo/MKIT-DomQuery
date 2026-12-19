@@ -1354,7 +1354,7 @@ function Invoke-domqlivetestCore {
                 "domq-diff"      { $r = $(domq-diff "domquery.de" -Reset; domq-diff "domquery.de") 6>&1 | Out-String; $r }
                 "domq-dns"       { $r = Invoke-domqdnsCore -Audit "domquery.de" 6>&1 | Out-String; if ($r -notmatch "SPF:" -or $r -notmatch "Web-Header:") { throw "Audit-Score fehlt" }; $r }
                 "domq-dpma"      { $r = Invoke-domqdpmaCore "domquery" 6>&1 | Out-String; if ($r -notmatch "DPMA") { throw "DPMA fehlt" }; $r }
-                "domq-expire"    { Invoke-domqexpireCore 60 6>&1 | Out-String }
+                "domq-expire"    { domq-expire 60 6>&1 | Out-String }
                 "domq-export"    { $r = domq-export html { Invoke-domqdeCore "domquery.de" } 6>&1 | Out-String; if ($r -match "Export gespeichert:\s*(.+)$") { $ef = $Matches[1].Trim(); if (Test-Path $ef) { Remove-Item $ef -Force } }; $r }
                 "domq-fav"       { Invoke-domqfavCore "add" "mkit-live-fav99.li" -NoLog; $r = Invoke-domqfavCore "list" -NoLog 6>&1 | Out-String; Invoke-domqfavCore "del" "mkit-live-fav99.li" -NoLog; if ($r -notmatch "mkit-live-fav99\.li") { throw "Favorit fehlt" }; $r }
                 "domq-file"      { $tf = [System.IO.Path]::GetTempFileName(); Set-Content $tf @("domquery.de","mkit-live-file99.li") -Encoding UTF8; try { $r = domq-file $tf -NoLog 6>&1 | Out-String } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue }; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
@@ -1362,10 +1362,10 @@ function Invoke-domqlivetestCore {
                 "domq-help"      { $r = Invoke-domqhelpCore 6>&1 | Out-String; if ($r -notmatch "31 Befehle") { throw "31 Befehle fehlt" }; $r }
                 "domq-history"   { Invoke-domqhistoryCore 3 6>&1 | Out-String }
                 "domq-info"      { $r = Invoke-domqinfoCore "domquery.de" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
-                "domq-matrix"    { $r = Invoke-domqmatrixCore -Sort "score" "domquery" "mkitdemo99" -Tlds "de,li" 6>&1 | Out-String; if ($r -notmatch "domquery") { throw "domquery fehlt" }; $r }
+                "domq-matrix"    { $r = Invoke-domqmatrixCore "domquery" "mkitdemo99" -Tlds "de,li" 6>&1 | Out-String; if ($r -notmatch "domquery") { throw "domquery fehlt" }; $r }
                 "domq-price"     { $r = Invoke-domqpriceCore "de" "com" "eu" 6>&1 | Out-String; if ($r -notmatch "EUR|€") { throw "Preis fehlt" }; $r }
-                "domq-release"   { if (-not (Get-Command Invoke-domqreleaseCore -ErrorAction SilentlyContinue)) { throw "Funktion fehlt" }; "OK: Release-Pipeline bereit (Dry-Run)" }
-                "domq-rollback"  { $r = Invoke-domqrollbackCore 6>&1 | Out-String; if ($r -notmatch "v4\.") { throw "Tags fehlen" }; $r }
+                "domq-release"   { if (-not (Get-Command domq-release -ErrorAction SilentlyContinue)) { throw "Funktion fehlt" }; "OK: Release-Pipeline bereit (Dry-Run)" }
+                "domq-rollback"  { $r = domq-rollback 6>&1 | Out-String; if ($r -notmatch "v4\.") { throw "Tags fehlen" }; $r }
                 "domq-set"       { $r = Invoke-domqsetCore -Dach "domquery" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-social"    { $r = Invoke-domqsocialCore "domquery" 6>&1 | Out-String; if ($r -notmatch "GitHub") { throw "GitHub fehlt" }; $r }
                 "domq-ssl"       { $r = Invoke-domqsslCore -Audit "domquery.de" 6>&1 | Out-String; if ($r -notmatch "TLS|SSL") { throw "SSL fehlt" }; $r }
@@ -1587,7 +1587,7 @@ function domq-file    { Invoke-DomQRun ${function:Invoke-domqfileCore} $args "fi
 function domq-gen     { Invoke-DomQRun ${function:Invoke-domqgenCore} $args "gen" }
 function domq-fav     { Invoke-DomQRun ${function:Invoke-domqfavCore} $args "fav" }
 function domq-test    { $script:DomQLastLog = ""; $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqtestCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter; $script:DomQLastLog = "" }
-function domq-rollback  { Invoke-DomQRun ${function:Invoke-domqrollbackCore} $args "rollback" }
+function domq-rollback  { Invoke-DomQRun ${function:domq-rollback} $args "rollback" }
 function domq-uninstall { Invoke-domquninstallCore @args }
 function domq-update  { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqupdateCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
 function domq-help    { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqhelpCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
