@@ -1333,15 +1333,15 @@ function Invoke-domqmatrixCore {
 
 # 10a. Live-Test-Szenarien für alle 31 Befehle (domq-test -Live [befehl|-All|-List])
 function Invoke-domqlivetestCore {
-    param([string]$Mode = "-List")
+    param([string[]]$Mode = @("-List"))
     $cmds = @("domq-all","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-matrix","domq-price","domq-release","domq-rollback","domq-set","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
-    if ($Mode -in @("-List","--list","list","")) {
+    if ($Mode.Count -eq 1 -and $Mode[0] -in @("-List","--list","list","")) {
         Write-Host "🎬 Verfügbare Live-Test-Szenarien (31 Befehle):" -ForegroundColor Cyan
-        Write-Host "   Verwendung: domq-test -Live <befehl>  oder  domq-test -Live -All" -ForegroundColor Yellow
+        Write-Host "   Verwendung: domq-test -Live <befehl1> [befehl2 ...]  oder  domq-test -Live -All" -ForegroundColor Yellow
         $cmds | ForEach-Object { Write-Host "   • $_" }
         return
     }
-    $targets = if ($Mode -in @("-All","--all","all")) { $cmds } else { @($(if ($Mode -notlike "domq-*") { "domq-$Mode" } else { $Mode })) }
+    $targets = if ($Mode.Count -eq 1 -and $Mode[0] -in @("-All","--all","all")) { $cmds } else { @($Mode | ForEach-Object { if ($_ -notlike "domq-*") { "domq-$_" } else { $_ } }) }
     $ok = 0; $fail = 0; $failedLive = [System.Collections.Generic.List[string]]::new()
     foreach ($c in $targets) {
         Write-Host ""; Write-Host "🎬 LIVE-SZENARIO: $c" -ForegroundColor Cyan
@@ -1394,7 +1394,7 @@ function Invoke-domqlivetestCore {
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
 function Invoke-domqtestCore {
     param([string]$TestDomain = "meinefirma")
-    if ($TestDomain -in @('--live','-live','-Live')) { Invoke-domqlivetestCore ($args | Select-Object -First 1); return }
+    if ($TestDomain -in @('--live','-live','-Live')) { Invoke-domqlivetestCore $args; return }
     $baseName = ($TestDomain -split "\.")[0]
     if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "meinefirma" }
 $outDir = Join-Path $env:USERPROFILE "_\DomQuery"

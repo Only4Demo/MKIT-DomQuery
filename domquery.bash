@@ -1849,7 +1849,7 @@ _domq_live_test_core() {
   local cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$mode" == "--list" || "$mode" == "list" || -z "$mode" ]]; then
     echo "🎬 Verfügbare Live-Test-Szenarien (31 Befehle):"
-    echo "   Verwendung: domq-test --live <befehl>  oder  domq-test --live --all"
+    echo "   Verwendung: domq-test --live <befehl1> [befehl2 ...]  oder  domq-test --live --all"
     printf "   • %s\n" "${cmds[@]}"
     return 0
   fi
@@ -1858,8 +1858,8 @@ _domq_live_test_core() {
   if [[ "$mode" == "--all" || "$mode" == "all" ]]; then
     targets=("${cmds[@]}")
   else
-    [[ "$mode" != domq-* ]] && mode="domq-${mode}"
-    targets=("$mode")
+    local _arg
+    for _arg in "$@"; do [[ "$_arg" != domq-* ]] && _arg="domq-${_arg}"; targets+=("$_arg"); done
   fi
   local ok=0 fail=0
   local failed_tests=() c out tf ef
