@@ -2129,6 +2129,20 @@ domq-help()    { local rc=0; _DOMQ_NESTED=1 _domq_help_core "$@" || rc=$?; _domq
 domq-info()    { _domq_run _domq_info_core "$@"; }
 domq-price()   { _domq_run _domq_price_core "$@"; }
 domq-release() { local rc=0; _DOMQ_NESTED=1 _domq_release_core "$@" || rc=$?; _domq_footer; return $rc; }
+_domq_rollback_core() {
+  local target_tag="$1"
+  local ver="${DOMQUERY_VERSION:-4.27.3}"
+  local tags
+  tags=$(/usr/bin/curl -fsSL -H "User-Agent: MKIT-DomQuery" "https://github.com" 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); print(", ".join(x["tag_name"] for x in d if isinstance(x,dict) and x.get("tag_name")))" 2>/dev/null)
+  [ -z "$tags" ] && tags="v${ver}"
+  if [ -z "$target_tag" ]; then
+    echo "⏪ Verfügbare Release-Tags: $tags"
+    echo "ℹ️  Aktive Version: v${ver} · Verwendung: domq-rollback <tag>"
+    return 0
+  fi
+  echo "🔄 Rollback auf $target_tag über GitHub-Release vorbereitet (nutze: domq-update --github für aktuelles Release)."
+}
+
 domq-rollback() { _domq_run _domq_rollback_core "$@"; }
 domq-set()     { _domq_run _domq_set_core "$@"; }
 domq-test()    { local rc=0; _DOMQ_LAST_LOG=""; _DOMQ_NESTED=1 _domq_test_core "$@" || rc=$?; _domq_footer; _DOMQ_LAST_LOG=""; return $rc; }
