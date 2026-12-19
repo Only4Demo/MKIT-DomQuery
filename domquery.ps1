@@ -481,6 +481,7 @@ function Invoke-domqpriceCore {
 
 function Invoke-domqdnsCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
+    $auditMode = $false; $Domains = @($Domains | Where-Object { if ($_ -match '^(?i)--?audit$') { $auditMode = $true; $false } else { $true } })
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-dns <domain1.tld> [domain2 ...]"; return }
     $idn = New-Object System.Globalization.IdnMapping
     foreach ($d in $Domains) {
@@ -1125,7 +1126,7 @@ function Invoke-domqtypoCore {
 }
 function Invoke-domqwhoisCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
-    $rawMode = $false; $domains = @()
+    $rawMode = $false; $expiryMode = $false; $domains = @()
     foreach ($a in $ArgsList) {
         if ($a -match '^(?i)--?raw$') { $rawMode = $true }
         elseif ($a) { $domains += $a }
@@ -1349,7 +1350,7 @@ function Invoke-domqlivetestCore {
                 "domq-check"     { $r = domq-check domquery -Audit 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-combo"     { $r = Invoke-domqcomboCore "mkit,demo" "cloud" "li" 6>&1 | Out-String; if ($r -notmatch "mkitcloud\.li") { throw "mkitcloud.li fehlt" }; $r }
                 "domq-de"        { $r = Invoke-domqdeCore "domquery.de" 6>&1 | Out-String; if ($r -notmatch "BELEGT") { throw "BELEGT erwartet" }; $r }
-                "domq-diff"      { $r = $(Invoke-domqdiffCore "domquery.de" -Reset; Invoke-domqdiffCore "domquery.de") 6>&1 | Out-String; $r }
+                "domq-diff"      { $r = $(domq-diff "domquery.de" -Reset; domq-diff "domquery.de") 6>&1 | Out-String; $r }
                 "domq-dns"       { $r = Invoke-domqdnsCore -Audit "domquery.de" 6>&1 | Out-String; if ($r -notmatch "SPF:" -or $r -notmatch "Web-Header:") { throw "Audit-Score fehlt" }; $r }
                 "domq-dpma"      { $r = Invoke-domqdpmaCore "domquery" 6>&1 | Out-String; if ($r -notmatch "DPMA") { throw "DPMA fehlt" }; $r }
                 "domq-expire"    { Invoke-domqexpireCore 60 6>&1 | Out-String }
@@ -1453,8 +1454,8 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-stats" { Invoke-domqstatsCore }
     Invoke-SingleTest "domq-dns (-Audit)" { Invoke-domqdnsCore -Audit "$baseName.de" }
     Invoke-SingleTest "domq-ssl (-Audit)" { Invoke-domqsslCore -Audit "$baseName.de" }
-    Invoke-SingleTest "domq-diff ($baseName.de)" { Invoke-domqdiffCore "$baseName.de" -Reset }
-    Invoke-SingleTest "domq-diff (-Watch)" { Invoke-domqdiffCore -Watch }
+    Invoke-SingleTest "domq-diff ($baseName.de)" { domq-diff "$baseName.de" -Reset }
+    Invoke-SingleTest "domq-diff (-Watch)" { domq-diff -Watch }
     Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
     Invoke-SingleTest "domq-whois (-Expiry)" { Invoke-domqwhoisCore -Expiry "$baseName.de" }
     Invoke-SingleTest "domq-matrix (-Sort score)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de" -Sort "score" }
@@ -1596,6 +1597,7 @@ function domq-check {
     [Parameter(Position=0)][string]$Name,
     [switch]$Social,
     [switch]$Typo,
+    [switch]$Audit,
     [switch]$Full
   )
   if ($Full) { $Social = $true; $Typo = $true }
