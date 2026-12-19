@@ -1126,6 +1126,7 @@ function Invoke-domqtypoCore {
 }
 function Invoke-domqwhoisCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $expiryMode = $false; $ArgsList = @($ArgsList | Where-Object { if ($_ -match '^(?i)--?expiry$') { $expiryMode = $true; $false } else { $true } })
     $rawMode = $false; $expiryMode = $false; $domains = @()
     foreach ($a in $ArgsList) {
         if ($a -match '^(?i)--?raw$') { $rawMode = $true }
@@ -1854,7 +1855,7 @@ Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
 
 function domq-diff {
     param([string]$Domain, [switch]$Reset, [switch]$Watch)
-    Write-DomqHeader "domq-diff"
+    Write-Host "▶ domq-diff" -ForegroundColor Cyan
     $snapDir = Join-Path $env:USERPROFILE "_\DomQuery\snapshots"
     if (-not (Test-Path $snapDir)) { New-Item -ItemType Directory -Path $snapDir -Force | Out-Null }
     if ($Watch) {
