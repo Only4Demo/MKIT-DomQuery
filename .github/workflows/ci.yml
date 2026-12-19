@@ -41,9 +41,14 @@ jobs:
           fi
 
       - name: Smoke-Test domq-expire (CLI & JSON)
-        shell: zsh {0}
+        shell: bash
         run: |
-          source ./domquery.zsh
+          shopt -s expand_aliases
+          if command -v zsh >/dev/null 2>&1; then
+            source ./domquery.zsh
+          else
+            source ./domquery_linux.bash
+          fi
           domq-expire --help | python3 -c 'import sys; assert "domq-expire" in sys.stdin.read()'
           TMP_FAV=$(mktemp)
           DOMQUERY_FAV_FILE="$TMP_FAV" domq-expire --json | python3 -c 'import sys, json; d=json.load(sys.stdin); assert d["command"]=="domq-expire" and "notice" in d'
