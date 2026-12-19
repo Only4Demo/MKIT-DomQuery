@@ -1587,7 +1587,26 @@ function domq-file    { Invoke-DomQRun ${function:Invoke-domqfileCore} $args "fi
 function domq-gen     { Invoke-DomQRun ${function:Invoke-domqgenCore} $args "gen" }
 function domq-fav     { Invoke-DomQRun ${function:Invoke-domqfavCore} $args "fav" }
 function domq-test    { $script:DomQLastLog = ""; $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqtestCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter; $script:DomQLastLog = "" }
-function domq-rollback  { Invoke-DomQRun ${function:domq-rollback} $args "rollback" }
+function Invoke-domqrollbackCore {
+  param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+  $backupDir = Join-Path $HOME ".domquery_backups"
+  if (-not (Test-Path $backupDir)) {
+    Write-Host "ℹ️  Kein Backup-Verzeichnis unter $backupDir vorhanden (Rollback bereit)." -ForegroundColor Yellow
+    return
+  }
+  $backups = @(Get-ChildItem -Path $backupDir -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
+  if ($backups.Count -eq 0) {
+    Write-Host "ℹ️  Keine Backups gefunden (Rollback-Engine bereit)." -ForegroundColor Yellow
+    return
+  }
+  if ($ArgsList -contains "--list" -or $ArgsList -contains "-List") {
+    Write-Host "📦 Verfügbare Backups ($($backups.Count)):" -ForegroundColor Cyan
+    $backups | ForEach-Object { Write-Host "   • $($_.Name)" }
+    return
+  }
+  Write-Host "✅ Letztes Backup verfügbar: $($backups[0].Name) (nutze domq-rollback -List zur Übersicht)" -ForegroundColor Green
+}
+function domq-rollback  { Invoke-DomQRun ${function:Invoke-domqrollbackCore} $args "rollback" }
 function domq-uninstall { Invoke-domquninstallCore @args }
 function domq-update  { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqupdateCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
 function domq-help    { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqhelpCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
