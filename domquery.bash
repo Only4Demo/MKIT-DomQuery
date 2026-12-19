@@ -952,7 +952,7 @@ _domq_help_core() {
   printf " 24. ${c}domq-release${r} <version> [nachricht]\n     Beispiel: ${y}domq-release v3.9.1 "Release-Notiz"${r}\n"
   printf " 25. ${c}domq-rollback${r} [version]\n     Beispiel: ${y}domq-rollback v3.9.1${r}\n"
   printf " 26. ${c}domq-stats${r} [--export|--reset]\n     Beispiel: ${y}domq-stats${r}\n"
-  printf " 27. ${c}domq-test${r} [basisname | --live [befehl|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
+  printf " 27. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
   printf " 28. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 31 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 31 Befehle nach 5 Kategorien gruppiert an.\n"
   printf " 29. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
   printf " 30. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
@@ -1843,7 +1843,7 @@ PYMATRIX
   [ "$any_free" -eq 1 ] && return 0 || return 1
 }
 
-# 10a. Live-Test-Szenarien für alle 31 Befehle (domq-test --live [befehl|--all|--list])
+# 10a. Live-Test-Szenarien für alle 31 Befehle (domq-test --live [befehl1 befehl2 ...|--all|--list])
 _domq_live_test_core() {
   local mode="${1:---list}"
   local cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
