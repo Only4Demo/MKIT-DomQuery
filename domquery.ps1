@@ -1350,7 +1350,7 @@ function Invoke-domqlivetestCore {
                 "domq-combo"     { $r = Invoke-domqcomboCore "mkit,demo" "cloud" "li" 6>&1 | Out-String; if ($r -notmatch "mkitcloud\.li") { throw "mkitcloud.li fehlt" }; $r }
                 "domq-de"        { $r = Invoke-domqdeCore "domquery.de" 6>&1 | Out-String; if ($r -notmatch "BELEGT") { throw "BELEGT erwartet" }; $r }
                 "domq-diff"      { $r = $(Invoke-domqdiffCore "domquery.de" -Reset; Invoke-domqdiffCore "domquery.de") 6>&1 | Out-String; $r }
-                "domq-dns"       { $r = Invoke-domqdnsCore -Audit "domquery.de" 6>&1 | Out-String; if ($r -notmatch "Audit-Score") { throw "Audit-Score fehlt" }; $r }
+                "domq-dns"       { $r = Invoke-domqdnsCore -Audit "domquery.de" 6>&1 | Out-String; if ($r -notmatch "SPF:" -or $r -notmatch "Web-Header:") { throw "Audit-Score fehlt" }; $r }
                 "domq-dpma"      { $r = Invoke-domqdpmaCore "domquery" 6>&1 | Out-String; if ($r -notmatch "DPMA") { throw "DPMA fehlt" }; $r }
                 "domq-expire"    { Invoke-domqexpireCore 60 6>&1 | Out-String }
                 "domq-export"    { $r = domq-export html { Invoke-domqdeCore "domquery.de" } 6>&1 | Out-String; if ($r -match "Export gespeichert:\s*(.+)$") { $ef = $Matches[1].Trim(); if (Test-Path $ef) { Remove-Item $ef -Force } }; $r }
@@ -1390,8 +1390,8 @@ function Invoke-domqlivetestCore {
 
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
 function Invoke-domqtestCore {
+    param([string]$TestDomain = "meinefirma")
     if ($TestDomain -in @('--live','-live','-Live')) { Invoke-domqlivetestCore ($args | Select-Object -First 1); return }
-        param([string]$TestDomain = "meinefirma")
     $baseName = ($TestDomain -split "\.")[0]
     if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "meinefirma" }
 $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
