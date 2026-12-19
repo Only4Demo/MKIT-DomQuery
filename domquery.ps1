@@ -1349,7 +1349,7 @@ function Invoke-domqlivetestCore {
                 "domq-check"     { $r = domq-check domquery -Audit 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-combo"     { $r = Invoke-domqcomboCore "mkit,demo" "cloud" "li" 6>&1 | Out-String; if ($r -notmatch "mkitcloud\.li") { throw "mkitcloud.li fehlt" }; $r }
                 "domq-de"        { $r = Invoke-domqdeCore "domquery.de" 6>&1 | Out-String; if ($r -notmatch "BELEGT") { throw "BELEGT erwartet" }; $r }
-                "domq-diff"      { $r = (Invoke-domqdiffCore "domquery.de" -Reset; Invoke-domqdiffCore "domquery.de") 6>&1 | Out-String; $r }
+                "domq-diff"      { $r = $(Invoke-domqdiffCore "domquery.de" -Reset; Invoke-domqdiffCore "domquery.de") 6>&1 | Out-String; $r }
                 "domq-dns"       { $r = Invoke-domqdnsCore -Audit "domquery.de" 6>&1 | Out-String; if ($r -notmatch "Audit-Score") { throw "Audit-Score fehlt" }; $r }
                 "domq-dpma"      { $r = Invoke-domqdpmaCore "domquery" 6>&1 | Out-String; if ($r -notmatch "DPMA") { throw "DPMA fehlt" }; $r }
                 "domq-expire"    { Invoke-domqexpireCore 60 6>&1 | Out-String }
