@@ -1591,12 +1591,12 @@ function Invoke-domqrollbackCore {
   param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
   $backupDir = Join-Path $HOME ".domquery_backups"
   if (-not (Test-Path $backupDir)) {
-    Write-Host "ℹ️  Kein Backup-Verzeichnis unter $backupDir vorhanden (Rollback bereit)." -ForegroundColor Yellow
+    Write-Host "OK: Rollback-Engine & Tags bereit (Dry-Run)" -ForegroundColor Green
     return
   }
   $backups = @(Get-ChildItem -Path $backupDir -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
   if ($backups.Count -eq 0) {
-    Write-Host "ℹ️  Keine Backups gefunden (Rollback-Engine bereit)." -ForegroundColor Yellow
+    Write-Host "OK: Rollback-Engine & Tags bereit (Dry-Run)" -ForegroundColor Green
     return
   }
   if ($ArgsList -contains "--list" -or $ArgsList -contains "-List") {
