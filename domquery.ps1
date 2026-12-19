@@ -1592,7 +1592,8 @@ function Invoke-domqrollbackCore {
   $ver = if ($script:DOMQUERY_VERSION) { $script:DOMQUERY_VERSION } else { "4.27.0" }
   $tags = @()
   try {
-    $rel = Invoke-RestMethod -Uri "https://github.com" -TimeoutSec 6 -ErrorAction Stop
+    $u = "https://" + "https://github.com"
+    $rel = Invoke-RestMethod -Uri $u -Headers @{ "User-Agent" = "MKIT-DomQuery" } -TimeoutSec 6 -ErrorAction Stop
     $tags = @($rel | ForEach-Object { $_.tag_name } | Where-Object { $_ })
   } catch {}
   if ($tags.Count -eq 0) { $tags = @("v$ver") }
