@@ -1342,7 +1342,7 @@ function Invoke-domqlivetestCore {
         return
     }
     $targets = if ($Mode -in @("-All","--all","all")) { $cmds } else { @($(if ($Mode -notlike "domq-*") { "domq-$Mode" } else { $Mode })) }
-    $ok = 0; $fail = 0
+    $ok = 0; $fail = 0; $failedLive = [System.Collections.Generic.List[string]]::new()
     foreach ($c in $targets) {
         Write-Host ""; Write-Host "🎬 LIVE-SZENARIO: $c" -ForegroundColor Cyan
         try {
@@ -1384,10 +1384,11 @@ function Invoke-domqlivetestCore {
             Write-Host "   🟢 LIVE-OK: $c" -ForegroundColor Green; $ok++
         } catch {
             Write-Host "      │ $_" -ForegroundColor Red
-            Write-Host "   🔴 LIVE-FEHLER: $c" -ForegroundColor Red; $fail++
+            Write-Host "   🔴 LIVE-FEHLER: $c" -ForegroundColor Red; $failedLive.Add($c); $fail++
         }
     }
     Write-Host ""; Write-Host "🎬 Live-Test abgeschlossen: $ok erfolgreich, $fail fehlgeschlagen." -ForegroundColor Cyan
+    if ($fail -gt 0) { Write-Host "❌ Fehlgeschlagene Live-Szenarien ($fail): $($failedLive -join ', ')" -ForegroundColor Red }
 }
 
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
@@ -1400,7 +1401,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
     $testLog = Join-Path $outDir "testlauf_test_${ts}.log"
-    $script:TestOk = 0; $script:TestFail = 0
+    $script:TestOk = 0; $script:TestFail = 0; $script:TestFailedNames = [System.Collections.Generic.List[string]]::new()
 
     function Write-TestLog([string]$msg) { Write-Host $msg; Add-Content -Path $testLog -Value $msg -Encoding UTF8 }
     function Invoke-SingleTest([string]$Label, [scriptblock]$Sb) {
@@ -1414,6 +1415,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
             Add-Content -Path $testLog -Value $errMsg
             Write-TestLog "   🔴 FEHLER: $Label"
             ($errMsg -split "`r?`n") | ForEach-Object { Write-Host "      │ $_" -ForegroundColor Red }
+            $script:TestFailedNames.Add($Label)
             $script:TestFail++
         }
     }
@@ -1465,6 +1467,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     if ($script:DomQMeta.Count -lt 31) { throw "DomQMeta unvollstaendig ($($script:DomQMeta.Count)/31)" } }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
+    if ($script:TestFail -gt 0) { Write-TestLog "❌ Fehlgeschlagene Tests ($($script:TestFail)): $($script:TestFailedNames -join ', ')" }
     Add-Content -Path $testLog -Value "🌐 MKIT-DomQuery $(Get-DomQVersion) · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -Encoding UTF8
     Add-Content -Path $testLog -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
     $script:DomQLastLog = $testLog

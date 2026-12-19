@@ -382,6 +382,7 @@ _domq_update_core() {
     local extracted=$(find "$tmp_dir" -maxdepth 1 -type d -name "MKIT-DomQuery-*" | head -n 1)
     if [ -n "$extracted" ] && [ -f "$extracted/install.sh" ]; then
       bash "$extracted/install.sh"
+      [ -f "$extracted/SHA256SUMS" ] && cp -f "$extracted/SHA256SUMS" "$HOME/.domquery/SHA256SUMS"
       rm -rf "$tmp_zip" "$tmp_dir"
       [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc" || [ -n "${ZSH_VERSION:-}" ] && [ -f "$HOME/.zshrc" ] && source "$HOME/.zshrc" || { [ -f "$HOME/.bashrc" ] && [ -n "${ZSH_VERSION:-}" ] && [ -f "$HOME/.zshrc" ] && source "$HOME/.zshrc" || { [ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc"; }; }
       rm -f "$HOME/.domquery/PROMPT_FORTSETZUNG.md" "$HOME/.domquery/PROMPT_FORTSETZUNGS.md"
@@ -1853,13 +1854,15 @@ _domq_live_test_core() {
     return 0
   fi
   local targets=()
+  local failed_live=()
   if [[ "$mode" == "--all" || "$mode" == "all" ]]; then
     targets=("${cmds[@]}")
   else
     [[ "$mode" != domq-* ]] && mode="domq-${mode}"
     targets=("$mode")
   fi
-  local ok=0 fail=0 c out tf ef
+  local ok=0 fail=0
+  local failed_tests=() c out tf ef
   for c in "${targets[@]}"; do
     echo ""
     echo "🎬 LIVE-SZENARIO: $c"
@@ -1905,11 +1908,13 @@ _domq_live_test_core() {
     else
       printf "%s\n" "$out" | tail -n 8 | sed "s/^/   │ /"
       echo "   🔴 LIVE-FEHLER: $c"
+      failed_live+=("$c")
       ((fail++))
     fi
   done
   echo ""
   echo "🎬 Live-Test abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen."
+  (( fail > 0 )) && echo "❌ Fehlgeschlagene Live-Szenarien (${fail}): ${(j:, :)failed_live}"
   [ "$fail" -eq 0 ] && return 0 || return 1
 }
 
@@ -1938,6 +1943,7 @@ local outdir="$HOME/_/DomQuery"
       [ -n "$_tout" ] && printf "%s\n" "$_tout" >> "$testlog"
       echo "   🔴 FEHLER: $label" | tee -a "$testlog"
       [ -n "$_tout" ] && printf "%s\n" "$_tout" | sed 's/^/      │ /'
+      failed_tests+=("$label")
       ((fail++))
     fi
   }
@@ -1978,6 +1984,7 @@ local outdir="$HOME/_/DomQuery"
 
   echo "" | tee -a "$testlog"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
+  (( fail > 0 )) && echo "❌ Fehlgeschlagene Tests (${fail}): ${(j:, :)failed_tests}" | tee -a "$testlog"
   local tv="v2.9.2"; [[ -f "$HOME/.domquery/VERSION" ]] && tv="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
   echo "🌐 MKIT-DomQuery ${tv} · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" >> "$testlog"
   echo "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" >> "$testlog"
