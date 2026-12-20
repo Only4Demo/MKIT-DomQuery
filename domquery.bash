@@ -1750,21 +1750,21 @@ import sys, urllib.parse
 d, b = sys.argv[1], sys.argv[2]
 qd, qb = urllib.parse.quote(d), urllib.parse.quote(b)
 for n, u in [
-    ("Sedo (Marktplatz & Broker)", "https://sedo.com" + qd),
-    ("Afternic (GoDaddy Network)", "https://afternic.com" + qd),
-    ("Dan.com (Sofortkauf / Lander)", "https://dan.com" + qd),
-    ("GoDaddy Auctions", "https://godaddy.com" + qd),
-    ("Dynadot Aftermarket", "https://dynadot.com" + qd),
-    ("Namecheap Marketplace", "https://namecheap.com" + qd),
-    ("Nicsell (DE/EU Backorder)", "https://nicsell.com" + qb),
-    ("DropCatch (Backorder)", "https://dropcatch.com" + qd),
+    ("Sedo (Marktplatz & Broker)", "https://sedo.com/search/?keyword=" + qd),
+    ("Afternic (GoDaddy Network)", "https://www.afternic.com/search?k=" + qd),
+    ("Dan.com (Sofortkauf / Lander)", "https://dan.com/buy-domain/" + qd),
+    ("GoDaddy Auctions", "https://www.godaddy.com/domainsearch/find?domainToCheck=" + qd),
+    ("Dynadot Aftermarket", "https://www.dynadot.com/domain/search?domain=" + qd),
+    ("Namecheap Marketplace", "https://www.namecheap.com/domains/registration/results/?domain=" + qd),
+    ("Nicsell (DE/EU Backorder)", "https://nicsell.com/de/domainlist?q=" + qb),
+    ("DropCatch (Backorder)", "https://www.dropcatch.com/domain/" + qd),
 ]:
     print(f"  • {n:<30} | 🔎 Marktplatz-Suche -> {u}")
 PYM
   echo "----------------------------------------------------------------------"
   echo "⚖️  Hinweis: Angaben unverbindlich ohne Gewähr. Markenrechte separat prüfen!"
   if [ "$open_b" = true ]; then
-    local u1="https://sedo.com{dom}" u2="https://dan.com{dom}"
+    local u1="https://sedo.com/search/?keyword=${dom}" u2="https://dan.com/buy-domain/${dom}"
     command -v open >/dev/null 2>&1 && open "$u1" "$u2" >/dev/null 2>&1 || true
   fi
 }
