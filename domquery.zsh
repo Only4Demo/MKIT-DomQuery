@@ -2179,12 +2179,12 @@ local outdir="$HOME/_/DomQuery"
       local _fill=$(( _pct / 10 ))
       local _bar=$(printf "%${_fill}s" "" | tr ' ' '█')$(printf "%$((10-_fill))s" "" | tr ' ' '░')
       while kill -0 "$_pid" 2>/dev/null; do
-        printf "\r   %s [%02d/%02d] %s %-44.44s" "${_sp:$((_si%10)):1}" "$_t_idx" "$_t_total" "$_bar" "$label"
+        printf "\r   \033[38;5;214m%s\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s" "${_sp:$((_si%10)):1}" "$_t_idx" "$_t_total" "$_bar" "$label"
         ((_si++)); sleep 0.12
       done
       wait "$_pid" || _rc=$?
       _tout=$(cat "$_tf_out" 2>/dev/null); rm -f "$_tf_out"
-      printf "\r   ✔ [%02d/%02d] %s %-44.44s\n" "$_t_idx" "$_t_total" "$_bar" "$label"
+      printf "\r   \033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_t_idx" "$_t_total" "$_bar" "$label"
     else
       echo ""
       echo "▶ TEST: $label"
@@ -2224,7 +2224,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-gen (--word dom 3)" _domq_gen_core --word dom 3
   _run_t "domq-check (${base_name})" domq-check "${base_name}"
   _run_t "domq-file (Temp-Liste)" bash -c 'tf=$(mktemp); printf "m1k3-selfcheck-xyz99.pl\n" > "$tf"; source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-file "$tf" --nolog; rc=$?; rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; exit $rc'
-  _run_t "domq-export (html, md & pdf)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; out=$(domq-export html domq-de "${1:-meinefirma}.de"); f=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
+  _run_t "domq-export (html, md & pdf)" bash -c 'source "$HOME/.domquery/domquery.bash" >/dev/null 2>&1 || true; out=$(domq-export html domq-de "${1:-meinefirma}.de" </dev/null 2>&1); f=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
   _run_t "domq-fav (watch)" _domq_fav_core watch
   _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
@@ -2400,7 +2400,7 @@ domq-info()    { _domq_run _domq_info_core "$@"; }
 domq-price()   { _domq_run _domq_price_core "$@"; }
 domq-release() {
     if [[ "$*" != *"--skip-test"* ]]; then
-        domq_info "📋 Pre-Release-Checkliste: [1/4] Build & Syntax -> [2/4] SHA256 -> [3/4] Selbsttest (domq-test) -> [4/4] Git/NAS/Brew/Ports"
+        echo "📋 Pre-Release-Checkliste: [1/4] Build & Syntax -> [2/4] SHA256 -> [3/4] Selbsttest (domq-test) -> [4/4] Git/NAS/Brew/Ports"
         python3 build.py && bash install.sh && source "${HOME}/.domquery/domquery.zsh" && domq-test --compact || { domq_err "Pre-Release-Gate fehlgeschlagen! Release abgebrochen."; return 1; }
     fi; local rc=0; _DOMQ_NESTED=1 _domq_release_core "$@" || rc=$?; _domq_footer; return $rc; }
 _domq_rollback_core() {
