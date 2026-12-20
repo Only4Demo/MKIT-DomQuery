@@ -154,8 +154,9 @@ domq-update
 
 ---
 
-### ⚡ Globale Flags & Fortschrittsanzeige (`--compact` / `--live` / `--belegt` / `--nolog`)
+### ⚡ Globale Flags, RDAP-Cache & Fortschrittsanzeige (`--cache` / `--compact` / `--live` / `--belegt` / `--nolog`)
 
+- **`--cache` & `--cache-clear`:** Aktiviert einen lokalen **15-Minuten-RDAP-Cache** (`~/.domquery/.rdap_cache/`, Windows `-Cache`) für wiederholte Batch-/Matrix-Abfragen (`⚡ RDAP-Cache: X Treffer · Y neu geladen`); `--cache-clear` leert den Cache sofort.
 - **`--compact` / `-c`:** Zeigt bei Batch-Abfragen (`domq-set`, `domq-all`, `domq-combo`, `domq-file`, `domq-fav`, `domq-typo`, `domq-social`) einen kompakten, einzeiligen Fortschrittsbalken.
 - **`--live`:** Erzwingt die Live-Statuszeile auch in nicht-interaktiven Umgebungen oder bei umgeleiteter Ausgabe.
 - **`--belegt` / `-Belegt`:** Blendet `BELEGT`-Meldungen in der Protokolldatei aus (im Terminal bleiben alle Meldungen sichtbar).

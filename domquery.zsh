@@ -1,6 +1,29 @@
 
+_domq_rdap_cache_clear() {
+    local cdir="${HOME}/.domquery/.rdap_cache"
+    [[ -d "$cdir" ]] && find "$cdir" -maxdepth 1 -type f -delete 2>/dev/null || true
+}
+
 _domq_curl_rdap_raw() {
     local url="$1" raw="" code="" attempt=1 base_wait=1.5
+    local use_cache="${_DOMQ_USE_CACHE:-0}" cache_ttl="${_DOMQ_CACHE_TTL:-900}" cache_file=""
+    if [[ "$use_cache" == "1" ]]; then
+        local cdir="${_DOMQ_CACHE_DIR:-$HOME/.domquery/.rdap_cache}"
+        mkdir -p "$cdir" 2>/dev/null || true
+        local key=$(printf "%s" "$url" | shasum -a 256 2>/dev/null | awk '{print $1}')
+        [[ -z "$key" ]] && key=$(printf "%s" "$url" | sha256sum 2>/dev/null | awk '{print $1}')
+        [[ -z "$key" ]] && key=$(printf "%s" "$url" | tr -cd 'a-zA-Z0-9')
+        cache_file="${cdir}/${key}.cache"
+        if [[ -f "$cache_file" ]]; then
+            local now=$(/bin/date +%s)
+            local mtime=$(stat -f %m "$cache_file" 2>/dev/null || stat -c %Y "$cache_file" 2>/dev/null || echo 0)
+            if (( now - mtime >= 0 && now - mtime <= cache_ttl )); then
+                [[ -n "${_DOMQ_CACHE_STAT_DIR:-}" ]] && : > "${_DOMQ_CACHE_STAT_DIR}/hit_${RANDOM}_$$"
+                cat "$cache_file"
+                return 0
+            fi
+        fi
+    fi
     local hdr_file
     hdr_file=$(mktemp /tmp/domq_hdr.XXXXXX 2>/dev/null || echo "/tmp/domq_hdr_$$")
     while (( attempt <= 4 )); do
@@ -10,6 +33,7 @@ _domq_curl_rdap_raw() {
 '}"
         if [[ "$code" != "429" ]]; then
             rm -f "$hdr_file" 2>/dev/null
+            if [[ "$use_cache" == "1" && -n "$cache_file" && "$code" =~ ^(200|400|404)$ ]]; then [[ -n "${_DOMQ_CACHE_STAT_DIR:-}" ]] && : > "${_DOMQ_CACHE_STAT_DIR}/miss_${RANDOM}_$$"; printf "%s" "$raw" > "$cache_file" 2>/dev/null || true; fi
             printf "%s" "$raw"
             return 0
         fi
@@ -2395,15 +2419,25 @@ _domq_run() {
     _DOMQ_LAST_LOG=""
     local cmd_tag="${fn#_domq_}"
     cmd_tag="${cmd_tag%_core}"
-    local no_log=false hide_belegt_file=false json_mode=false args=()
+    local no_log=false hide_belegt_file=false json_mode=false use_cache=false clear_cache=false args=()
     for a in "$@"; do
         case "$a" in
             --nolog|--no-log) no_log=true ;;
             --belegt|--no-belegt) hide_belegt_file=true ;;
             --json|-json) json_mode=true; no_log=true ;;
+            --cache|-cache) use_cache=true ;;
+            --cache-clear|-cache-clear) clear_cache=true ;;
             *) args+=("$a") ;;
         esac
     done
+    if [ "$clear_cache" = true ]; then
+        _domq_rdap_cache_clear
+        [ ${#args[@]} -eq 0 ] && { printf "\U0001f9f9 RDAP-Cache geleert (~/.domquery/.rdap_cache/).\n"; _domq_footer; return 0; }
+    fi
+    local _prev_cache="${_DOMQ_USE_CACHE:-0}" _prev_hits="${_DOMQ_CACHE_HITS:-0}" _prev_misses="${_DOMQ_CACHE_MISSES:-0}"
+    if [ "$use_cache" = true ]; then
+        local _stat_dir=$(mktemp -d /tmp/domq_cstat.XXXXXX 2>/dev/null || echo "/tmp/domq_cstat_$$"); mkdir -p "$_stat_dir"; export _DOMQ_USE_CACHE=1 _DOMQ_CACHE_STAT_DIR="$_stat_dir"
+    fi
     local outdir="$HOME/_/DomQuery"
     local logfile="${outdir}/verlauf_${cmd_tag}_$(/bin/date +"%Y-%m-%d_%H-%M-%S").log"
     [ "$no_log" = false ] && mkdir -p "$outdir"
@@ -2467,6 +2501,9 @@ PYJ
         return $rc
     fi
     rm -f "$_raw_file" 2>/dev/null
+    if [ "$use_cache" = true ]; then
+        local _h=$(find "${_DOMQ_CACHE_STAT_DIR}" -maxdepth 1 -name "hit_*" 2>/dev/null | wc -l | tr -d " ") _m=$(find "${_DOMQ_CACHE_STAT_DIR}" -maxdepth 1 -name "miss_*" 2>/dev/null | wc -l | tr -d " "); rm -rf "${_DOMQ_CACHE_STAT_DIR}" 2>/dev/null; [ "$json_mode" = false ] && printf "\033[0;90m\u26a1 RDAP-Cache: %s Treffer \u00b7 %s neu geladen (TTL: 15 Min.)\033[0m\n" "$_h" "$_m"; export _DOMQ_USE_CACHE="$_prev_cache"; unset _DOMQ_CACHE_STAT_DIR
+    fi
     if [ "$no_log" = false ] && [ -s "$logfile" ]; then
         local v="v2.9.2"
         [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"

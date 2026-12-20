@@ -19,12 +19,38 @@ function Get-DomCheckOutDir {
     return $out
 }
 
+$global:DomQUseCache = $false
+$global:DomQCacheHits = 0
+$global:DomQCacheMisses = 0
+
+function Clear-DomQCache {
+    $cdir = Join-Path $env:USERPROFILE ".domquery\.rdap_cache"
+    if (Test-Path $cdir) { Remove-Item (Join-Path $cdir "*") -Force -ErrorAction SilentlyContinue }
+}
+
 function Get-HttpStatusCode([string]$Url) {
+    $useCache = $global:DomQUseCache -or ($env:DOMQ_USE_CACHE -eq "1")
+    $cacheFile = $null
+    if ($useCache) {
+        $cdir = Join-Path $env:USERPROFILE ".domquery\.rdap_cache"
+        if (-not (Test-Path $cdir)) { New-Item -ItemType Directory -Path $cdir -Force | Out-Null }
+        $sha = [System.Security.Cryptography.SHA256]::Create()
+        $hash = [System.BitConverter]::ToString($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($Url))).Replace("-","").ToLower()
+        $cacheFile = Join-Path $cdir "$hash.cache"
+        if (Test-Path $cacheFile) {
+            $age = ((Get-Date) - (Get-Item $cacheFile).LastWriteTime).TotalSeconds
+            if ($age -ge 0 -and $age -le 900) {
+                $global:DomQCacheHits++
+                return [int](Get-Content $cacheFile -Raw).Trim()
+            }
+        }
+    }
     for ($attempt = 1; $attempt -le 2; $attempt++) {
         try {
             $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ "User-Agent"="MKIT-DomQuery/2.5"; "Accept"="application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
-            if ($Url -match "denic\.de" -and $resp.Content -match '"free"') { return 404 }
-            return [int]$resp.StatusCode
+            $resCode = if ($Url -match "denic\.de" -and $resp.Content -match \'"free"\') { 404 } else { [int]$resp.StatusCode }
+            if ($useCache -and $cacheFile -and ($resCode -in @(200,400,404))) { $global:DomQCacheMisses++; Set-Content -Path $cacheFile -Value $resCode -NoNewline }
+            return $resCode
         } catch {
             $code = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
             if ($code -eq 429 -and $attempt -eq 1) { Start-Sleep -Milliseconds 1500; continue }
@@ -1964,7 +1990,7 @@ $script:DomQMeta = @{
 }
 Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
     param($cmd, $param, $wordToComplete, $ast, $fakeBound)
-    @("-Dach","-Tech","-Biz","-Short","-All","-De","-Eu","-Ir","-Hr","-Full","-Social","-Typo","-Watch","-Expiry","-Audit","-Raw","-Limit","-Word","-Real","-Check","-Pdf","--pdf","-Json","--json","-Belegt","-NoLog","-Free","-Open","-Github","-Purge","-Compact","--compact","-c","-Live","--live") |
+    @("-Dach","-Tech","-Biz","-Short","-All","-De","-Eu","-Ir","-Hr","-Full","-Social","-Typo","-Watch","-Expiry","-Audit","-Raw","-Limit","-Word","-Real","-Check","-Pdf","--pdf","-Json","--json","-Belegt","-NoLog","-Free","-Open","-Github","-Purge","-Compact","--compact","-c","-Live","--live","-Cache","--cache","-CacheClear","--cache-clear") |
         Where-Object { $_ -like "$wordToComplete*" } |
         ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', "$($script:DomQMeta[$cmd]) | Parameter $_") }
 }
