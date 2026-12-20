@@ -1964,7 +1964,7 @@ $script:DomQMeta = @{
 }
 Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
     param($cmd, $param, $wordToComplete, $ast, $fakeBound)
-    @("-Dach","-Tech","-Biz","-Short","-All","-Full","-Social","-Typo","-Watch","-Json","-Belegt","-NoLog","-Free","-Open") |
+    @("-Dach","-Tech","-Biz","-Short","-All","-De","-Eu","-Ir","-Hr","-Full","-Social","-Typo","-Watch","-Expiry","-Audit","-Raw","-Limit","-Word","-Real","-Check","-Pdf","--pdf","-Json","--json","-Belegt","-NoLog","-Free","-Open","-Github","-Purge","-Compact","--compact","-c","-Live","--live") |
         Where-Object { $_ -like "$wordToComplete*" } |
         ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', "$($script:DomQMeta[$cmd]) | Parameter $_") }
 }

@@ -9,7 +9,7 @@ class MkitDomquery < Formula
   depends_on "python@3"
 
   def install
-    prefix.install "domquery.zsh", "domquery.bash", "domquery_linux.bash", "install.sh", "VERSION", "README.md", "LICENSE"
+    prefix.install "domquery.zsh", "domquery.bash", "domquery_linux.bash", "de_words.txt", "install.sh", "uninstall.sh", "VERSION", "README.md", "LICENSE"
     (bin/"domquery-setup").write <<~EOS
       #!/usr/bin/env bash
       exec bash "#{prefix}/install.sh" "$@"
@@ -18,12 +18,12 @@ class MkitDomquery < Formula
 
   def caveats
     <<~EOS
-      Run once to register the 31 domq-* functions in your shell (~/.zshrc or ~/.bashrc):
+      Run once to register the 33 domq-* functions in your shell (~/.zshrc or ~/.bashrc):
         domquery-setup
     EOS
   end
 
   test do
-    assert_match "4.27.0", File.read("#{prefix}/domquery.zsh")
+    assert_match version.to_s, File.read("#{prefix}/domquery.zsh")
   end
 end
