@@ -144,7 +144,7 @@ try:
     loc_bash = len(Path("domquery.bash").read_text(encoding="utf-8").splitlines())
     loc_ps1 = len(Path("domquery.ps1").read_text(encoding="utf-8").splitlines())
     tot_loc = loc_zsh + loc_bash + loc_ps1
-    evo_svg = f"""<svg xmlns="http:https://w3.org" viewBox="0 0 920 310" width="100%" role="img" aria-label="MKIT-DomQuery Engineering &amp; Release Evolution (AI GENERATED)">
+    evo_svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 310" width="100%" role="img" aria-label="MKIT-DomQuery Engineering &amp; Release Evolution (AI GENERATED)">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1220"/><stop offset="100%" stop-color="#111c33"/></linearGradient>
     <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
