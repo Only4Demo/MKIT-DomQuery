@@ -1859,6 +1859,7 @@ _domq_expose_core() {
 import sys, re, html, os, shutil, subprocess
 dom, base, tld, ts_h, ver, hf, pf, r1, r2, r3, r4, r5, r6, r7, r8, r9 = sys.argv[1:17]
 cl = lambda t: re.sub(r"\[[0-9;]*m", "", t).strip()
+qr_svg, bscore = os.environ.get("qr_svg", ""), os.environ.get("bscore", "")
 a = cl(r1)
 st, sc = ("FREI / TECHNISCH VERFÜGBAR", "free") if "ist FREI" in a else (("BELEGT / REGISTRIERT", "used") if "ist BELEGT" in a else ("MANUELLE PRÜFUNG ERFORDERLICH", "warn"))
 secs = [("1. Registry-Verfügbarkeit & Preis-Richtwert", a+chr(10)*2), ("2. Kern-TLD-Abdeckung (.de/.com/.eu/.io/.ai)", cl(r3)), ("3. DNS- & E-Mail-Security-Audit", cl(r4)), ("4. SSL/TLS- & Header-Audit", cl(r5)), ("5. Marken-Vorab-Recherche (DPMA/EUIPO/WIPO)", cl(r6)), ("6. Handelsplätze & Aftermarket", cl(r7)), ("7. Social-Media-Handles & Typosquatting", cl(r8)+chr(10)*2+chr(10)*2+cl(r9))]
