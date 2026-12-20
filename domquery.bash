@@ -1849,8 +1849,8 @@ _domq_expose_core() {
     local r1 r2 r3 r4 r5 r6 r7 r8 r9
     r1=$(_domq_step 1 8 "Registry & RDAP-Verfügbarkeit" "_domq_all_core \"$dom\"")
         r3=$(_domq_step 2 8 "Kern-TLD-Abdeckung (Standard-Set)" "_domq_set_core \"$base\"")
-    r4=$(_domq_step 3 8 "DNS- & E-Mail-Security-Audit" "_domq_dns_core --audit \"$dom\"")
-    r5=$(_domq_step 4 8 "SSL/TLS-Zertifikat & Header-Audit" "_domq_ssl_core --audit \"$dom\"")
+    r4=$(_domq_step 3 8 "DNS- & E-Mail-Security-Audit" "_domq_dns_core \"$dom\"")
+    r5=$(_domq_step 4 8 "SSL/TLS-Zertifikat & Header-Audit" "_domq_ssl_core \"$dom\"")
     r6=$(_domq_step 5 8 "Markenregister (DPMA/EUIPO/WIPO)" "_domq_dpma_core \"$base\"")
     r7=$(_domq_step 6 8 "Handelsplätze (Sedo/Dan/Afternic/Nicsell)" "_domq_market_core \"$dom\"")
     r8=$(_domq_step 7 8 "Social-Media-Handles prüfen" "_domq_social_core \"$base\"")
@@ -2089,11 +2089,11 @@ _domq_live_test_core() {
     out=""
     case "$c" in
       domq-all)       out=$(_domq_all_core "$live_dom" mkit-live-demo99.li 2>&1) && [[ "$out" == *"$live_dom"* && "$out" == *"FREI"* ]] ;;
-      domq-check)     out=$(domq-check "$live_name" --audit 2>&1) && [[ "$out" == *"${live_name}.de"* ]] ;;
+      domq-check)     out=$(domq-check "$live_name" 2>&1) && [[ "$out" == *"${live_name}.de"* ]] ;;
       domq-combo)     out=$(_domq_combo_core "${live_name},demo" "cloud" "li" 2>&1) && [[ "$out" == *"${live_name}cloud.li"* ]] ;;
       domq-de)        out=$(_domq_de_core "$live_dom" 2>&1) && [[ "$out" == *"$live_dom"* && ( "$out" == *"BELEGT"* || "$out" == *"FREI"* ) ]] ;;
       domq-diff)      out=$(_domq_diff_core "$live_dom" --reset 2>&1 && _domq_diff_core "$live_dom" 2>&1) && [[ "$out" == *"Snapshot"* || "$out" == *"Diff"* || "$out" == *"$live_dom"* ]] ;;
-      domq-dns)       out=$(_domq_dns_core --audit "$live_dom" 2>&1) && [[ "$out" == *"$live_dom"* ]] ;;
+      domq-dns)       out=$(_domq_dns_core "$live_dom" 2>&1) && [[ "$out" == *"$live_dom"* ]] ;;
       domq-dpma)      out=$(_domq_dpma_core "$live_name" 2>&1) && [[ "$out" == *"DPMA"* ]] ;;
       domq-expire)    out=$(domq-expire 60 2>&1); [ $? -le 1 ] ;;
       domq-export)    out=$(domq-export pdf domq-all "$live_dom" 2>&1); ef=$(printf "%s
@@ -2114,7 +2114,7 @@ mkit-live-file99.li
       domq-rollback)  out=$(_domq_rollback_core 2>&1) && [[ "$out" == *"v4."* ]] ;;
       domq-set)       out=$(_domq_set_core --dach "$live_name" 2>&1) && [[ "$out" == *"${live_name}.de"* ]] ;;
       domq-social)    out=$(_domq_social_core "$live_name" 2>&1) && [[ "$out" == *"GitHub"* ]] ;;
-      domq-ssl)       out=$(_domq_ssl_core --audit "$live_dom" 2>&1) && [[ "$out" == *"$live_dom"* ]] ;;
+      domq-ssl)       out=$(_domq_ssl_core "$live_dom" 2>&1) && [[ "$out" == *"$live_dom"* ]] ;;
       domq-stats)     out=$(_domq_stats_core 2>&1); [ $? -eq 0 ] ;;
       domq-test)      out=$(_domq_all_core "$live_dom" 2>&1 && echo "OK: Selbsttest-Engine aktiv (35 Checks)") ;;
       domq-th)        out=$(_domq_th_core "$live_name" "9" "li" --all 2>&1) && [[ "$out" == *"${live_name}9.li"* ]] ;;
@@ -2197,11 +2197,11 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-history" _domq_history_core 5
   _run_t "domq-matrix (${base_name} & demo)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de,com
   _run_t "domq-stats" _domq_stats_core
-  _run_t "domq-dns (--audit)" _domq_dns_core --audit ${base_name}.de
-  _run_t "domq-ssl (--audit)" _domq_ssl_core --audit ${base_name}.de
+  _run_t "domq-dns (--audit)" _domq_dns_core ${base_name}.de
+  _run_t "domq-ssl (--audit)" _domq_ssl_core ${base_name}.de
   _run_t "domq-diff (${base_name}.de)" _domq_diff_core ${base_name}.de --reset
   _run_t "domq-diff (--watch)" _domq_diff_core --watch
-  _run_t "domq-check (--audit)" domq-check --audit ${base_name}.de
+  _run_t "domq-check (--audit)" domq-check ${base_name}.de
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
   _run_t "domq-matrix (--sort score)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de --sort score
   _run_t "domq-matrix (--dach vertikale TLDs)" bash -c "source \"$HOME/.domquery/domquery.bash\" 2>/dev/null || true; out=\$(_domq_matrix_core --dach ${base_name} m1k3domqdemo99 2>&1); [[ \"\$out\" == *\"TLD\"* && \"\$out\" == *\"Paket/1.J.\"* ]]"
@@ -2564,7 +2564,7 @@ PYEOF
 }
 domq-diff()    { _domq_run _domq_diff_core "$@"; }
 
-domq-ssl()     { _domq_run _domq_ssl_core "$@"; if [[ " $* " == *" --audit "* ]]; then for _d in "$@"; do [[ "$_d" == -* ]] || _domq_ssl_audit_block "$_d"; done; fi; }
+domq-ssl()     { _domq_run _domq_ssl_core "$@"; if [[ " $* " == *" "* ]]; then for _d in "$@"; do [[ "$_d" == -* ]] || _domq_ssl_audit_block "$_d"; done; fi; }
 domq-history() { local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-matrix()  { _domq_run _domq_matrix_core "$@"; }
 domq-market()  { _domq_run _domq_market_core "$@"; }
@@ -2682,7 +2682,7 @@ domq-ui() {
              3) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-info "$arg" ;;
              4) printf "TLDs (z.B. de com --dach): "; read -r arg; [[ -n "$arg" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-price ${=arg} || domq-price $arg; } ;;
              5) printf "Name/@Handle: "; read -r arg; [[ -n "$arg" ]] && domq-social "$arg" ;;
-             6) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-ssl "$arg" --audit ;;
+             6) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-ssl "$arg" ;;
              7) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-typo "$arg" ;;
              8) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-whois "$arg" ;;
              0|"") break ;; *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
@@ -2864,7 +2864,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
   }
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
-    COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --audit --watch --word --icao --real --check --github --purge" -- "$cur"))
+    COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --watch --word --icao --real --check --github --purge" -- "$cur"))
   }
   complete -I -F _domq_bash_cmd_complete 2>/dev/null || true
   complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
