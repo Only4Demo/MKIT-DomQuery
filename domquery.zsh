@@ -1348,7 +1348,27 @@ _domq_release_core() {
   echo "✅ Release $ver erfolgreich abgeschlossen!" 
 }
 
+_domq_stats_history() {
+    echo "📈 MKIT-DomQuery · Engineering- & CI-Historie"
+    echo "──────────────────────────────────────────────────────────────────────"
+    if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        local c_cnt t_cnt first_d last_d
+        c_cnt=$(git rev-list --count HEAD 2>/dev/null || echo "?")
+        t_cnt=$(git tag -l 'v*' 2>/dev/null | wc -l | tr -d ' ')
+        first_d=$(git log --reverse --format=%cs 2>/dev/null | head -n 1)
+        last_d=$(git log -1 --format=%cs 2>/dev/null)
+        echo "📦 Git-Historie: ${c_cnt} Commits · ${t_cnt} Releases (${first_d:-?} bis ${last_d:-?})"
+        echo "🏷️  Letzte 5 Releases:"
+        git tag -l 'v*' --sort=-v:refname 2>/dev/null | head -n 5 | sed 's/^/   • /'
+    fi
+    if command -v gh >/dev/null 2>&1; then
+        echo "⚙️  GitHub Actions CI (letzte 5 Läufe):"
+        gh run list -R Only4Demo/MKIT-DomQuery -L 5 2>/dev/null | sed 's/^/   /'
+    fi
+}
+
 _domq_stats_core() {
+    if [[ " $* " == *" --history "* || " $* " == *" -history "* ]]; then _domq_stats_history; return 0; fi
   echo "📈 GitHub- & Nutzungs-Statistiken (Only4Demo/MKIT-DomQuery)"
   echo "   (Zero-Tracking: reine passive GitHub-Repo- & Release-Metriken)"
   echo "======================================================================"

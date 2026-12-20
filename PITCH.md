@@ -42,3 +42,7 @@
   ```powershell
   git clone https://github.com/Only4Demo/MKIT-DomQuery.git "$env:TEMP\MKIT-DomQuery"; & "$env:TEMP\MKIT-DomQuery\install.ps1"; Remove-Item "$env:TEMP\MKIT-DomQuery" -Recurse -Force
   ```
+
+
+## 📈 Engineering- & Release-Evolution
+![MKIT-DomQuery Engineering & Release Evolution (AI GENERATED)](./landingpage_domquery/assets/evolution.svg)

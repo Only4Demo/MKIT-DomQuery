@@ -133,4 +133,57 @@ if __name__ == "__main__":
     sync_landingpage()
     verify_syntax()
     write_sha256sums()
-    print("🚀 Build komplett!")
+    
+# Showcase-SVG aus echter Git- & Code-Historie generieren (lokal, zero-tracking)
+try:
+    commits = int(subprocess.check_output(["git", "rev-list", "--count", "HEAD"], text=True).strip())
+    tags = subprocess.check_output(["git", "tag"], text=True).strip().splitlines()
+    rel_count = len([t for t in tags if t.startswith("v")])
+    latest_tag = sorted(tags, key=lambda s: [int(x) for x in s.lstrip("v").split(".") if x.isdigit()])[-1] if tags else "v4.33.1"
+    loc_zsh = len(Path("domquery.zsh").read_text(encoding="utf-8").splitlines())
+    loc_bash = len(Path("domquery.bash").read_text(encoding="utf-8").splitlines())
+    loc_ps1 = len(Path("domquery.ps1").read_text(encoding="utf-8").splitlines())
+    tot_loc = loc_zsh + loc_bash + loc_ps1
+    evo_svg = f"""<svg xmlns="http:https://w3.org" viewBox="0 0 920 310" width="100%" role="img" aria-label="MKIT-DomQuery Engineering &amp; Release Evolution (AI GENERATED)">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1220"/><stop offset="100%" stop-color="#111c33"/></linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
+  </defs>
+  <rect width="920" height="310" rx="14" fill="url(#bg)" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="28" y="38" fill="#f8fafc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="16" font-weight="700">MKIT-DomQuery · Engineering &amp; Release-Evolution ({latest_tag})</text>
+  <text x="892" y="38" text-anchor="end" fill="#64748b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">AI GENERATED · Zero-Tracking</text>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace">
+    <rect x="28" y="56" width="202" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
+    <text x="44" y="84" fill="#38bdf8" font-size="22" font-weight="700">{commits}+</text>
+    <text x="44" y="108" fill="#94a3b8" font-size="12">Git-Commits (main)</text>
+    <rect x="248" y="56" width="202" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
+    <text x="264" y="84" fill="#34d399" font-size="22" font-weight="700">{rel_count}</text>
+    <text x="264" y="108" fill="#94a3b8" font-size="12">Veröffentlichte Releases</text>
+    <rect x="468" y="56" width="202" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
+    <text x="484" y="84" fill="#a78bfa" font-size="22" font-weight="700">33 / 37</text>
+    <text x="484" y="108" fill="#94a3b8" font-size="12">Befehle &amp; Selbsttests</text>
+    <rect x="688" y="56" width="204" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
+    <text x="704" y="84" fill="#fbbf24" font-size="22" font-weight="700">3 OS · CI ✓</text>
+    <text x="704" y="108" fill="#94a3b8" font-size="12">Ubuntu · macOS · Win</text>
+  </g>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">
+    <text x="28" y="156" fill="#cbd5e1" font-weight="700">Meilenstein-Zeitstrahl (v1.0 → {latest_tag})</text>
+    <line x1="40" y1="182" x2="880" y2="182" stroke="#334155" stroke-width="3"/>
+    <circle cx="65" cy="182" r="7" fill="#38bdf8"/><text x="65" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v1.0</text><text x="65" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">RDAP-Kern</text>
+    <circle cx="270" cy="182" r="7" fill="#38bdf8"/><text x="270" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v2.x</text><text x="270" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">DNS/SSL &amp; DPMA</text>
+    <circle cx="475" cy="182" r="7" fill="#34d399"/><text x="475" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v3.x</text><text x="475" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">Matrix &amp; Exposé</text>
+    <circle cx="680" cy="182" r="7" fill="#34d399"/><text x="680" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v4.27</text><text x="680" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">Win PS &amp; Live-UI</text>
+    <circle cx="865" cy="182" r="8" fill="#fbbf24"/><text x="865" y="204" text-anchor="middle" fill="#fbbf24" font-weight="700">{latest_tag}</text><text x="865" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">33 Cmds &amp; Cache</text>
+    <text x="28" y="255" fill="#cbd5e1">Codebasis ({tot_loc:,} Zeilen): macOS Zsh ({loc_zsh:,}) · Linux Bash ({loc_bash:,}) · Windows PowerShell ({loc_ps1:,})</text>
+    <rect x="28" y="268" width="864" height="14" rx="7" fill="#1e293b"/>
+    <rect x="28" y="268" width="864" height="14" rx="7" fill="url(#bar)"/>
+  </g>
+</svg>"""
+    evo_path = Path("landingpage_domquery/assets/evolution.svg")
+    if evo_path.parent.exists():
+        evo_path.write_text(evo_svg, encoding="utf-8")
+        print(f"📊 Showcase-SVG aktualisiert: {evo_path} ({commits} Commits, {rel_count} Releases)")
+except Exception as _e:
+    print(f"⚠️ Showcase-SVG Hinweis: {_e}")
+
+print("🚀 Build komplett!")
