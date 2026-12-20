@@ -2175,12 +2175,7 @@ mkit-live-file99.li
       domq-history)   out=$(_domq_history_core 3 2>&1); [ $? -eq 0 ] ;;
       domq-info)      out=$(_domq_info_core "$live_dom" 2>&1) && [[ "$out" == *"RDAP"* || "$out" == *"$live_dom"* ]] ;;
       domq-market)    out=$(_domq_market_core "$live_dom" 2>&1) && [[ "$out" == *"Sedo"* && "$out" == *"Nicsell"* ]] ;;
-      domq-expose)
-        if [ "$live_compact" -eq 1 ]; then
-          kill "$_spin_pid" 2>/dev/null; wait "$_spin_pid" 2>/dev/null || true
-          printf "\r   \033[38;5;214m⏳\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
-        fi
-        out=$(_DOMQ_SUB_INDENT="     " _domq_expose_core "$live_dom" 2>&1) && [[ "$out" == *"Exposé HTML gespeichert"* ]] && out_l=$(_domq_expose_core a.de b.de c.de d.de 2>&1 || true) && [[ "$out_l" == *"Maximal 3 Domains"* ]] ;;
+      domq-expose)    if [ "$live_compact" -eq 1 ]; then out=$(_DOMQ_EXPOSE_TTY="" _domq_expose_core "$live_dom" 2>&1); else out=$(_domq_expose_core "$live_dom" 2>&1); fi && [[ "$out" == *"Exposé HTML gespeichert"* ]] && out_l=$(_domq_expose_core a.de b.de c.de d.de 2>&1 || true) && [[ "$out_l" == *"Maximal 3 Domains"* ]] ;;
       domq-matrix)    if [ "$live_compact" -eq 1 ]; then out=$(_domq_matrix_core --compact --dach --sort score "$live_name" mkitdemo99 2>&1); else out=$(_domq_matrix_core --dach --sort score "$live_name" mkitdemo99 2>&1); fi && [[ "$out" == *"TLD"* && "$out" == *"Paket/1.J."* && "$out" == *"$live_name"* ]] && out2=$(_domq_matrix_core --short-modern mkitdemo99 2>&1) && [[ "$out2" == *".ai"* ]] && out3=$(_domq_matrix_core n1 n2 n3 n4 n5 n6 n7 n8 n9 2>&1 || true) && [[ "$out3" == *"Maximal 8 Namen"* ]] ;;
       domq-price)     out=$(_domq_price_core de com eu 2>&1) && [[ "$out" == *"EUR"* || "$out" == *"€"* ]] ;;
       domq-release)   out=$(declare -f _domq_release_core >/dev/null && grep -q "domq-release" "$HOME/.domquery/domquery.bash" && echo "OK: Release-Pipeline bereit (Dry-Run)") ;;
@@ -2205,7 +2200,9 @@ mkit-live-file99.li
       kill "$_spin_pid" 2>/dev/null; wait "$_spin_pid" 2>/dev/null || true
       if [ $_rc -eq 0 ]; then
         printf "\r   \033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
-        if [[ "$c" == "domq-matrix" || "$c" == "domq-set" ]]; then
+        if [[ "$c" == "domq-expose" ]]; then
+          printf "%s\n" "$out" | tr '\r' '\n' | command grep -E "\[[1-8]/8\]" | awk '!seen[$0]++' | sed 's/^   /     /'
+        elif [[ "$c" == "domq-matrix" || "$c" == "domq-set" ]]; then
           printf "%s\n" "$out" | tr '\r' '\n' | command grep -E "\[[0-9]{2}/[0-9]{2}\].*\((FREI|BELEGT|PRÜFEN)\)" | sed 's/^   /     /'
         fi
         ((ok++))
