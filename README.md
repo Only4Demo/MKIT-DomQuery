@@ -73,7 +73,7 @@ domq-update
 - **Über das Toolkit (alle Plattformen):** `domq-uninstall` entfernt `~/.domquery/` sowie alle Profil-Einträge (deine Protokolle & Exports unter `~/_/DomQuery/` bleiben erhalten). Mit `domq-uninstall --purge` (Windows: `domq-uninstall -Purge`) werden auch die Logdateien gelöscht.
 - **Standalone (falls das Toolkit nicht geladen ist):** `bash uninstall.sh` (macOS/Linux) bzw. `powershell -ExecutionPolicy Bypass -File uninstall.ps1` (Windows).
 
-## 🛠 Befehlsübersicht nach Kategorien (31 Befehle)
+## 🛠 Befehlsübersicht nach Kategorien (33 Befehle)
 
 
 ### 🌐  -> Domain-Checks (6)
@@ -84,8 +84,8 @@ domq-update
 | **2** | **`domq-check`** `<name> [--social] [--typo] [--full]`<br>All-in-One Schnell-Check für DACH-Set, Preise, DNS, Marken, Social & Typosquatting | `domq-check meinefirma --full` |
 | **3** | **`domq-de`** `<name1[.de]> [name2 ...]`<br>Prüft .de-Domains via DENIC RDAP (inkl. redemptionPeriod-Auto-Fav) | `domq-de meinefirma beispiel.de` |
 | **4** | **`domq-file`** `<datei.txt> [--all] [--delay <sek>]`<br>Prüft Domain-Listen aus Textdateien inkl. Export | `domq-file ~/Desktop/ideen.txt --all` |
-| **5** | **`domq-matrix`** `<name1> <name2> [name3 ...] [--tlds de,com,eu,io,ai] [--social]`<br>Vergleicht mehrere Wunschnamen als kompakte Verfügbarkeits- & Social-Matrix | `domq-matrix novapulse cloudwerk --social` |
-| **6** | **`domq-set`** `[--dach|--tech|--biz|--short|--all] <name1> [name2 ...]`<br>Prüft TLD-Sets (Standard, DACH, Tech, Business, Short, All = 35 TLDs) | `domq-set --dach meinefirma` |
+| **5** | **`domq-expose / domq-market / domq-matrix`** `<name1> <name2> [name3 ...] [--tlds de,com,eu,io,ai] [--social]`<br>Vergleicht mehrere Wunschnamen als kompakte Verfügbarkeits- & Social-Matrix | `domq-expose / domq-market / domq-matrix novapulse cloudwerk --social` |
+| **6** | **`domq-set`** `[--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]`<br>Prüft TLD-Sets (Standard, DACH, Tech, Business, Short, All = 35 TLDs) | `domq-set --dach meinefirma` |
 
 ### 🛡️  -> Analyse & Sicherheit (8)
 
@@ -94,7 +94,7 @@ domq-update
 | **7** | **`domq-dns`** `<domain1.tld> [domain2 ...]`<br>Prüft DNS-Records (A, AAAA, MX, NS) & SSL/TLS-Zertifikat | `domq-dns domquery.de` |
 | **8** | **`domq-dpma`** `<marke1> [marke2 ...] [--open]`<br>Marken- & Registerrecherche für DPMA (DE), EUIPO (EU), WIPO (Int.) & Handelsregister | `domq-dpma meinefirma --all --open` |
 | **9** | **`domq-info`** `<domain1[.de|.tld]> [domain2 ...]`<br>Zeigt RDAP-Status, Zeitstempel und Nameserver an | `domq-info domquery.de denic.de` |
-| **10** | **`domq-price`** `[--dach|--tech|--biz|--short|--all] <tld|domain>`<br>Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD) | `domq-price de com eu io ai` |
+| **10** | **`domq-price`** `[--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <tld|domain>`<br>Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD) | `domq-price de com eu io ai` |
 | **11** | **`domq-social`** `<name1|@handle> [name2 ...]`<br>Prüft Social-Media-Handles auf GitHub, Instagram, X, TikTok, YouTube, Reddit & LinkedIn | `domq-social domquery @meinefirma` |
 | **12** | **`domq-ssl`** `<domain1.tld> [domain2 ...]`<br>Prüft HTTP->HTTPS Redirect-Kette, TLS-Protokoll/Cipher, CA-Aussteller, SANs & Zertifikats-Restlaufzeit | `domq-ssl domquery.de github.com` |
 | **13** | **`domq-typo`** `<domain1.tld> [domain2 ...] [--limit <n>]`<br>Prüft Typosquatting- & Phishing-Varianten (Dreher, Auslassungen, Tastatur-Nachbarn) | `domq-typo domquery.de --limit 25` |
@@ -127,7 +127,7 @@ domq-update
 | **25** | **`domq-rollback`** `[version]`<br>Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v3.9.1` |
 | **26** | **`domq-stats`** `[--export|--reset]`<br>Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
 | **27** | **`domq-test`** `[basisname | --live [befehl1 befehl2 ...|--all|--list]]`<br>Führt Selbsttest aller Befehle inkl. Fehler-Detailausgabe aus | `domq-test meinprojekt` |
-| **28** | **`domq-ui` (verschachteltes 2-Ebenen-Menü mit 9 Kombi-Workflows & allen 31 Befehlen in 5 Kategorien; Tipp: `domq-` + `Tab` gruppiert alle Befehle nach Kategorien)**<br>Interaktives Terminal-Menü für Checks, Pitch-Reports & Watchlist | `domq-ui` |
+| **28** | **`domq-ui` (verschachteltes 2-Ebenen-Menü mit 9 Kombi-Workflows & allen 33 Befehlen in 5 Kategorien; Tipp: `domq-` + `Tab` gruppiert alle Befehle nach Kategorien)**<br>Interaktives Terminal-Menü für Checks, Pitch-Reports & Watchlist | `domq-ui` |
 | **29** | **`domq-uninstall`** `[-Purge | --purge]`<br>Entfernt ~/.domquery/ & Profil-Einträge (mit --purge auch Logs) | `domq-uninstall` |
 | **30** | **`domq-update`** `[/pfad | --github | -Github]`<br>Aktualisiert ~/.domquery/ vom NAS/lokal (mit automatischem GitHub-Fallback) | `domq-update` |
 | **31** | **`domq-version`**<br>Zeigt die installierte Toolkit-Version an | `domq-version` |
@@ -146,10 +146,10 @@ domq-update
 ### ⚙️ Multi-OS-Build, GitHub Actions CI & SHA256-Integrität (ab v4.17.0)
 
 - **Single-Source-Build (`build.py`):** Erzeugt aus `domquery.zsh` automatisch die kompatiblen Varianten für macOS Bash 3.2 (`domquery.bash`) und Linux (`domquery_linux.bash`) inkl. Syntax-Check.
-- **Automatisierte CI-Matrix:** Prüft jeden Push über GitHub Actions parallel auf **macOS**, **Ubuntu Linux** und **Windows PowerShell** (31 Befehle plattformübergreifend).
+- **Automatisierte CI-Matrix:** Prüft jeden Push über GitHub Actions parallel auf **macOS**, **Ubuntu Linux** und **Windows PowerShell** (33 Befehle plattformübergreifend).
 - **Kryptografische Update-Sicherheit (`SHA256SUMS`):** `domq-update` verifiziert alle 13 Toolkit-Dateien vor der Installation per SHA-256-Prüfsumme.
 
-### 🧮 Marken- & Domain-Vergleichsmatrix in `domq-matrix` (ab v4.14.0)
+### 🧮 Marken- & Domain-Vergleichsmatrix in `domq-expose / domq-market / domq-matrix` (ab v4.14.0)
 
 - **Mehrere Kandidaten nebeneinander:** Vergleicht beliebig viele Wunschnamen parallel über mehrere TLDs (`--tlds`, Standard: `de,com,eu,io,ai`).
 - **Optionaler Social-Handle-Check (`--social`):** Prüft zusätzlich die Handle-Verfügbarkeit und bewertet die besten Gesamttreffer.

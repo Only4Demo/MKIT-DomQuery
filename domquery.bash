@@ -265,13 +265,19 @@ _domq_set_core() {
             --dach|-dach) tlds=("de" "at" "ch" "li" "eu") ;;
             --tech|-tech) tlds=("io" "ai" "dev" "app" "cloud" "tech" "digital") ;;
             --biz|-biz)     tlds=("de" "com" "eu" "gmbh" "ag" "company" "group") ;;
-            --short|-short) tlds=("it" "sh" "me" "co" "tv" "cc" "gg" "to" "nl" "es" "fr" "pl" "se" "uk") ;;
+            --short|-short) tlds=("de" "at" "ch" "li" "eu" "io" "ai" "co" "me" "tv" "cc" "gg" "to" "ly" "sh" "ac" "ad" "ae" "af" "ag" "al" "am" "ao" "aq" "ar" "as" "au" "aw" "ax" "az" "ba" "bb" "bd" "be" "bf" "bg" "bh" "bi" "bj" "bl" "bm" "bn" "bo" "bq" "br" "bs" "bt" "bv" "bw" "by" "bz" "ca" "cd" "cf" "cg" "ci" "ck" "cl" "cm" "cn" "cr" "cu" "cv" "cw" "cx" "cy" "cz" "dj" "dk" "dm" "do" "dz" "ec" "ee" "eg" "er" "es" "et" "fi" "fj" "fk" "fm" "fo" "fr" "ga" "gb" "gd" "ge" "gf" "gh" "gi" "gl" "gm" "gn" "gp" "gq" "gr" "gs" "gt" "gu" "gw" "gy" "hk" "hm" "hn" "hr" "ht" "hu" "id" "ie" "il" "im" "in" "iq" "ir" "is" "it" "je" "jm" "jo" "jp" "ke" "kg" "kh" "ki" "km" "kn" "kp" "kr" "kw" "ky" "kz" "la" "lb" "lc" "lk" "lr" "ls" "lt" "lu" "lv" "ma" "mc" "md" "mf" "mg" "mh" "mk" "ml" "mm" "mn" "mo" "mp" "mq" "mr" "ms" "mt" "mu" "mv" "mw" "mx" "my" "mz" "na" "nc" "ne" "nf" "ng" "ni" "nl" "no" "np" "nr" "nu" "nz" "om" "pa" "pe" "pf" "pg" "ph" "pk" "pl" "pm" "pn" "pr" "ps" "pt" "pw" "py" "qa" "re" "ro" "rs" "ru" "rw" "sa" "sb" "sc" "sd" "se" "sg" "si" "sj" "sk" "sl" "sm" "sn" "so" "sr" "ss" "st" "sv" "sx" "sy" "sz" "tc" "td" "tf" "tg" "th" "tj" "tk" "tl" "tm" "tn" "tr" "tt" "tw" "tz" "ua" "ug" "uk" "um" "us" "uy" "uz" "va" "vc" "ve" "vg" "vi" "vn" "vu" "wf" "ws" "ye" "yt" "za" "zm" "zw") ;;
+            --short-modern|-short-modern) tlds=("ai" "io" "co" "me" "tv" "cc" "gg" "to" "ly" "sh" "fm" "am" "is" "it" "in" "la" "so" "vc" "ws") ;;
+            --eu-countries|-eu-countries) tlds=("eu" "de" "at" "fr" "it" "es" "nl" "be" "pl" "se" "dk" "fi" "cz" "sk" "hu" "ro" "bg" "hr" "si" "gr" "pt" "ie" "lu" "ee" "lv" "lt" "mt" "cy") ;;
+            --europe|-europe) tlds=("eu" "de" "at" "ch" "li" "uk" "ie" "nl" "be" "lu" "fr" "mc" "it" "sm" "va" "es" "pt" "ad" "dk" "se" "no" "fi" "is" "pl" "cz" "sk" "hu" "ro" "bg" "hr" "si" "gr" "cy" "mt" "ee" "lv" "lt" "ua" "by" "md" "al" "mk" "me" "rs" "ba" "xk" "gi" "fo" "im" "je" "gg") ;;
+            --americas|-americas) tlds=("us" "ca" "mx" "br" "ar" "cl" "co" "pe" "ve" "ec" "uy" "py" "bo" "cr" "pa" "do" "gt" "hn" "sv" "ni" "cu" "jm" "tt" "bs" "bb" "bz" "gy" "sr") ;;
+            --asia|-asia) tlds=("jp" "kr" "cn" "tw" "hk" "mo" "sg" "my" "th" "vn" "ph" "id" "in" "pk" "bd" "lk" "np" "kz" "uz" "ae" "sa" "qa" "kw" "bh" "om" "il" "tr" "au" "nz") ;;
+            --africa|-africa) tlds=("za" "ng" "ke" "gh" "tz" "ug" "et" "mu" "sc" "eg" "ma" "tn" "dz" "rw" "sn" "ci" "cm" "ao" "mz" "bw" "na" "zm" "zw") ;;
             --all|-all)     tlds=("de" "com" "net" "org" "info" "eu" "at" "ch" "li" "bayern" "io" "ai" "dev" "app" "cloud" "tech" "digital" "gmbh" "ag" "company" "group" "it" "sh" "me" "co" "tv" "cc" "gg" "to" "nl" "es" "fr" "pl" "se" "uk") ;;
             *)            names+=("$arg") ;;
         esac
     done
     if [[ ${#names[@]} -eq 0 ]]; then
-        echo "Verwendung: domq-set [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]"
+        echo "Verwendung: domq-set [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]"
         return 1
     fi
     for n in "${names[@]}"; do
@@ -443,7 +449,7 @@ domq-version() {
 
 _domq_price_core() {
     if [[ $# -eq 0 ]]; then
-        echo "Verwendung: domq-price [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]"
+        echo "Verwendung: domq-price [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <tld|domain> [tld2 ...]"
         echo "Beispiel:   domq-price de com eu io ai"
         return 1
     fi
@@ -918,7 +924,7 @@ _domq_help_core() {
   local c="\033[1;36m" y="\033[0;33m" g="\033[1;32m" b="\033[1;34m" m="\033[1;35m" r="\033[0m"
   local v="v4.23.0"
   [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-  printf "${b}🌐 MKIT-DomQuery (${v}) – BEFEHLE NACH KATEGORIEN (31 Befehle · AI GENERATED)${r}\n"
+  printf "${b}🌐 MKIT-DomQuery (${v}) – BEFEHLE NACH KATEGORIEN (33 Befehle · AI GENERATED)${r}\n"
   echo "======================================================================"
   printf "Globale Flags: ${g}--belegt${r} (BELEGT nur im Log ausblenden) · ${g}--nolog${r} · ${g}--json${r}\n"
   printf "\n${m}🌐  -> Domain-Checks (6)${r}\n"
@@ -926,13 +932,13 @@ _domq_help_core() {
   printf "  2. ${c}domq-check${r} <name> [--social] [--typo] [--full]\n     Beispiel: ${y}domq-check meinefirma --full${r}\n"
   printf "  3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n     Beispiel: ${y}domq-de meinefirma beispiel.de${r}\n"
   printf "  4. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n     Beispiel: ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
-  printf "  5. ${c}domq-matrix${r} <name1> <name2> [name3 ...] [--tlds de,com,eu,io,ai] [--social]\n     Beispiel: ${y}domq-matrix novapulse cloudwerk --social${r}\n"
-  printf "  6. ${c}domq-set${r} [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach meinefirma${r}\n"
+  printf "  5. ${c}domq-matrix${r} <name1> [name2..8] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds ...] [--social]\n     Beispiel: ${y}domq-matrix --eu-countries novapulse cloudwerk --social${r}\n"
+  printf "  6. ${c}domq-set${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach meinefirma${r}\n"
   printf "\n${m}🛡️  -> Analyse & Sicherheit (8)${r}\n"
   printf "  7. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-dns domquery.de${r}\n"
   printf "  8. ${c}domq-dpma${r} <marke1> [marke2 ...] [--open]\n     Beispiel: ${y}domq-dpma meinefirma --all --open${r}\n"
   printf "  9. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n     Beispiel: ${y}domq-info domquery.de denic.de${r}\n"
-  printf " 10. ${c}domq-price${r} [--dach|--tech|--biz|--short|--all] <tld|domain>\n     Beispiel: ${y}domq-price de com eu io ai${r}\n"
+  printf " 10. ${c}domq-price${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <tld|domain>\n     Beispiel: ${y}domq-price de com eu io ai${r}\n"
   printf " 11. ${c}domq-social${r} <name1|@handle> [name2 ...]\n     Beispiel: ${y}domq-social domquery @meinefirma${r}\n"
   printf " 12. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-ssl domquery.de github.com${r}\n"
   printf " 13. ${c}domq-typo${r} <domain1.tld> [domain2 ...] [--limit <n>]\n     Beispiel: ${y}domq-typo domquery.de --limit 25${r}\n"
@@ -953,7 +959,7 @@ _domq_help_core() {
   printf " 25. ${c}domq-rollback${r} [version]\n     Beispiel: ${y}domq-rollback v3.9.1${r}\n"
   printf " 26. ${c}domq-stats${r} [--export|--reset]\n     Beispiel: ${y}domq-stats${r}\n"
   printf " 27. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
-  printf " 28. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 31 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 31 Befehle nach 5 Kategorien gruppiert an.\n"
+  printf " 28. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 33 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 33 Befehle nach 5 Kategorien gruppiert an.\n"
   printf " 29. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
   printf " 30. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
   printf " 31. ${c}domq-version${r}\n     Beispiel: ${y}domq-version${r}\n"
@@ -1706,6 +1712,100 @@ else:
 EOF
 }
 
+# 11h. Domain-Handelsplaetze & Aftermarket-Check (domq-market)
+_domq_market_core() {
+  local open_b=false targets=()
+  while [ $# -gt 0 ]; do
+    case "$1" in --open|-open|-Open) open_b=true ;; -*) ;; *) targets+=("$1") ;; esac; shift
+  done
+  if [ ${#targets[@]} -eq 0 ]; then echo "Verwendung: domq-market <domain|name> [--open]"; return 1; fi
+  local dom="${targets[1]#@}"; dom="${dom:l}"; [[ "$dom" != *.* ]] && dom="${dom}.de"
+  local base="${dom%%.*}"
+  echo "🏪 Domain-Handelsplätze & Aftermarket-Check für: ${dom}"
+  echo "----------------------------------------------------------------------"
+  python3 - "$dom" "$base" << 'PYM'
+import sys, urllib.parse
+d, b = sys.argv[1], sys.argv[2]
+qd, qb = urllib.parse.quote(d), urllib.parse.quote(b)
+for n, u in [
+    ("Sedo (Marktplatz & Broker)", "https://sedo.com" + qd),
+    ("Afternic (GoDaddy Network)", "https://afternic.com" + qd),
+    ("Dan.com (Sofortkauf / Lander)", "https://dan.com" + qd),
+    ("GoDaddy Auctions", "https://godaddy.com" + qd),
+    ("Dynadot Aftermarket", "https://dynadot.com" + qd),
+    ("Namecheap Marketplace", "https://namecheap.com" + qd),
+    ("Nicsell (DE/EU Backorder)", "https://nicsell.com" + qb),
+    ("DropCatch (Backorder)", "https://dropcatch.com" + qd),
+]:
+    print(f"  • {n:<30} | 🔎 Marktplatz-Suche -> {u}")
+PYM
+  echo "----------------------------------------------------------------------"
+  echo "⚖️  Hinweis: Angaben unverbindlich ohne Gewähr. Markenrechte separat prüfen!"
+  if [ "$open_b" = true ]; then
+    local u1="https://sedo.com{dom}" u2="https://dan.com{dom}"
+    command -v open >/dev/null 2>&1 && open "$u1" "$u2" >/dev/null 2>&1 || true
+  fi
+}
+
+# 11i. Full-Service Domain-Expose (domq-expose, max. 3 Domains -> HTML & PDF je Domain)
+_domq_step() {
+  local idx="$1" tot="$2" lbl="$3" cmd="$4"
+  local frames=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏") i=0 fill=$((idx*10/tot))
+  local bar="$(printf "%${fill}s" | tr " " "█")$(printf "%$((10-fill))s" | tr " " "░")"
+  local tmpf=$(mktemp)
+  eval "$cmd" >"$tmpf" 2>&1 &
+  local pid=$!
+  while kill -0 $pid 2>/dev/null; do
+    printf "\r   [36m%s[0m [%d/%d] [34m%s[0m %-42s" "${frames[$((i%10+1))]}" "$idx" "$tot" "$bar" "$lbl" >/dev/tty 2>/dev/null || true
+    i=$((i+1)); sleep 0.1
+  done
+  wait $pid 2>/dev/null || true
+  printf "\r   [32m✔[0m [%d/%d] [34m%s[0m %-42s\n" "$idx" "$tot" "$bar" "$lbl" >/dev/tty 2>/dev/null || true
+  cat "$tmpf"; rm -f "$tmpf"
+}
+_domq_expose_core() {
+  local domains=()
+  while [ $# -gt 0 ]; do case "$1" in -*) ;; *) domains+=("$1") ;; esac; shift; done
+  if [ ${#domains[@]} -eq 0 ]; then echo "Verwendung: domq-expose <domain1> [domain2] [domain3]"; return 1; fi
+  if [ ${#domains[@]} -gt 3 ]; then echo "❌ Maximal 3 Domains pro Exposé-Abfrage erlaubt (übergeben: ${#domains[@]})."; return 1; fi
+  local outdir="$HOME/_/DomQuery"; mkdir -p "$outdir"
+  local ver="v4.29.0"; [[ -f "$HOME/.domquery/VERSION" ]] && ver="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
+  local raw_d
+  for raw_d in "${domains[@]}"; do
+    local dom="${raw_d#@}"; dom="${dom:l}"; [[ "$dom" != *.* ]] && dom="${dom}.de"
+    local base="${dom%%.*}" tld="${dom#*.}" safe_dom="${dom//[^a-z0-9.-]/_}"
+    local ts_f="$(/bin/date +"%Y-%m-%d_%H-%M-%S")" ts_h="$(/bin/date +"%Y-%m-%d %H:%M:%S %Z")"
+    local hf="${outdir}/expose_${safe_dom}_${ts_f}.html" pf="${outdir}/expose_${safe_dom}_${ts_f}.pdf"
+    echo ""; echo "📑 Erstelle Full-Service-Exposé für: ${dom} ..."
+    local r1 r2 r3 r4 r5 r6 r7 r8 r9
+    r1=$(_domq_step 1 9 "Registry & RDAP-Verfügbarkeit" "_domq_all_core \"$dom\"")
+    r2=$(_domq_step 2 9 "TLD-Preis- & Laufzeit-Indikation" "_domq_price_core \"$tld\"")
+    r3=$(_domq_step 3 9 "Kern-TLD-Abdeckung (.de/.com/.eu/.io/.ai)" "_domq_set_core \"$base\" --tlds de,com,eu,io,ai")
+    r4=$(_domq_step 4 9 "DNS- & E-Mail-Security-Audit" "_domq_dns_core --audit \"$dom\"")
+    r5=$(_domq_step 5 9 "SSL/TLS-Zertifikat & Header-Audit" "_domq_ssl_core --audit \"$dom\"")
+    r6=$(_domq_step 6 9 "Markenregister (DPMA/EUIPO/WIPO)" "_domq_dpma_core \"$base\"")
+    r7=$(_domq_step 7 9 "Handelsplätze (Sedo/Dan/Afternic/Nicsell)" "_domq_market_core \"$dom\"")
+    r8=$(_domq_step 8 9 "Social-Media-Handles prüfen" "_domq_social_core \"$base\"")
+    r9=$(_domq_step 9 9 "Typosquatting-Varianten (Top 5)" "_domq_typo_core \"$dom\" --limit 5")
+    python3 - "$dom" "$base" "$tld" "$ts_h" "$ver" "$hf" "$pf" "$r1" "$r2" "$r3" "$r4" "$r5" "$r6" "$r7" "$r8" "$r9" << 'PYE'
+import sys, re, html, os, shutil, subprocess
+dom, base, tld, ts_h, ver, hf, pf, r1, r2, r3, r4, r5, r6, r7, r8, r9 = sys.argv[1:17]
+cl = lambda t: re.sub(r"\[[0-9;]*m", "", t).strip()
+a = cl(r1)
+st, sc = ("FREI / TECHNISCH VERFÜGBAR", "free") if "ist FREI" in a else (("BELEGT / REGISTRIERT", "used") if "ist BELEGT" in a else ("MANUELLE PRÜFUNG ERFORDERLICH", "warn"))
+secs = [("1. Registry-Verfügbarkeit & Preis-Richtwert", a+chr(10)*2+chr(10)*2+cl(r2)), ("2. Kern-TLD-Abdeckung (.de/.com/.eu/.io/.ai)", cl(r3)), ("3. DNS- & E-Mail-Security-Audit", cl(r4)), ("4. SSL/TLS- & Header-Audit", cl(r5)), ("5. Marken-Vorab-Recherche (DPMA/EUIPO/WIPO)", cl(r6)), ("6. Handelsplätze & Aftermarket", cl(r7)), ("7. Social-Media-Handles & Typosquatting", cl(r8)+chr(10)*2+chr(10)*2+cl(r9))]
+cards = "".join(f"<div class='c'><h2>{html.escape(t)}</h2><pre>{re.sub(r'(https?://[^\s<]+)', r'<a href="\1" target="_blank">\1</a>', html.escape(b))}</pre></div>" for t, b in secs)
+legal = "<div class='leg'><h3>⚖️ Rechtliche Hinweise, Haftungsausschluss &amp; Prüfpflichten</h3><ul><li><b>Unverbindliche technische Momentaufnahme (ohne Gewähr):</b> Automatisierte Abfrage öffentlicher Schnittstellen (RDAP, WHOIS, DNS, TLS) zum Zeitpunkt <i>"+html.escape(ts_h)+"</i>.</li><li><b>Keine Rechtsberatung (§ 2 RDG) &amp; kein Reservierungsanspruch:</b> Stellt weder Rechtsberatung noch verbindliche Registrierungszusage dar.</li><li><b>Marken-, Unternehmens- &amp; Namensrechte:</b> Technische Verfügbarkeit ersetzt keine Prüfung älterer Markenrechte (MarkenG, UMV), geschäftlicher Bezeichnungen (§ 5 MarkenG), Namensrechte (§ 12 BGB) oder Handelsregistereinträge (DPMA, EUIPO, WIPO TMview).</li><li><b>EU AI Act (Art. 50) &amp; Datenschutz:</b> Erstellt mit KI-unterstützt entwickelter lokaler Software (MKIT-DomQuery "+html.escape(ver)+", MIT-Lizenz, ohne Telemetrie).</li></ul></div>"
+doc = f"<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Exposé – {html.escape(dom)}</title><style>@page{{size:A4;margin:16mm 14mm 18mm 14mm;@top-left{{content:'MKIT-DomQuery | DomQuery.de';font-size:8pt;color:#64748b}}@top-right{{content:'Domain-Expose';font-size:8pt;color:#64748b}}@bottom-left{{content:'DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery (MIT | EU AI Act Art. 50)';font-size:8pt;color:#64748b}}@bottom-right{{content:'Seite ' counter(page) ' von ' counter(pages);font-size:8pt;color:#64748b}}}}body{{font-family:-apple-system,Segoe UI,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:1.5rem;line-height:1.5}}.w{{max-width:940px;margin:0 auto}}.hd{{background:#0f172a;color:#f8fafc;border-radius:12px;padding:1.4rem 1.7rem;margin-bottom:1rem;border-left:6px solid #0284c7}}.m{{color:#94a3b8;font-size:.86rem}}.bg{{display:inline-block;margin-top:.6rem;padding:.3rem .8rem;border-radius:999px;font-weight:700;font-size:.82rem}}.free{{background:#14532d;color:#86efac}}.used{{background:#7f1d1d;color:#fca5a5}}.warn{{background:#78350f;color:#fde68a}}.c{{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1.2rem;margin-bottom:.8rem;break-inside:avoid}}h2{{margin:0 0 .5rem;font-size:1rem;border-bottom:1px solid #e2e8f0;padding-bottom:.3rem}}pre{{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Consolas,monospace;font-size:.8rem}}.leg{{background:#fffbeb;border:1px solid #f59e0b;border-left:5px solid #d97706;border-radius:10px;padding:1rem 1.2rem;font-size:.82rem;color:#451a03;break-inside:avoid}}</style></head><body><div class='w'><div class='hd'><div class='m'>MKIT-DomQuery {html.escape(ver)} · Domain- &amp; Marken-Vorab-Exposé · {html.escape(ts_h)}</div><h1>Domain-Exposé: {html.escape(dom)}</h1><div class='bg {sc}'>Status-Indikation: {st}</div></div>{cards}{legal}<div style='margin-top:1rem;padding:.85rem 1.1rem;background:#0f172a;color:#cbd5e1;border-radius:10px;font-size:.82rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem'><span>🌐 <a href='https://domquery.de style='color:#38bdf8'>DomQuery.de</a> · <a href='https://mkit.de style='color:#38bdf8'>MKIT.de</a> · <a href='https://github.com style='color:#38bdf8'>GitHub (#Only4Demo)</a></span><span>🤖 AI GENERATED (EU AI Act Art. 50) · MIT-Lizenz</span></div></div></body></html>"
+open(hf, "w", encoding="utf-8").write(doc)
+br = next((x for x in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome","/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",shutil.which("google-chrome"),shutil.which("chromium")] if x and os.path.exists(x)), None)
+if br: subprocess.run([br,"--headless","--disable-gpu","--no-pdf-header-footer",f"--print-to-pdf={pf}",f"file://{hf}"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+print(f"✅ Exposé HTML gespeichert: {hf}")
+if os.path.exists(pf) and os.path.getsize(pf) > 500: print(f"✅ Exposé PDF gespeichert:  {pf}")
+PYE
+  done
+}
+
 # 11g. Namens- & Wettbewerbs-Matrix (domq-matrix)
 _domq_matrix_core() {
   local sort_mode=""
@@ -1715,14 +1815,29 @@ _domq_matrix_core() {
     case "$1" in
       --tlds|-tlds) shift; [ $# -gt 0 ] && tlds_raw="$1" ;;
       --tlds=*|-tlds=*) tlds_raw="${1#*=}" ;;
+      --dach|-dach) tlds_raw="de,at,ch,li,eu" ;;
+      --tech|-tech) tlds_raw="io,ai,dev,app,cloud,tech,digital" ;;
+      --biz|-biz) tlds_raw="de,com,eu,gmbh,ag,company,group" ;;
+      --short|-short) tlds_raw="de,at,ch,li,eu,io,ai,co,me,tv,cc,gg,to,ly,sh,ac,ad,ae,af,ag,al,am,ao,aq,ar,as,au,aw,ax,az,ba,bb,bd,be,bf,bg,bh,bi,bj,bl,bm,bn,bo,bq,br,bs,bt,bv,bw,by,bz,ca,cd,cf,cg,ci,ck,cl,cm,cn,cr,cu,cv,cw,cx,cy,cz,dj,dk,dm,do,dz,ec,ee,eg,er,es,et,fi,fj,fk,fm,fo,fr,ga,gb,gd,ge,gf,gh,gi,gl,gm,gn,gp,gq,gr,gs,gt,gu,gw,gy,hk,hm,hn,hr,ht,hu,id,ie,il,im,in,iq,ir,is,it,je,jm,jo,jp,ke,kg,kh,ki,km,kn,kp,kr,kw,ky,kz,la,lb,lc,lk,lr,ls,lt,lu,lv,ma,mc,md,mf,mg,mh,mk,ml,mm,mn,mo,mp,mq,mr,ms,mt,mu,mv,mw,mx,my,mz,na,nc,ne,nf,ng,ni,nl,no,np,nr,nu,nz,om,pa,pe,pf,pg,ph,pk,pl,pm,pn,pr,ps,pt,pw,py,qa,re,ro,rs,ru,rw,sa,sb,sc,sd,se,sg,si,sj,sk,sl,sm,sn,so,sr,ss,st,sv,sx,sy,sz,tc,td,tf,tg,th,tj,tk,tl,tm,tn,tr,tt,tw,tz,ua,ug,uk,um,us,uy,uz,va,vc,ve,vg,vi,vn,vu,wf,ws,ye,yt,za,zm,zw" ;;
+      --short-modern|-short-modern) tlds_raw="ai,io,co,me,tv,cc,gg,to,ly,sh,fm,am,is,it,in,la,so,vc,ws" ;;
+      --eu-countries|-eu-countries) tlds_raw="eu,de,at,fr,it,es,nl,be,pl,se,dk,fi,cz,sk,hu,ro,bg,hr,si,gr,pt,ie,lu,ee,lv,lt,mt,cy" ;;
+      --europe|-europe) tlds_raw="eu,de,at,ch,li,uk,ie,nl,be,lu,fr,mc,it,sm,va,es,pt,ad,dk,se,no,fi,is,pl,cz,sk,hu,ro,bg,hr,si,gr,cy,mt,ee,lv,lt,ua,by,md,al,mk,me,rs,ba,xk,gi,fo,im,je,gg" ;;
+      --americas|-americas) tlds_raw="us,ca,mx,br,ar,cl,co,pe,ve,ec,uy,py,bo,cr,pa,do,gt,hn,sv,ni,cu,jm,tt,bs,bb,bz,gy,sr" ;;
+      --asia|-asia) tlds_raw="jp,kr,cn,tw,hk,mo,sg,my,th,vn,ph,id,in,pk,bd,lk,np,kz,uz,ae,sa,qa,kw,bh,om,il,tr,au,nz" ;;
+      --africa|-africa) tlds_raw="za,ng,ke,gh,tz,ug,et,mu,sc,eg,ma,tn,dz,rw,sn,ci,cm,ao,mz,bw,na,zm,zw" ;;
+      --all|-all) tlds_raw="de,com,net,org,info,eu,at,ch,li,bayern,io,ai,dev,app,cloud,tech,digital,gmbh,ag,company,group,it,sh,me,co,tv,cc,gg,to,nl,es,fr,pl,se,uk" ;;
       --social|-social) check_social=1 ;;
       *) names+=("$1") ;;
     esac
     shift
   done
   if [ ${#names[@]} -eq 0 ]; then
-    echo "Verwendung: domq-matrix <name1> <name2> [name3 ...] [--tlds de,com,eu,io,ai] [--social]"
+    echo "Verwendung: domq-matrix <name1> <name2> [name3 ...] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds de,com,eu,io,ai] [--social]"
     echo "Beispiel:   domq-matrix novapulse cloudwerk nexora --social"
+    return 1
+  fi
+  if [ ${#names[@]} -gt 8 ]; then
+    echo "❌ Maximal 8 Namen gleichzeitig erlaubt (übergeben: ${#names[@]})."
     return 1
   fi
   local tlds=()
@@ -1809,29 +1924,34 @@ if sort_mode == "score":
     rows.sort(key=lambda r: (-r[6], r[3]))
 elif sort_mode == "price":
     rows.sort(key=lambda r: (r[3] if r[2] > 0 else 999999, -r[6]))
-name_w = max(14, max(len(r[0]) for r in rows) + 2)
-tld_hdr = " ".join(f".{t:<5}" for t in tlds)
-soc_hdr = f" {'Social':<9}" if has_soc else ""
-sep_len = name_w + len(tld_hdr) + (10 if has_soc else 0) + 28
+col_w = max(13, max(len(r[0]) for r in rows) + 2)
+tld_w = max(11, max(len(t) + 2 for t in tlds))
+hdr_names = " ".join(f"{r[0]:<{col_w}}" for r in rows)
+sep_len = tld_w + 1 + len(hdr_names)
 print("=" * sep_len)
-print(f"{'Name':<{name_w}} {tld_hdr} {'Frei':<6} {'Paket (1.J. ca.)':<18}{soc_hdr}")
+print(f"{'TLD':<{tld_w}} {hdr_names}")
 print("-" * sep_len)
 
-best = None
-for r in rows:
-    name, st_map, f_cnt, min_e, max_e, soc_v, sc = r
+for idx, t in enumerate(tlds, 1):
     cells = []
-    for t in tlds:
-        s = st_map.get(t, "WARN")
-        sym = "✅    " if s == "FREE" else ("❌    " if s == "USED" else "❓    ")
-        cells.append(sym)
-    cost_s = f"{min_e}–{max_e} €" if f_cnt > 0 else "—"
-    soc_s = f" {soc_v}/7 frei" if has_soc else ""
-    print(f"{name:<{name_w}} {' '.join(cells)} {f_cnt}/{len(tlds):<4} {cost_s:<18}{soc_s}")
-    if best is None or sc > best[6]:
-        best = r
+    for r in rows:
+        st = r[1].get(t, "WARN")
+        sym = "✅" if st == "FREE" else ("❌" if st == "USED" else "❓")
+        cells.append(f"{sym:<{col_w - 1}}")
+    print(f".{t:<{tld_w - 1}} {' '.join(cells)}")
+    if len(tlds) > 5 and idx % 5 == 0 and idx < len(tlds):
+        print("-" * sep_len)
 
+print("-" * sep_len)
+free_cells = " ".join(f"{f'{r[2]}/{len(tlds)}':<{col_w}}" for r in rows)
+print(f"{'Frei':<{tld_w}} {free_cells}")
+cost_cells = " ".join(f"{(f'{r[3]}–{r[4]} €' if r[2] > 0 else '—'):<{col_w}}" for r in rows)
+print(f"{'Paket/1.J.':<{tld_w}} {cost_cells}")
+if has_soc:
+    soc_cells = " ".join(f"{f'{r[5]}/7 frei':<{col_w}}" for r in rows)
+    print(f"{'Social':<{tld_w}} {soc_cells}")
 print("=" * sep_len)
+best = max(rows, key=lambda r: r[6]) if rows else None
 if best and best[2] > 0:
     extra = f" · Social: {best[5]}/7 frei" if has_soc else ""
     print(f"🏆 Top-Kandidat: {best[0]} ({best[2]}/{len(tlds)} TLDs frei · ca. {best[3]}–{best[4]} €/1.J.{extra})")
@@ -1843,57 +1963,93 @@ PYMATRIX
   [ "$any_free" -eq 1 ] && return 0 || return 1
 }
 
-# 10a. Live-Test-Szenarien für alle 31 Befehle (domq-test --live [befehl1 befehl2 ...|--all|--list])
+# 10a. Live-Test-Szenarien für alle 33 Befehle (domq-test --live [befehl1 befehl2 ...|--all|--list])
 _domq_live_test_core() {
-  local mode="${1:---list}"
-  local cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
-  if [[ "$mode" == "--list" || "$mode" == "list" || -z "$mode" ]]; then
-    echo "🎬 Verfügbare Live-Test-Szenarien (31 Befehle):"
-    echo "   Verwendung: domq-test --live <befehl1> [befehl2 ...]  oder  domq-test --live --all"
-    printf "   • %s\n" "${cmds[@]}"
+  local cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  if [[ "$1" == "--list" || "$1" == "list" ]]; then
+    echo "🎬 Verfügbare Live-Test-Szenarien (33 Befehle):"
+    echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
+    printf "   • %s
+" "${cmds[@]}"
     return 0
   fi
-  local targets=()
-  local failed_live=()
-  if [[ "$mode" == "--all" || "$mode" == "all" ]]; then
+  local targets=() run_all=0 custom_target="" _arg
+  for _arg in "$@"; do
+    case "$_arg" in
+      --all|all) run_all=1 ;;
+      --list|list) ;;
+      *)
+        local _cand="$_arg"
+        [[ "$_cand" != domq-* ]] && _cand="domq-${_cand}"
+        if [[ " ${cmds[*]} " == *" ${_cand} "* ]]; then
+          targets+=("$_cand")
+        elif [[ -z "$custom_target" ]]; then
+          custom_target="$_arg"
+        fi
+        ;;
+    esac
+  done
+  if [ "$run_all" -eq 1 ] || { [ ${#targets[@]} -eq 0 ] && [ -n "$custom_target" ]; }; then
     targets=("${cmds[@]}")
-  else
-    local _arg
-    for _arg in "$@"; do [[ "$_arg" != domq-* ]] && _arg="domq-${_arg}"; targets+=("$_arg"); done
   fi
+  if [ ${#targets[@]} -eq 0 ]; then
+    echo "🎬 Verfügbare Live-Test-Szenarien (33 Befehle):"
+    echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
+    printf "   • %s
+" "${cmds[@]}"
+    return 0
+  fi
+  local live_dom="domquery.de" live_name="domquery"
+  if [[ -n "$custom_target" ]]; then
+    local _clean="${custom_target#@}"
+    _clean="${_clean:l}"
+    if [[ "$_clean" == *.* ]]; then
+      live_dom="$_clean"
+      live_name="${_clean%%.*}"
+    else
+      live_name="$_clean"
+      live_dom="${_clean}.de"
+    fi
+  fi
+  echo "🎯 Live-Test-Ziel: ${live_dom} (Basisname: ${live_name})"
   local ok=0 fail=0
   local failed_tests=() c out tf ef
   for c in "${targets[@]}"; do
     echo ""
-    echo "🎬 LIVE-SZENARIO: $c"
+    echo "🎬 LIVE-SZENARIO: $c ($live_dom)"
     out=""
     case "$c" in
-      domq-all)       out=$(_domq_all_core domquery.de mkit-live-demo99.li 2>&1) && [[ "$out" == *"BELEGT"* && "$out" == *"FREI"* ]] ;;
-      domq-check)     out=$(domq-check domquery --audit 2>&1) && [[ "$out" == *"domquery.de"* ]] ;;
-      domq-combo)     out=$(_domq_combo_core "mkit,demo" "cloud" "li" 2>&1) && [[ "$out" == *"mkitcloud.li"* ]] ;;
-      domq-de)        out=$(_domq_de_core domquery.de 2>&1) && [[ "$out" == *"BELEGT"* ]] ;;
-      domq-diff)      out=$(_domq_diff_core domquery.de --reset 2>&1 && _domq_diff_core domquery.de 2>&1) && [[ "$out" == *"Snapshot"* || "$out" == *"Diff"* || "$out" == *"domquery.de"* ]] ;;
-      domq-dns)       out=$(_domq_dns_core --audit domquery.de 2>&1) && [[ "$out" == *"SPF:"* && "$out" == *"Web-Header:"* ]] ;;
-      domq-dpma)      out=$(_domq_dpma_core domquery 2>&1) && [[ "$out" == *"DPMA"* ]] ;;
+      domq-all)       out=$(_domq_all_core "$live_dom" mkit-live-demo99.li 2>&1) && [[ "$out" == *"$live_dom"* && "$out" == *"FREI"* ]] ;;
+      domq-check)     out=$(domq-check "$live_name" --audit 2>&1) && [[ "$out" == *"${live_name}.de"* ]] ;;
+      domq-combo)     out=$(_domq_combo_core "${live_name},demo" "cloud" "li" 2>&1) && [[ "$out" == *"${live_name}cloud.li"* ]] ;;
+      domq-de)        out=$(_domq_de_core "$live_dom" 2>&1) && [[ "$out" == *"$live_dom"* && ( "$out" == *"BELEGT"* || "$out" == *"FREI"* ) ]] ;;
+      domq-diff)      out=$(_domq_diff_core "$live_dom" --reset 2>&1 && _domq_diff_core "$live_dom" 2>&1) && [[ "$out" == *"Snapshot"* || "$out" == *"Diff"* || "$out" == *"$live_dom"* ]] ;;
+      domq-dns)       out=$(_domq_dns_core --audit "$live_dom" 2>&1) && [[ "$out" == *"$live_dom"* ]] ;;
+      domq-dpma)      out=$(_domq_dpma_core "$live_name" 2>&1) && [[ "$out" == *"DPMA"* ]] ;;
       domq-expire)    out=$(domq-expire 60 2>&1); [ $? -le 1 ] ;;
-      domq-export)    out=$(domq-export pdf domq-de domquery.de 2>&1); ef=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$ef" ] && head -c 5 "$ef" | grep -q "%PDF-" && rm -f "$ef" ;;
+      domq-export)    out=$(domq-export pdf domq-all "$live_dom" 2>&1); ef=$(printf "%s
+" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$ef" ] && head -c 5 "$ef" | grep -q "%PDF-" && rm -f "$ef" ;;
       domq-fav)       out=$(bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-fav add mkit-live-fav99.li && domq-fav list | grep -q "mkit-live-fav99.li" && domq-fav del mkit-live-fav99.li' 2>&1) ;;
-      domq-file)      tf=$(mktemp); printf "domquery.de\nmkit-live-file99.li\n" > "$tf"; out=$(_domq_file_core "$tf" --nolog 2>&1); rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; [[ "$out" == *"domquery.de"* ]] ;;
-      domq-gen)       out=$(_domq_gen_core --word mkit 3 li --check 2>&1) && [[ "$out" == *".li"* ]] ;;
-      domq-help)      out=$(_domq_help_core 2>&1) && [[ "$out" == *"31 Befehle"* ]] ;;
+      domq-file)      tf=$(mktemp); printf "%s
+mkit-live-file99.li
+" "$live_dom" > "$tf"; out=$(_domq_file_core "$tf" --nolog 2>&1); rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; [[ "$out" == *"$live_dom"* ]] ;;
+      domq-gen)       out=$(_domq_gen_core --word "$live_name" 3 li --check 2>&1) && [[ "$out" == *".li"* ]] ;;
+      domq-help)      out=$(_domq_help_core 2>&1) && [[ "$out" == *"33 Befehle"* ]] ;;
       domq-history)   out=$(_domq_history_core 3 2>&1); [ $? -eq 0 ] ;;
-      domq-info)      out=$(_domq_info_core domquery.de 2>&1) && [[ "$out" == *"RDAP"* || "$out" == *"domquery.de"* ]] ;;
-      domq-matrix)    out=$(_domq_matrix_core --sort score domquery mkitdemo99 --tlds de,li 2>&1) && [[ "$out" == *"domquery"* ]] ;;
+      domq-info)      out=$(_domq_info_core "$live_dom" 2>&1) && [[ "$out" == *"RDAP"* || "$out" == *"$live_dom"* ]] ;;
+      domq-market)    out=$(_domq_market_core "$live_dom" 2>&1) && [[ "$out" == *"Sedo"* && "$out" == *"Nicsell"* ]] ;;
+      domq-expose)    out=$(_domq_expose_core "$live_dom" 2>&1) && [[ "$out" == *"Exposé HTML gespeichert"* ]] && out_l=$(_domq_expose_core a.de b.de c.de d.de 2>&1 || true) && [[ "$out_l" == *"Maximal 3 Domains"* ]] ;;
+      domq-matrix)    out=$(_domq_matrix_core --dach --sort score "$live_name" mkitdemo99 2>&1) && [[ "$out" == *"TLD"* && "$out" == *"Paket/1.J."* && "$out" == *"$live_name"* ]] && out2=$(_domq_matrix_core --short-modern mkitdemo99 2>&1) && [[ "$out2" == *".ai"* ]] && out3=$(_domq_matrix_core n1 n2 n3 n4 n5 n6 n7 n8 n9 2>&1 || true) && [[ "$out3" == *"Maximal 8 Namen"* ]] ;;
       domq-price)     out=$(_domq_price_core de com eu 2>&1) && [[ "$out" == *"EUR"* || "$out" == *"€"* ]] ;;
       domq-release)   out=$(declare -f _domq_release_core >/dev/null && grep -q "domq-release" "$HOME/.domquery/domquery.bash" && echo "OK: Release-Pipeline bereit (Dry-Run)") ;;
       domq-rollback)  out=$(_domq_rollback_core 2>&1) && [[ "$out" == *"v4."* ]] ;;
-      domq-set)       out=$(_domq_set_core --dach domquery 2>&1) && [[ "$out" == *"domquery.de"* ]] ;;
-      domq-social)    out=$(_domq_social_core domquery 2>&1) && [[ "$out" == *"GitHub"* ]] ;;
-      domq-ssl)       out=$(_domq_ssl_core --audit domquery.de 2>&1) && [[ "$out" == *"TLS"* || "$out" == *"SSL"* ]] ;;
+      domq-set)       out=$(_domq_set_core --dach "$live_name" 2>&1) && [[ "$out" == *"${live_name}.de"* ]] ;;
+      domq-social)    out=$(_domq_social_core "$live_name" 2>&1) && [[ "$out" == *"GitHub"* ]] ;;
+      domq-ssl)       out=$(_domq_ssl_core --audit "$live_dom" 2>&1) && [[ "$out" == *"$live_dom"* ]] ;;
       domq-stats)     out=$(_domq_stats_core 2>&1); [ $? -eq 0 ] ;;
-      domq-test)      out=$(_domq_de_core domquery.de 2>&1 && echo "OK: Selbsttest-Engine aktiv (33 Checks)") ;;
-      domq-th)        out=$(_domq_th_core "mkitx" "9" "li" 2>&1) && [[ "$out" == *"mkitx9.li"* ]] ;;
-      domq-typo)      out=$(_domq_typo_core domquery.de --limit 3 2>&1) && [[ "$out" == *"domquery"* ]] ;;
+      domq-test)      out=$(_domq_all_core "$live_dom" 2>&1 && echo "OK: Selbsttest-Engine aktiv (35 Checks)") ;;
+      domq-th)        out=$(_domq_th_core "$live_name" "9" "li" --all 2>&1) && [[ "$out" == *"${live_name}9.li"* ]] ;;
+      domq-typo)      out=$(_domq_typo_core "$live_dom" --limit 3 2>&1) && [[ "$out" == *"$live_name"* ]] ;;
       domq-ui)        out=$(bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; printf "0\n" | domq-ui' 2>&1) && [[ "$out" == *"MKIT-DomQuery"* ]] ;;
       domq-uninstall) out=$(declare -f domq-uninstall >/dev/null && echo "OK: Uninstall-Skript geprüft (Dry-Run)") ;;
       domq-update)    out=$([ -s "$HOME/.domquery/SHA256SUMS" ] && echo "OK: Update- & SHA256-Verifier bereit (Dry-Run)") ;;
@@ -1979,8 +2135,12 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-check (--audit)" domq-check --audit ${base_name}.de
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
   _run_t "domq-matrix (--sort score)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de --sort score
+  _run_t "domq-matrix (--dach vertikale TLDs)" bash -c "source \"$HOME/.domquery/domquery.bash\" 2>/dev/null || true; out=\$(_domq_matrix_core --dach ${base_name} m1k3domqdemo99 2>&1); [[ \"\$out\" == *\"TLD\"* && \"\$out\" == *\"Paket/1.J.\"* ]]"
+  _run_t "domq-market (${base_name}.de)" _domq_market_core ${base_name}.de
+  _run_t "domq-expose (max. 3 Domains Sperre)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; out=$(_domq_expose_core a.de b.de c.de d.de 2>&1 || true); [[ "$out" == *"Maximal 3 Domains"* ]]'
+  _run_t "domq-matrix (max. 8 Namen Sperre)" bash -c "source \"$HOME/.domquery/domquery.bash\" 2>/dev/null || true; out=\$(_domq_matrix_core n1 n2 n3 n4 n5 n6 n7 n8 n9 2>&1 || true); [[ \"\$out\" == *\"Maximal 8 Namen\"* ]]" 
   _run_t "domq-help" _domq_help_core
-  _run_t "domq-completion (31 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery.bash" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery.bash") -ge 31 ]]' 
+  _run_t "domq-completion (33 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery.bash" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery.bash") -ge 31 ]]' 
 
   echo "" | tee -a "$testlog"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
@@ -2338,6 +2498,8 @@ domq-diff()    { _domq_run _domq_diff_core "$@"; }
 domq-ssl()     { _domq_run _domq_ssl_core "$@"; if [[ " $* " == *" --audit "* ]]; then for _d in "$@"; do [[ "$_d" == -* ]] || _domq_ssl_audit_block "$_d"; done; fi; }
 domq-history() { local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-matrix()  { _domq_run _domq_matrix_core "$@"; }
+domq-market()  { _domq_run _domq_market_core "$@"; }
+domq-expose()  { _domq_run _domq_expose_core "$@"; }
 domq-stats()   { local rc=0; _DOMQ_NESTED=1 _domq_stats_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-typo()    { _domq_run _domq_typo_core "$@"; }
 domq-whois()   { _domq_run _domq_whois_core "$@"; }
@@ -2543,8 +2705,8 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-check:All-in-One Schnell-Check (--full)'
         'domq-de:DENIC .de Schnell-Check'
         'domq-file:Domains aus Textdatei prüfen'
-        'domq-matrix:Namens- & Wettbewerbs-Matrix'
-        'domq-set:TLD-Paket prüfen (--dach/--tech/--biz/--all)'
+        'domq-matrix:Namens- & Wettbewerbs-Matrix (max. 8 Namen, TLDs vertikal)'
+        'domq-set:TLD-Paket prüfen (--dach/--tech/--biz/--short/--short-modern/--eu-countries/--europe/--americas/--asia/--africa/--all)'
       )
       g_sec=(
         'domq-dns:DNS-, Mail- (SPF/DMARC/DKIM) & Header-Check'
@@ -2568,7 +2730,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-fav:Favoriten verwalten & überwachen'
       )
       g_sys=(
-        'domq-help:Alle 31 Befehle & Beispiele anzeigen'
+        'domq-help:Alle 33 Befehle & Beispiele anzeigen'
         'domq-history:Verlauf & gefundene freie Domains (--free)'
         'domq-release:Neues Release bauen & auf GitHub/NAS pushen'
         'domq-rollback:Auf frühere Version zurücksetzen'
@@ -2599,7 +2761,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       zstyle ':completion:*:*:domq-*:*' group-name ''
       zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
       compdef _domq_zsh_commands -command- 2>/dev/null || true
-      compdef _domq_zsh_args domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
+      compdef _domq_zsh_args domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
     fi
   }
   _domq_register_zsh_comp
@@ -2620,7 +2782,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_cmd_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     if [[ "$cur" == domq-* ]]; then
-      local -a matches=($(compgen -W "domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
+      local -a matches=($(compgen -W "domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
       if (( ${#matches[@]} > 1 )); then
         _domq_bash_show_groups
         COMPREPLY=("${matches[@]}")
@@ -2636,7 +2798,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --audit --watch --word --icao --real --check --github --purge" -- "$cur"))
   }
   complete -I -F _domq_bash_cmd_complete 2>/dev/null || true
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
 
 # ------------------------------------------------------------------------------

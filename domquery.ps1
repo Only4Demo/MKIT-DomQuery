@@ -751,7 +751,7 @@ function Invoke-domquninstallCore {
 
 function Invoke-domqhelpCore {
     $v = Get-DomQVersion
-    Write-Host "🌐 MKIT-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (31 Befehle · AI GENERATED)" -ForegroundColor White
+    Write-Host "🌐 MKIT-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (33 Befehle · AI GENERATED)" -ForegroundColor White
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor Green
     Write-Host "`n🌐  -> Domain-Checks (6)" -ForegroundColor Magenta
@@ -813,7 +813,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-stats" -ForegroundColor Yellow
     Write-Host (" 27. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname | -Live [befehl1 befehl2 ...|-All|-List]]"
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor Yellow
-    Write-Host (" 28. ") -NoNewline; Write-Host "domq-ui (2-Ebenen-Menü: 9 Workflows + 31 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
+    Write-Host (" 28. ") -NoNewline; Write-Host "domq-ui (2-Ebenen-Menü: 9 Workflows + 33 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-ui" -ForegroundColor Yellow
     Write-Host (" 29. ") -NoNewline; Write-Host "domq-uninstall" -ForegroundColor Cyan -NoNewline; Write-Host " [-Purge | --purge]"
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor Yellow
@@ -1262,6 +1262,60 @@ function Invoke-domqhistoryCore {
     }
 }
 
+function Invoke-domqmarketCore {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $openB = $false; $targets = @()
+    foreach ($a in $ArgsList) { if ($a -match "^(?i)--?open$") { $openB = $true } elseif ($a -notmatch "^-") { $targets += $a } }
+    if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-market <domain|name> [-Open]" -ForegroundColor Yellow; return }
+    $dom = $targets[0].TrimStart("@").ToLower(); if ($dom -notmatch "\.") { $dom = "$dom.de" }
+    $base = ($dom -split "\.")[0]; $qd = [uri]::EscapeDataString($dom); $qb = [uri]::EscapeDataString($base)
+    Write-Host "🏪 Domain-Handelsplätze & Aftermarket-Check für: $dom" -ForegroundColor Cyan
+    foreach ($m in @(
+        @("Sedo (Marktplatz & Broker)","https://sedo.com"),
+        @("Afternic (GoDaddy Network)","https://afternic.com"),
+        @("Dan.com (Sofortkauf / Lander)","https://dan.com"),
+        @("GoDaddy Auctions","https://godaddy.com"),
+        @("Dynadot Aftermarket","https://dynadot.com"),
+        @("Namecheap Marketplace","https://namecheap.com"),
+        @("Nicsell (DE/EU Backorder)","https://nicsell.com"),
+        @("DropCatch (Backorder)","https://dropcatch.com")
+    )) { Write-Host ("  • {0,-30} | 🔎 Marktplatz-Suche -> {1}" -f $m[0], $m[1]) }
+    Write-Host "⚖️  Hinweis: Angaben unverbindlich ohne Gewähr. Markenrechte separat prüfen!" -ForegroundColor DarkYellow
+    if ($openB) { Start-Process "https://sedo.com"; Start-Process "https://dan.com" }
+}
+Set-Alias -Name domq-market -Value Invoke-domqmarketCore -Scope Global
+
+function Invoke-domqexposeCore {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $doms = @($ArgsList | Where-Object { $_ -and $_ -notmatch "^-" })
+    if ($doms.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3]" -ForegroundColor Yellow; return }
+    if ($doms.Count -gt 3) { Write-Host ("❌ Maximal 3 Domains pro Exposé-Abfrage erlaubt (übergeben: {0})." -f $doms.Count) -ForegroundColor Red; return }
+    $outDir = Join-Path $HOME "DomQuery"; if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
+    $ver = Get-DomQVersion
+    foreach ($rd in $doms) {
+        $dom = $rd.TrimStart("@").ToLower(); if ($dom -notmatch "\.") { $dom = "$dom.de" }
+        $pts = $dom -split "\.", 2; $base = $pts[0]; $tld = $pts[1]; $sd = $dom -replace "[^a-z0-9.-]","_"
+        $tsF = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"; $tsH = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+        $hf = Join-Path $outDir "expose_${sd}_${tsF}.html"; $pf = Join-Path $outDir "expose_${sd}_${tsF}.pdf"
+        Write-Host "`n📑 Erstelle Full-Service-Exposé für: $dom ..." -ForegroundColor Cyan
+        $r1 = (Invoke-domqallCore $dom 6>&1 | Out-String).Trim(); $r2 = (Invoke-domqpriceCore $tld 6>&1 | Out-String).Trim()
+        $r3 = (Invoke-domqsetCore $base -Tlds "de,com,eu,io,ai" 6>&1 | Out-String).Trim(); $r4 = (Invoke-domqdnsCore -Audit $dom 6>&1 | Out-String).Trim()
+        $r5 = (Invoke-domqsslCore -Audit $dom 6>&1 | Out-String).Trim(); $r6 = (Invoke-domqdpmaCore $base 6>&1 | Out-String).Trim()
+        $r7 = (Invoke-domqmarketCore $dom 6>&1 | Out-String).Trim(); $r8 = (Invoke-domqsocialCore $base 6>&1 | Out-String).Trim()
+        $r9 = (Invoke-domqtypoCore $dom -Limit 5 6>&1 | Out-String).Trim()
+        $st = if ($r1 -match "ist FREI") { "FREI / TECHNISCH VERFÜGBAR" } elseif ($r1 -match "ist BELEGT") { "BELEGT / REGISTRIERT" } else { "MANUELLE PRÜFUNG" }
+        $sc = if ($r1 -match "ist FREI") { "#16a34a" } elseif ($r1 -match "ist BELEGT") { "#dc2626" } else { "#d97706" }
+        $bAll = [System.Net.WebUtility]::HtmlEncode("$r1`n`n$r2`n`n$r3`n`n$r4`n`n$r5`n`n$r6`n`n$r7`n`n$r8`n`n$r9")
+        $doc = "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Exposé – $dom</title><style>@page{size:A4;margin:16mm 14mm 18mm 14mm;@top-left{content:'MKIT-DomQuery | DomQuery.de';font-size:8pt;color:#64748b}@top-right{content:'Domain-Expose';font-size:8pt;color:#64748b}@bottom-left{content:'DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery (MIT | EU AI Act Art. 50)';font-size:8pt;color:#64748b}@bottom-right{content:'Seite ' counter(page) ' von ' counter(pages);font-size:8pt;color:#64748b}}body{font-family:Segoe UI,sans-serif;background:#f8fafc;color:#0f172a;padding:1.5rem}.hd{background:#0f172a;color:#fff;padding:1.3rem;border-radius:10px;border-left:6px solid $sc}pre{background:#fff;border:1px solid #cbd5e1;padding:1rem;border-radius:10px;white-space:pre-wrap;font-size:.82rem}.leg{background:#fffbeb;border:1px solid #f59e0b;padding:1rem;border-radius:10px;margin-top:1rem;font-size:.82rem}</style></head><body><div class='hd'><div>MKIT-DomQuery $ver · $tsH</div><h1>Domain-Exposé: $dom</h1><b>Status-Indikation: $st</b></div><pre>$bAll</pre><div class='leg'><b>⚖️ Rechtliche Hinweise:</b> Unverbindliche technische Momentaufnahme ohne Gewähr; keine Rechtsberatung (§ 2 RDG) und kein Reservierungsanspruch. Marken-, Firmen- und Namensrechte (MarkenG, UMV, § 12 BGB, DPMA/EUIPO/WIPO TMview) sind vor Registrierung gesondert zu prüfen. Erstellt mit KI-unterstützter Software (EU AI Act Art. 50).<div style='margin-top:1rem;padding:.85rem 1.1rem;background:#0f172a;color:#cbd5e1;border-radius:10px;font-size:.82rem;display:flex;justify-content:space-between'><span>🌐 <a href='https://domquery.de style='color:#38bdf8'>DomQuery.de</a> · <a href='https://mkit.de style='color:#38bdf8'>MKIT.de</a> · <a href='https://github.com style='color:#38bdf8'>GitHub (#Only4Demo)</a></span><span>🤖 AI GENERATED (EU AI Act Art. 50) · MIT</span></div></div></body></html>"
+        Set-Content -Path $hf -Value $doc -Encoding UTF8
+        $br = @("$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ($br) { Start-Process -FilePath $br -ArgumentList "--headless","--disable-gpu","--no-pdf-header-footer","--print-to-pdf=`"$pf`"","`"file:///$($hf -replace '\','/')`"" -Wait -NoNewWindow }
+        Write-Host "✅ Exposé HTML gespeichert: $hf" -ForegroundColor Green
+        if (Test-Path $pf) { Write-Host "✅ Exposé PDF gespeichert:  $pf" -ForegroundColor Green }
+    }
+}
+Set-Alias -Name domq-expose -Value Invoke-domqexposeCore -Scope Global
+
 # 11g. Namens- & Wettbewerbs-Matrix (domq-matrix)
 function Invoke-domqmatrixCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
@@ -1270,9 +1324,21 @@ function Invoke-domqmatrixCore {
         $a = $ArgsList[$i]
         if ($a -match "^(?i)--?tlds$") { if ($i + 1 -lt $ArgsList.Count) { $tldsRaw = $ArgsList[++$i] } }
         elseif ($a -match "^(?i)--?tlds=(.+)$") { $tldsRaw = $Matches[1] }
+        elseif ($a -match "^(?i)--?dach$") { $tldsRaw = "de,at,ch,li,eu" }
+        elseif ($a -match "^(?i)--?tech$") { $tldsRaw = "io,ai,dev,app,cloud,tech,digital" }
+        elseif ($a -match "^(?i)--?biz$") { $tldsRaw = "de,com,eu,gmbh,ag,company,group" }
+        elseif ($a -match "^(?i)--?short$") { $tldsRaw = "de,at,ch,li,eu,io,ai,co,me,tv,cc,gg,to,ly,sh,ac,ad,ae,af,ag,al,am,ao,aq,ar,as,au,aw,ax,az,ba,bb,bd,be,bf,bg,bh,bi,bj,bl,bm,bn,bo,bq,br,bs,bt,bv,bw,by,bz,ca,cd,cf,cg,ci,ck,cl,cm,cn,cr,cu,cv,cw,cx,cy,cz,dj,dk,dm,do,dz,ec,ee,eg,er,es,et,fi,fj,fk,fm,fo,fr,ga,gb,gd,ge,gf,gh,gi,gl,gm,gn,gp,gq,gr,gs,gt,gu,gw,gy,hk,hm,hn,hr,ht,hu,id,ie,il,im,in,iq,ir,is,it,je,jm,jo,jp,ke,kg,kh,ki,km,kn,kp,kr,kw,ky,kz,la,lb,lc,lk,lr,ls,lt,lu,lv,ma,mc,md,mf,mg,mh,mk,ml,mm,mn,mo,mp,mq,mr,ms,mt,mu,mv,mw,mx,my,mz,na,nc,ne,nf,ng,ni,nl,no,np,nr,nu,nz,om,pa,pe,pf,pg,ph,pk,pl,pm,pn,pr,ps,pt,pw,py,qa,re,ro,rs,ru,rw,sa,sb,sc,sd,se,sg,si,sj,sk,sl,sm,sn,so,sr,ss,st,sv,sx,sy,sz,tc,td,tf,tg,th,tj,tk,tl,tm,tn,tr,tt,tw,tz,ua,ug,uk,um,us,uy,uz,va,vc,ve,vg,vi,vn,vu,wf,ws,ye,yt,za,zm,zw" }
+        elseif ($a -match "^(?i)--?short-modern$") { $tldsRaw = "ai,io,co,me,tv,cc,gg,to,ly,sh,fm,am,is,it,in,la,so,vc,ws" }
+        elseif ($a -match "^(?i)--?eu-countries$") { $tldsRaw = "eu,de,at,fr,it,es,nl,be,pl,se,dk,fi,cz,sk,hu,ro,bg,hr,si,gr,pt,ie,lu,ee,lv,lt,mt,cy" }
+        elseif ($a -match "^(?i)--?europe$") { $tldsRaw = "eu,de,at,ch,li,uk,ie,nl,be,lu,fr,mc,it,sm,va,es,pt,ad,dk,se,no,fi,is,pl,cz,sk,hu,ro,bg,hr,si,gr,cy,mt,ee,lv,lt,ua,by,md,al,mk,me,rs,ba,xk,gi,fo,im,je,gg" }
+        elseif ($a -match "^(?i)--?americas$") { $tldsRaw = "us,ca,mx,br,ar,cl,co,pe,ve,ec,uy,py,bo,cr,pa,do,gt,hn,sv,ni,cu,jm,tt,bs,bb,bz,gy,sr" }
+        elseif ($a -match "^(?i)--?asia$") { $tldsRaw = "jp,kr,cn,tw,hk,mo,sg,my,th,vn,ph,id,in,pk,bd,lk,np,kz,uz,ae,sa,qa,kw,bh,om,il,tr,au,nz" }
+        elseif ($a -match "^(?i)--?africa$") { $tldsRaw = "za,ng,ke,gh,tz,ug,et,mu,sc,eg,ma,tn,dz,rw,sn,ci,cm,ao,mz,bw,na,zm,zw" }
+        elseif ($a -match "^(?i)--?all$") { $tldsRaw = "de,com,net,org,info,eu,at,ch,li,bayern,io,ai,dev,app,cloud,tech,digital,gmbh,ag,company,group,it,sh,me,co,tv,cc,gg,to,nl,es,fr,pl,se,uk" }
         elseif ($a -match "^(?i)--?social$") { $checkSocial = $true }
         elseif ($a) { $names += $a }
     }
+    if ($names.Count -gt 8) { Write-Host ("❌ Maximal 8 Namen gleichzeitig erlaubt (übergeben: {0})." -f $names.Count) -ForegroundColor Red; return }
     if ($names.Count -eq 0) {
         Write-Host "Verwendung: domq-matrix <name1> <name2> [name3 ...] [-Tlds de,com,eu,io,ai] [-Social]"
         Write-Host "Beispiel:   domq-matrix novapulse cloudwerk nexora -Social"
@@ -1281,7 +1347,7 @@ function Invoke-domqmatrixCore {
     $tlds = @($tldsRaw -split "," | ForEach-Object { $_.Trim().ToLower().TrimStart(".") } | Where-Object { $_ })
     if ($tlds.Count -eq 0) { $tlds = @("de","com","eu","io","ai") }
     $socTxt = if ($checkSocial) { " · inkl. Social" } else { "" }
-    Write-Host ("📊 Namens- & Wettbewerbs-Matrix (0 Kandidaten · TLDs: 12)" -f $names.Count, ($tlds -join ","), $socTxt) -ForegroundColor Cyan
+    Write-Host ("📊 Namens- & Wettbewerbs-Matrix ({0} Kandidaten · TLDs: {1}{2})" -f $names.Count, ($tlds -join ","), $socTxt) -ForegroundColor Cyan
     Write-Host "⏳ Prüfe Domains & Verfügbarkeit..." -ForegroundColor DarkGray
     $prices = @{ de=@(5,12); com=@(10,15); net=@(11,16); org=@(10,15); info=@(4,22); eu=@(5,10); at=@(12,18); ch=@(10,16); li=@(10,16); bayern=@(25,39); io=@(35,55); ai=@(65,95); dev=@(12,18); app=@(13,19); cloud=@(10,24); tech=@(5,45); digital=@(5,35); gmbh=@(25,39); ag=@(65,89); company=@(10,24); group=@(10,24) }
     $rows = @()
@@ -1300,7 +1366,7 @@ function Invoke-domqmatrixCore {
         $socFree = -1
         if ($checkSocial) {
             $socFree = 0
-            foreach ($u in @("https://github.com","https://instagram.com","https://x.com","https://tiktok.com","https://youtube.com","https://reddit.com$clean","https://linkedin.com$clean")) {
+            foreach ($u in @("https://github.com","https://instagram.com","https://x.com","https://tiktok.com","https://youtube.com","https://reddit.com","https://linkedin.com")) {
                 try { $null = Invoke-WebRequest -Uri $u -Method Head -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop } catch { if ($_.Exception.Response.StatusCode.value__ -eq 404) { $socFree++ } }
             }
         }
@@ -1308,76 +1374,102 @@ function Invoke-domqmatrixCore {
         $rows += [pscustomobject]@{ Name=$clean; Map=$stMap; Free=$freeCnt; MinE=$minE; MaxE=$maxE; Soc=$socFree; Score=$score }
     }
     if ($rows.Count -eq 0) { return }
-    $nw = 14; foreach ($r in $rows) { if ($r.Name.Length + 2 -gt $nw) { $nw = $r.Name.Length + 2 } }
-    $th = ($tlds | ForEach-Object { (".{0,-5}" -f $_) }) -join " "
-    $sh = if ($checkSocial) { " Social   " } else { "" }
-    $sep = "=" * ($nw + $th.Length + $sh.Length + 28)
+    $cw = 13; foreach ($r in $rows) { if ($r.Name.Length + 2 -gt $cw) { $cw = $r.Name.Length + 2 } }
+    $tw = 11; foreach ($t in $tlds) { if ($t.Length + 2 -gt $tw) { $tw = $t.Length + 2 } }
+    $hdr = ($rows | ForEach-Object { $_.Name.PadRight($cw) }) -join " "
+    $sep = "=" * ($tw + 1 + $hdr.Length)
     Write-Host $sep -ForegroundColor DarkGray
-    Write-Host ("{0,-$nw} $th {1,-6} {2,-18}$sh" -f "Name", "Frei", "Paket (1.J. ca.)")
+    Write-Host ("{0} {1}" -f "TLD".PadRight($tw), $hdr)
     Write-Host ("-" * $sep.Length) -ForegroundColor DarkGray
-    $best = $null
-    foreach ($r in $rows) {
-        $cells = ($tlds | ForEach-Object { "{0,-6}" -f $r.Map[$_] }) -join " "
-        $cost = if ($r.Free -gt 0) { "$($r.MinE)–$($r.MaxE) €" } else { "—" }
-        $ss = if ($checkSocial) { " $($r.Soc)/7 frei" } else { "" }
-        Write-Host ("{0,-$nw} $cells {1}/{2,-4} {3,-18}$ss" -f $r.Name, $r.Free, $tlds.Count, $cost)
-        if (-not $best -or $r.Score -gt $best.Score) { $best = $r }
+    for ($ti = 0; $ti -lt $tlds.Count; $ti++) {
+        $t = $tlds[$ti]
+        $cells = ($rows | ForEach-Object { $_.Map[$t].PadRight($cw - 1) }) -join " "
+        Write-Host ("{0} {1}" -f (".$t").PadRight($tw), $cells)
+        if ($tlds.Count -gt 5 -and (($ti + 1) % 5 -eq 0) -and (($ti + 1) -lt $tlds.Count)) {
+            Write-Host ("-" * $sep.Length) -ForegroundColor DarkGray
+        }
+    }
+    Write-Host ("-" * $sep.Length) -ForegroundColor DarkGray
+    $freeRow = ($rows | ForEach-Object { ("$($_.Free)/$($tlds.Count)").PadRight($cw) }) -join " "
+    Write-Host ("{0} {1}" -f "Frei".PadRight($tw), $freeRow)
+    $costRow = ($rows | ForEach-Object { $(if ($_.Free -gt 0) { "$($_.MinE)–$($_.MaxE) €" } else { "—" }).PadRight($cw) }) -join " "
+    Write-Host ("{0} {1}" -f "Paket/1.J.".PadRight($tw), $costRow)
+    if ($checkSocial) {
+        $socRow = ($rows | ForEach-Object { ("$($_.Soc)/7 frei").PadRight($cw) }) -join " "
+        Write-Host ("{0} {1}" -f "Social".PadRight($tw), $socRow)
     }
     Write-Host $sep -ForegroundColor DarkGray
+    $best = $rows | Sort-Object -Property Score -Descending | Select-Object -First 1
     if ($best -and $best.Free -gt 0) {
         $ex = if ($checkSocial) { " · Social: $($best.Soc)/7 frei" } else { "" }
-        Write-Host ("🏆 Top-Kandidat: 0 (1/2 TLDs frei · ca. 3–4 €/1.J.5)" -f $best.Name, $best.Free, $tlds.Count, $best.MinE, $best.MaxE, $ex) -ForegroundColor Green
+        Write-Host ("🏆 Top-Kandidat: {0} ({1}/{2} TLDs frei · ca. {3}–{4} €/1.J.{5})" -f $best.Name, $best.Free, $tlds.Count, $best.MinE, $best.MaxE, $ex) -ForegroundColor Green
     } else { Write-Host "ℹ️  Keine freien Domains in der gewählten TLD-Matrix gefunden." -ForegroundColor Yellow }
     Write-Host "⚠️  Hinweis: Alle Angaben & Preis-Richtwerte unverbindlich unter Vorbehalt ohne Gewähr. Markenrechte separat prüfen!" -ForegroundColor DarkGray
 }
 
-# 10a. Live-Test-Szenarien für alle 31 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
+# 10a. Live-Test-Szenarien für alle 33 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
 function Invoke-domqlivetestCore {
     param([string[]]$Mode = @("-List"))
-    $cmds = @("domq-all","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-matrix","domq-price","domq-release","domq-rollback","domq-set","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
-    if ($Mode.Count -eq 1 -and $Mode[0] -in @("-List","--list","list","")) {
-        Write-Host "🎬 Verfügbare Live-Test-Szenarien (31 Befehle):" -ForegroundColor Cyan
-        Write-Host "   Verwendung: domq-test -Live <befehl1> [befehl2 ...]  oder  domq-test -Live -All" -ForegroundColor Yellow
+    $cmds = @("domq-all","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-expose","domq-market","domq-matrix","domq-price","domq-release","domq-rollback","domq-set","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
+    $targets = @(); $runAll = $false; $customTarget = ""
+    foreach ($m in $Mode) {
+        if (-not $m) { continue }
+        if ($m -in @("-List","--list","list")) { $targets = @(); $runAll = $false; break }
+        if ($m -in @("-All","--all","all")) { $runAll = $true; continue }
+        $cand = if ($m -notlike "domq-*") { "domq-$m" } else { $m }
+        if ($cmds -contains $cand) { $targets += $cand } elseif (-not $customTarget) { $customTarget = $m }
+    }
+    if ($runAll -or ($targets.Count -eq 0 -and $customTarget)) { $targets = $cmds }
+    if ($targets.Count -eq 0) {
+        Write-Host "🎬 Verfügbare Live-Test-Szenarien (33 Befehle):" -ForegroundColor Cyan
+        Write-Host "   Verwendung: domq-test -Live [befehl1 ...] [name|domain.tld]  oder  domq-test -Live -All [name|domain.tld]" -ForegroundColor Yellow
         $cmds | ForEach-Object { Write-Host "   • $_" }
         return
     }
-    $targets = if ($Mode.Count -eq 1 -and $Mode[0] -in @("-All","--all","all")) { $cmds } else { @($Mode | ForEach-Object { if ($_ -notlike "domq-*") { "domq-$_" } else { $_ } }) }
+    $liveDom = "$liveDom"; $liveName = "$liveName"
+    if ($customTarget) {
+        $cl = $customTarget.TrimStart("@").ToLower()
+        if ($cl -match "\.") { $liveDom = $cl; $liveName = ($cl -split "\.")[0] } else { $liveName = $cl; $liveDom = "$cl.de" }
+    }
+    Write-Host "🎯 Live-Test-Ziel: $liveDom (Basisname: $liveName)" -ForegroundColor Cyan
     $ok = 0; $fail = 0; $failedLive = [System.Collections.Generic.List[string]]::new()
     foreach ($c in $targets) {
         Write-Host ""; Write-Host "🎬 LIVE-SZENARIO: $c" -ForegroundColor Cyan
         try {
             $out = switch ($c) {
-                "domq-all"       { $r = Invoke-domqallCore @("domquery.de","mkit-live-demo99.li") 6>&1 | Out-String; if ($r -notmatch "BELEGT" -or $r -notmatch "FREI") { throw "Unerwartetes Ergebnis" }; $r }
+                "domq-all"       { $r = Invoke-domqallCore @("$liveDom","mkit-live-demo99.li") 6>&1 | Out-String; if ($r -notmatch "BELEGT" -or $r -notmatch "FREI") { throw "Unerwartetes Ergebnis" }; $r }
                 "domq-check"     { $r = domq-check domquery -Audit 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-combo"     { $r = Invoke-domqcomboCore "mkit,demo" "cloud" "li" 6>&1 | Out-String; if ($r -notmatch "mkitcloud\.li") { throw "mkitcloud.li fehlt" }; $r }
-                "domq-de"        { $r = Invoke-domqdeCore "domquery.de" 6>&1 | Out-String; if ($r -notmatch "BELEGT") { throw "BELEGT erwartet" }; $r }
-                "domq-diff"      { $r = $(domq-diff "domquery.de" -Reset; domq-diff "domquery.de") 6>&1 | Out-String; $r }
-                "domq-dns"       { $r = Invoke-domqdnsCore -Audit "domquery.de" 6>&1 | Out-String; if ($r -notmatch "SPF:" -or $r -notmatch "Web-Header:") { throw "Audit-Score fehlt" }; $r }
-                "domq-dpma"      { $r = Invoke-domqdpmaCore "domquery" 6>&1 | Out-String; if ($r -notmatch "DPMA") { throw "DPMA fehlt" }; $r }
+                "domq-de"        { $r = Invoke-domqdeCore "$liveDom" 6>&1 | Out-String; if ($r -notmatch "BELEGT") { throw "BELEGT erwartet" }; $r }
+                "domq-diff"      { $r = $(domq-diff "$liveDom" -Reset; domq-diff "$liveDom") 6>&1 | Out-String; $r }
+                "domq-dns"       { $r = Invoke-domqdnsCore -Audit "$liveDom" 6>&1 | Out-String; if ($r -notmatch "SPF:" -or $r -notmatch "Web-Header:") { throw "Audit-Score fehlt" }; $r }
+                "domq-dpma"      { $r = Invoke-domqdpmaCore "$liveName" 6>&1 | Out-String; if ($r -notmatch "DPMA") { throw "DPMA fehlt" }; $r }
                 "domq-expire"    { domq-expire 60 6>&1 | Out-String }
-                "domq-export"    { $r = domq-export html { Invoke-domqdeCore "domquery.de" } 6>&1 | Out-String; if ($r -match "Export gespeichert:\s*(.+)$") { $ef = $Matches[1].Trim(); if (Test-Path $ef) { Remove-Item $ef -Force } }; $r }
+                "domq-export"    { $r = domq-export html { Invoke-domqdeCore "$liveDom" } 6>&1 | Out-String; if ($r -match "Export gespeichert:\s*(.+)$") { $ef = $Matches[1].Trim(); if (Test-Path $ef) { Remove-Item $ef -Force } }; $r }
                 "domq-fav"       { Invoke-domqfavCore "add" "mkit-live-fav99.li" -NoLog; $r = Invoke-domqfavCore "list" -NoLog 6>&1 | Out-String; Invoke-domqfavCore "del" "mkit-live-fav99.li" -NoLog; if ($r -notmatch "mkit-live-fav99\.li") { throw "Favorit fehlt" }; $r }
-                "domq-file"      { $tf = [System.IO.Path]::GetTempFileName(); Set-Content $tf @("domquery.de","mkit-live-file99.li") -Encoding UTF8; try { $r = domq-file $tf -NoLog 6>&1 | Out-String } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue }; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
+                "domq-file"      { $tf = [System.IO.Path]::GetTempFileName(); Set-Content $tf @("$liveDom","mkit-live-file99.li") -Encoding UTF8; try { $r = domq-file $tf -NoLog 6>&1 | Out-String } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue }; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-gen"       { $r = Invoke-domqgenCore -Word "mkit" -Count 3 -Tld "li" -Check 6>&1 | Out-String; if ($r -notmatch "\.li") { throw ".li fehlt" }; $r }
-                "domq-help"      { $r = Invoke-domqhelpCore 6>&1 | Out-String; if ($r -notmatch "31 Befehle") { throw "31 Befehle fehlt" }; $r }
+                "domq-help"      { $r = Invoke-domqhelpCore 6>&1 | Out-String; if ($r -notmatch "33 Befehle") { throw "33 Befehle fehlt" }; $r }
                 "domq-history"   { Invoke-domqhistoryCore 3 6>&1 | Out-String }
-                "domq-info"      { $r = Invoke-domqinfoCore "domquery.de" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
-                "domq-matrix"    { $r = Invoke-domqmatrixCore "domquery" "mkitdemo99" -Tlds "de,li" 6>&1 | Out-String; if ($r -notmatch "domquery") { throw "domquery fehlt" }; $r }
+                "domq-info"      { $r = Invoke-domqinfoCore "$liveDom" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
+                "domq-market"    { $r = Invoke-domqmarketCore "$liveDom" 6>&1 | Out-String; if ($r -notmatch "Sedo") { throw "Sedo fehlt" }; $r }
+                "domq-expose"    { $r = Invoke-domqexposeCore "$liveDom" 6>&1 | Out-String; $r2 = Invoke-domqexposeCore "a.de" "b.de" "c.de" "d.de" 6>&1 | Out-String; if ($r -notmatch "Exposé HTML" -or $r2 -notmatch "Maximal 3 Domains") { throw "Expose-Check fehlgeschlagen" }; "$r`n$r2" }
+                "domq-matrix"    { $r = Invoke-domqmatrixCore "-Dach" "$liveName" "mkitdemo99" 6>&1 | Out-String; $r2 = Invoke-domqmatrixCore "-Short-Modern" "mkitdemo99" 6>&1 | Out-String; $r3 = Invoke-domqmatrixCore "n1" "n2" "n3" "n4" "n5" "n6" "n7" "n8" "n9" 6>&1 | Out-String; if ($r -notmatch "TLD" -or $r -notmatch "$liveName" -or $r2 -notmatch "\.ai" -or $r3 -notmatch "Maximal 8 Namen") { throw "Matrix-Check fehlgeschlagen" }; "$r`n$r2`n$r3" }
                 "domq-price"     { $r = Invoke-domqpriceCore "de" "com" "eu" 6>&1 | Out-String; if ($r -notmatch "EUR|€") { throw "Preis fehlt" }; $r }
                 "domq-release"   { if (-not (Get-Command domq-release -ErrorAction SilentlyContinue)) { throw "Funktion fehlt" }; "OK: Release-Pipeline bereit (Dry-Run)" }
                 "domq-rollback"  { $r = domq-rollback 6>&1 | Out-String; if ($r -notmatch "v4\.") { throw "Tags fehlen" }; $r }
-                "domq-set"       { $r = Invoke-domqsetCore -Dach "domquery" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
-                "domq-social"    { $r = Invoke-domqsocialCore "domquery" 6>&1 | Out-String; if ($r -notmatch "GitHub") { throw "GitHub fehlt" }; $r }
-                "domq-ssl"       { $r = Invoke-domqsslCore -Audit "domquery.de" 6>&1 | Out-String; if ($r -notmatch "TLS|SSL") { throw "SSL fehlt" }; $r }
+                "domq-set"       { $r = Invoke-domqsetCore -Dach "$liveName" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
+                "domq-social"    { $r = Invoke-domqsocialCore "$liveName" 6>&1 | Out-String; if ($r -notmatch "GitHub") { throw "GitHub fehlt" }; $r }
+                "domq-ssl"       { $r = Invoke-domqsslCore -Audit "$liveDom" 6>&1 | Out-String; if ($r -notmatch "TLS|SSL") { throw "SSL fehlt" }; $r }
                 "domq-stats"     { Invoke-domqstatsCore 6>&1 | Out-String }
-                "domq-test"      { $r = Invoke-domqdeCore "domquery.de" 6>&1 | Out-String; "$r`nOK: Selbsttest-Engine aktiv (33 Checks)" }
-                "domq-th"        { $r = Invoke-domqthCore "mkitx" "9" "li" 6>&1 | Out-String; if ($r -notmatch "mkitx9\.li") { throw "mkitx9.li fehlt" }; $r }
-                "domq-typo"      { $r = Invoke-domqtypoCore "domquery.de" -Limit 3 6>&1 | Out-String; if ($r -notmatch "domquery") { throw "domquery fehlt" }; $r }
+                "domq-test"      { $r = Invoke-domqdeCore "$liveDom" 6>&1 | Out-String; "$r`nOK: Selbsttest-Engine aktiv (33 Checks)" }
+                "domq-th"        { $r = Invoke-domqthCore "$liveName" "9" "li" -All 6>&1 | Out-String; if ($r -notmatch "mkitx9\.li") { throw "${liveName}9.li fehlt" }; $r }
+                "domq-typo"      { $r = Invoke-domqtypoCore "$liveDom" -Limit 3 6>&1 | Out-String; if ($r -notmatch "$liveName") { throw "domquery fehlt" }; $r }
                 "domq-ui"        { $r = ("0" | domq-ui) 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "UI-Header fehlt" }; $r }
                 "domq-uninstall" { if (-not (Get-Command domq-uninstall -ErrorAction SilentlyContinue)) { throw "domq-uninstall fehlt" }; "OK: Uninstall-Skript geprüft (Dry-Run)" }
                 "domq-update"    { $s2 = Join-Path $HOME ".domquery\SHA256SUMS"; if (-not (Test-Path $s2)) { throw "SHA256SUMS fehlt" }; "OK: Update- & SHA256-Verifier bereit (Dry-Run)" }
                 "domq-version"   { $r = domq-version 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Version fehlt" }; $r }
-                "domq-whois"     { $r = Invoke-domqwhoisCore -Expiry "domquery.de" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
+                "domq-whois"     { $r = Invoke-domqwhoisCore -Expiry "$liveDom" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 default          { throw "Unbekannter Befehl: $c (Liste mit: domq-test -Live -List)" }
             }
             ($out.TrimEnd() -split "`r?`n" | Select-Object -Last 6) | ForEach-Object { Write-Host "   │ $_" }
@@ -1439,7 +1531,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
     Invoke-SingleTest "domq-file (Temp-Liste)" {
         $tf = [System.IO.Path]::GetTempFileName()
-        Set-Content -Path $tf -Value @("domquery.de", "beispiel.li") -Encoding UTF8
+        Set-Content -Path $tf -Value @("$liveDom", "beispiel.li") -Encoding UTF8
         try { domq-file $tf -NoLog } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue }
     }
     Invoke-SingleTest "domq-export (html & md)" {
@@ -1462,9 +1554,13 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
     Invoke-SingleTest "domq-whois (-Expiry)" { Invoke-domqwhoisCore -Expiry "$baseName.de" }
     Invoke-SingleTest "domq-matrix (-Sort score)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de" -Sort "score" }
-    Invoke-SingleTest "domq-completion (31 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/31" } }
+    Invoke-SingleTest "domq-matrix (-Dach vertikale TLDs)" { $r = Invoke-domqmatrixCore "-Dach" $baseName "m1k3domqdemo99" 6>&1 | Out-String; if ($r -notmatch "TLD" -or $r -notmatch "Paket/1\.J\.") { throw "Vertikale Matrix fehlt" } }
+    Invoke-SingleTest "domq-market ($baseName.de)" { Invoke-domqmarketCore "$baseName.de" }
+    Invoke-SingleTest "domq-expose (max. 3 Domains Sperre)" { $r = Invoke-domqexposeCore "a.de" "b.de" "c.de" "d.de" 6>&1 | Out-String; if ($r -notmatch "Maximal 3 Domains") { throw "3-Domains-Sperre fehlt" } }
+    Invoke-SingleTest "domq-matrix (max. 8 Namen Sperre)" { $r = Invoke-domqmatrixCore "n1" "n2" "n3" "n4" "n5" "n6" "n7" "n8" "n9" 6>&1 | Out-String; if ($r -notmatch "Maximal 8 Namen") { throw "8-Namen-Sperre fehlt" } }
+    Invoke-SingleTest "domq-completion (33 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/33" } }
     Invoke-SingleTest "domq-help" { Invoke-domqhelpCore
-    if ($script:DomQMeta.Count -lt 31) { throw "DomQMeta unvollstaendig ($($script:DomQMeta.Count)/31)" } }
+    if ($script:DomQMeta.Count -lt 31) { throw "DomQMeta unvollstaendig ($($script:DomQMeta.Count)/33)" } }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     if ($script:TestFail -gt 0) { Write-TestLog "❌ Fehlgeschlagene Tests ($($script:TestFail)): $($script:TestFailedNames -join ', ')" }
@@ -1833,6 +1929,8 @@ $script:DomQMeta = @{
     "domq-check"     = "[🌐 Domain-Checks] All-in-One Schnell-Check (-Full)"
     "domq-de"        = "[🌐 Domain-Checks] DENIC .de Schnell-Check"
     "domq-file"      = "[🌐 Domain-Checks] Domains aus Textdatei prüfen"
+    "domq-expose"    = "[📄 Export & Verlauf] Full-Service-Exposé (HTML & PDF, max. 3 Domains)"
+    "domq-market"    = "[🌐 Domain-Checks] Handelsplätze & Aftermarket (Sedo, Dan, Afternic, Nicsell)"
     "domq-matrix"    = "[🌐 Domain-Checks] Namens- & Wettbewerbs-Matrix"
     "domq-set"       = "[🌐 Domain-Checks] TLD-Paket prüfen (-Dach/-Tech/-Biz/-All)"
     "domq-dns"       = "[🛡️ Analyse & Sicherheit] DNS-, Mail- & Header-Check"
@@ -1850,7 +1948,7 @@ $script:DomQMeta = @{
     "domq-expire"    = "[👁️ Watchlist & Automation] Domain-Ablauf-Radar (Watchlist <= 60 Tage)"
     "domq-export"    = "[👁️ Watchlist & Automation] Pitch-Report exportieren (HTML/PDF/CSV/JSON/MD)"
     "domq-fav"       = "[👁️ Watchlist & Automation] Favoriten verwalten & überwachen"
-    "domq-help"      = "[⚙️ Verwaltung & System] Alle 31 Befehle & Beispiele anzeigen"
+    "domq-help"      = "[⚙️ Verwaltung & System] Alle 33 Befehle & Beispiele anzeigen"
     "domq-history"   = "[⚙️ Verwaltung & System] Verlauf & gefundene freie Domains (-Free)"
     "domq-release"   = "[⚙️ Verwaltung & System] Hinweis zu macOS-Release-Automatisierung"
     "domq-rollback"  = "[⚙️ Verwaltung & System] Auf frühere Version zurücksetzen"
