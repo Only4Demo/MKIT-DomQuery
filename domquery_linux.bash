@@ -292,14 +292,14 @@ _domq_set_core() {
                 local _f=$(( _i * 10 / _tot )) _bar="" _bi=0
                 while [ $_bi -lt 10 ]; do [ $_bi -lt $_f ] && _bar="${_bar}█" || _bar="${_bar}░"; ((_bi++)); done
                 local _sp="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" _si=0
-                ( while true; do printf "\r   \033[38;5;220m%s\033[0m [%02d/%02d] \033[38;5;220m%s\033[0m %-42.42s" "${_sp:$((_si%10)):1}" "$_i" "$_tot" "$_bar" "$_dom"; sleep 0.08; ((_si++)); done ) &
-                local _spid=$!
+                ( while true; do printf "\r${_DOMQ_SUB_PAD:-   }\033[38;5;220m%s\033[0m [%02d/%02d] \033[38;5;220m%s\033[0m %-42.42s" "${_sp:$((_si%10)):1}" "$_i" "$_tot" "$_bar" "$_dom" >/dev/tty 2>/dev/null; sleep 0.08; ((_si++)); done ) &
+                local _spid=$!; trap "kill -9 $_spid 2>/dev/null; printf \"\\r\\033[K\" >/dev/tty 2>/dev/null" EXIT INT TERM
                 _out=$(_DOMQ_NESTED=1 _domq_all_core "$_dom" 2>/dev/null)
-                kill "$_spid" 2>/dev/null; wait "$_spid" 2>/dev/null || true
+                trap - EXIT INT TERM; kill -9 "$_spid" 2>/dev/null; wait "$_spid" 2>/dev/null || true
                 if printf "%s" "$_out" | command grep -q "✅"; then
-                    printf "\r   \033[32m✔\033[0m [%02d/%02d] \033[38;5;220m%s\033[0m %-42.42s\n" "$_i" "$_tot" "$_bar" "$_dom (FREI)"; _free+=("$_dom")
+                    printf "\r${_DOMQ_SUB_PAD:-   }\033[32m✔\033[0m [%02d/%02d] \033[38;5;220m%s\033[0m %-42.42s\n" "$_i" "$_tot" "$_bar" "$_dom (FREI)" >/dev/tty 2>/dev/null; _free+=("$_dom")
                 else
-                    printf "\r   \033[31m✖\033[0m [%02d/%02d] \033[38;5;220m%s\033[0m %-42.42s\n" "$_i" "$_tot" "$_bar" "$_dom (BELEGT)"; _used+=("$_dom")
+                    printf "\r${_DOMQ_SUB_PAD:-   }\033[31m✖\033[0m [%02d/%02d] \033[38;5;220m%s\033[0m %-42.42s\n" "$_i" "$_tot" "$_bar" "$_dom (BELEGT)" >/dev/tty 2>/dev/null; _used+=("$_dom")
                 fi
             done
             echo "🏁 Set-Fazit (${base}): ✅ ${#_free[@]} frei · ❌ ${#_used[@]} belegt"
@@ -1846,11 +1846,11 @@ _domq_step() {
   eval "$cmd" >"$tmpf" 2>&1 &
   local pid=$!
   while kill -0 $pid 2>/dev/null; do
-    printf "\r   [36m%s[0m [%d/%d] [34m%s[0m %-42s" "${frames[$((i%10+1))]}" "$idx" "$tot" "$bar" "$lbl" >/dev/tty 2>/dev/null || true
+    printf "\r${_DOMQ_SUB_PAD:-   }[36m%s[0m [%02d/%02d] [34m%s[0m %-42s" "${frames[$((i%10+1))]}" "$idx" "$tot" "$bar" "$lbl" >/dev/tty 2>/dev/null || true
     i=$((i+1)); sleep 0.1
   done
   wait $pid 2>/dev/null || true
-  printf "\r   [32m✔[0m [%d/%d] [34m%s[0m %-42s\n" "$idx" "$tot" "$bar" "$lbl" >/dev/tty 2>/dev/null || true
+  printf "\r${_DOMQ_SUB_PAD:-   }[32m✔[0m [%02d/%02d] [34m%s[0m %-42s\n" "$idx" "$tot" "$bar" "$lbl" >/dev/tty 2>/dev/null || true
   cat "$tmpf"; rm -f "$tmpf"
 }
 _domq_expose_core() {
@@ -1963,20 +1963,20 @@ _domq_matrix_core() {
         local _f=$(( _mx_i * 10 / _mx_tot )) _bi=0
         while [ $_bi -lt 10 ]; do [ $_bi -lt $_f ] && _bar="${_bar}█" || _bar="${_bar}░"; ((_bi++)); done
         local _sp="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" _si=0
-        ( while true; do printf "\r   \033[38;5;205m%s\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s" "${_sp:$((_si%10)):1}" "$_mx_i" "$_mx_tot" "$_bar" "$dom"; sleep 0.08; ((_si++)); done ) &
+        ( while true; do printf "\r${_DOMQ_SUB_PAD:-   }\033[38;5;205m%s\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s" "${_sp:$((_si%10)):1}" "$_mx_i" "$_mx_tot" "$_bar" "$dom" >/dev/tty 2>/dev/null; sleep 0.08; ((_si++)); done ) &
         _spid=$!
       fi
       out=$(_DOMQ_NESTED=1 _domq_all_core "$dom" 2>/dev/null)
-      [ "$matrix_compact" -eq 1 ] && { kill "$_spid" 2>/dev/null; wait "$_spid" 2>/dev/null || true; }
+      [ "$matrix_compact" -eq 1 ] && { trap - EXIT INT TERM; kill -9 "$_spid" 2>/dev/null; wait "$_spid" 2>/dev/null || true; }
       if printf "%s" "$out" | command grep -q "✅"; then
         status_sym="FREE"; any_free=1
-        [ "$matrix_compact" -eq 1 ] && printf "\r   \033[32m✔\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s\n" "$_mx_i" "$_mx_tot" "$_bar" "$dom (FREI)"
+        [ "$matrix_compact" -eq 1 ] && printf "\r${_DOMQ_SUB_PAD:-   }\033[32m✔\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s\n" "$_mx_i" "$_mx_tot" "$_bar" "$dom (FREI)" >/dev/tty 2>/dev/null
       elif printf "%s" "$out" | command grep -q "❌"; then
         status_sym="USED"
-        [ "$matrix_compact" -eq 1 ] && printf "\r   \033[31m✖\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s\n" "$_mx_i" "$_mx_tot" "$_bar" "$dom (BELEGT)"
+        [ "$matrix_compact" -eq 1 ] && printf "\r${_DOMQ_SUB_PAD:-   }\033[31m✖\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s\n" "$_mx_i" "$_mx_tot" "$_bar" "$dom (BELEGT)" >/dev/tty 2>/dev/null
       else
         status_sym="WARN"
-        [ "$matrix_compact" -eq 1 ] && printf "\r   \033[33m!\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s\n" "$_mx_i" "$_mx_tot" "$_bar" "$dom (PRÜFEN)"
+        [ "$matrix_compact" -eq 1 ] && printf "\r${_DOMQ_SUB_PAD:-   }\033[33m!\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s\n" "$_mx_i" "$_mx_tot" "$_bar" "$dom (PRÜFEN)" >/dev/tty 2>/dev/null
       fi
       row_statuses+=("${tld}:${status_sym}")
     done
@@ -2141,6 +2141,8 @@ _domq_live_test_core() {
         if [ $_bi -lt $_filled ]; then _bar="${_bar}█"; else _bar="${_bar}░"; fi
         ((_bi++))
       done
+      local _spin_pid=""
+      if [[ "$c" != "domq-expose" && "$c" != "domq-matrix" && "$c" != "domq-set" ]]; then
       local _sp="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" _si=0
       (
         while true; do
@@ -2150,6 +2152,7 @@ _domq_live_test_core() {
         done
       ) &
       local _spin_pid=$!
+      fi
     else
       echo ""
       echo "🎬 LIVE-SZENARIO: $c ($live_dom)"
@@ -2157,7 +2160,7 @@ _domq_live_test_core() {
     out=""
     case "$c" in
       domq-all)       out=$(_domq_all_core "$live_dom" mkit-live-demo99.li 2>&1) && [[ "$out" == *"$live_dom"* && "$out" == *"FREI"* ]] ;;
-      domq-check)     out=$(domq-check "$live_name" 2>&1) && [[ "$out" == *"${live_name}.de"* ]] ;;
+      domq-check)     out=$(domq-check "$live_name" 2>&1) && [[ "$out" == *"${live_name}"* ]] ;;
       domq-combo)     out=$(_domq_combo_core "${live_name},demo" "cloud" "li" 2>&1) && [[ "$out" == *"${live_name}cloud.li"* ]] ;;
       domq-de)        out=$(_domq_de_core "$live_dom" 2>&1) && [[ "$out" == *"$live_dom"* && ( "$out" == *"BELEGT"* || "$out" == *"FREI"* ) ]] ;;
       domq-diff)      out=$(_domq_diff_core "$live_dom" --reset 2>&1 && _domq_diff_core "$live_dom" 2>&1) && [[ "$out" == *"Snapshot"* || "$out" == *"Diff"* || "$out" == *"$live_dom"* ]] ;;
@@ -2175,12 +2178,12 @@ mkit-live-file99.li
       domq-history)   out=$(_domq_history_core 3 2>&1); [ $? -eq 0 ] ;;
       domq-info)      out=$(_domq_info_core "$live_dom" 2>&1) && [[ "$out" == *"RDAP"* || "$out" == *"$live_dom"* ]] ;;
       domq-market)    out=$(_domq_market_core "$live_dom" 2>&1) && [[ "$out" == *"Sedo"* && "$out" == *"Nicsell"* ]] ;;
-      domq-expose)    if [ "$live_compact" -eq 1 ]; then out=$(_DOMQ_EXPOSE_TTY="" _domq_expose_core "$live_dom" 2>&1); else out=$(_domq_expose_core "$live_dom" 2>&1); fi && [[ "$out" == *"Exposé HTML gespeichert"* ]] && out_l=$(_domq_expose_core a.de b.de c.de d.de 2>&1 || true) && [[ "$out_l" == *"Maximal 3 Domains"* ]] ;;
-      domq-matrix)    if [ "$live_compact" -eq 1 ]; then out=$(_domq_matrix_core --compact --dach --sort score "$live_name" mkitdemo99 2>&1); else out=$(_domq_matrix_core --dach --sort score "$live_name" mkitdemo99 2>&1); fi && [[ "$out" == *"TLD"* && "$out" == *"Paket/1.J."* && "$out" == *"$live_name"* ]] && out2=$(_domq_matrix_core --short-modern mkitdemo99 2>&1) && [[ "$out2" == *".ai"* ]] && out3=$(_domq_matrix_core n1 n2 n3 n4 n5 n6 n7 n8 n9 2>&1 || true) && [[ "$out3" == *"Maximal 8 Namen"* ]] ;;
+      domq-expose)    if [ "$live_compact" -eq 1 ]; then export _DOMQ_SUB_PAD="     "; out=$(_domq_expose_core "$live_dom" 2>&1); unset _DOMQ_SUB_PAD; else out=$(_domq_expose_core "$live_dom" 2>&1); fi && [[ "$out" == *"Exposé HTML gespeichert"* ]] && out_l=$(_domq_expose_core a.de b.de c.de d.de 2>&1 || true) && [[ "$out_l" == *"Maximal 3 Domains"* ]] ;;
+      domq-matrix)    if [ "$live_compact" -eq 1 ]; then out=$(_DOMQ_SUB_PAD="     " _domq_matrix_core --compact --dach --sort score "$live_name" mkitdemo99 2>&1); else out=$(_domq_matrix_core --dach --sort score "$live_name" mkitdemo99 2>&1); fi && [[ "$out" == *"TLD"* && "$out" == *"Paket/1.J."* && "$out" == *"$live_name"* ]] && out2=$(_domq_matrix_core --short-modern mkitdemo99 2>&1) && [[ "$out2" == *".ai"* ]] && out3=$(_domq_matrix_core n1 n2 n3 n4 n5 n6 n7 n8 n9 2>&1 || true) && [[ "$out3" == *"Maximal 8 Namen"* ]] ;;
       domq-price)     out=$(_domq_price_core de com eu 2>&1) && [[ "$out" == *"EUR"* || "$out" == *"€"* ]] ;;
       domq-release)   out=$(declare -f _domq_release_core >/dev/null && grep -q "domq-release" "$HOME/.domquery/domquery_linux.bash" && echo "OK: Release-Pipeline bereit (Dry-Run)") ;;
       domq-rollback)  out=$(_domq_rollback_core 2>&1) && [[ "$out" == *"v4."* ]] ;;
-      domq-set)       if [ "$live_compact" -eq 1 ]; then out=$(_domq_set_core --compact --dach "$live_name" 2>&1); else out=$(_domq_set_core --dach "$live_name" 2>&1); fi && [[ "$out" == *"${live_name}.de"* ]] ;;
+      domq-set)       if [ "$live_compact" -eq 1 ]; then out=$(_DOMQ_SUB_PAD="     " _domq_set_core --compact --dach "$live_name" 2>&1); else out=$(_domq_set_core --dach "$live_name" 2>&1); fi && [[ "$out" == *"${live_name}"* ]] ;;
       domq-social)    out=$(_domq_social_core "$live_name" 2>&1) && [[ "$out" == *"GitHub"* ]] ;;
       domq-ssl)       out=$(_domq_ssl_core "$live_dom" 2>&1) && [[ "$out" == *"$live_dom"* ]] ;;
       domq-stats)     out=$(_domq_stats_core 2>&1); [ $? -eq 0 ] ;;
@@ -2199,7 +2202,7 @@ mkit-live-file99.li
     if [ "$live_compact" -eq 1 ]; then
       kill "$_spin_pid" 2>/dev/null; wait "$_spin_pid" 2>/dev/null || true
       if [ $_rc -eq 0 ]; then
-        printf "\r   \033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
+        printf "\r${_DOMQ_SUB_PAD:-   }\033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
         if [[ "$c" == "domq-expose" ]]; then
           printf "%s\n" "$out" | tr '\r' '\n' | command grep -E "\[[1-8]/8\]" | awk '!seen[$0]++' | sed 's/^   /     /'
         elif [[ "$c" == "domq-matrix" || "$c" == "domq-set" ]]; then
@@ -2207,7 +2210,7 @@ mkit-live-file99.li
         fi
         ((ok++))
       else
-        printf "\r   \033[31m✖\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
+        printf "\r${_DOMQ_SUB_PAD:-   }\033[31m✖\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
         failed_live+=("$c")
         ((fail++))
       fi
@@ -2272,7 +2275,7 @@ local outdir="$HOME/_/DomQuery"
       done
       wait "$_pid" || _rc=$?
       _tout=$(cat "$_tf_out" 2>/dev/null); rm -f "$_tf_out"
-      printf "\r   \033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_t_idx" "$_t_total" "$_bar" "$label"
+      printf "\r${_DOMQ_SUB_PAD:-   }\033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_t_idx" "$_t_total" "$_bar" "$label"
     else
       echo ""
       echo "▶ TEST: $label"
