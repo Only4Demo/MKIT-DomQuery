@@ -2143,10 +2143,20 @@ mkit-live-file99.li
   [ "$fail" -eq 0 ] && return 0 || return 1
 }
 
-# 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
+# 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname] [--compact] [--live])
 _domq_test_core() {
-  if [[ "${1:-}" == "--live" || "${1:-}" == "-live" ]]; then shift; _domq_live_test_core "$@"; return $?; fi
-    local base_name="${1:-meinefirma}"
+  setopt LOCAL_OPTIONS NO_MONITOR 2>/dev/null || true
+  local _t_compact=0 _t_live=0 _t_args=() _ta
+  for _ta in "$@"; do
+    case "$_ta" in
+      --compact|-compact) _t_compact=1 ;;
+      --live|-live) _t_live=1 ;;
+      *) _t_args+=("$_ta") ;;
+    esac
+  done
+  set -- "${_t_args[@]}"
+  if [ "$_t_live" -eq 1 ]; then _DOMQ_LIVE_COMPACT="$_t_compact" _domq_live_test_core "$@"; return $?; fi
+  local base_name="${1:-meinefirma}"
   base_name="${base_name%%.*}"
 local outdir="$HOME/_/DomQuery"
   mkdir -p "$outdir"
@@ -2155,19 +2165,43 @@ local outdir="$HOME/_/DomQuery"
   echo "🧪 Starte MKIT-DomQuery Selbsttest (${ts} · Basis: ${base_name})..." | tee -a "$testlog"
   local ok=0 fail=0
 
+  local _t_idx=0 _t_total=37 _t_summary=()
   _run_t() {
     local label="$1"; shift
-    echo "" | tee -a "$testlog"
-    echo "▶ TEST: $label" | tee -a "$testlog"
-    local _tout
-    if _tout=$(_DOMQ_NESTED=1 "$@" 2>&1); then
-      [ -n "$_tout" ] && printf "%s\n" "$_tout" >> "$testlog"
-      echo "   🟢 OK: $label" | tee -a "$testlog"
+    ((_t_idx++))
+    printf "\n▶ TEST: %s\n" "$label" >> "$testlog"
+    local _tout _t0=$SECONDS _rc=0
+    if [ "$_t_compact" -eq 1 ]; then
+      local _tf_out=$(mktemp)
+      ( _DOMQ_NESTED=1 "$@" >"$_tf_out" 2>&1 ) &
+      local _pid=$! _sp='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏' _si=0
+      local _pct=$(( _t_idx * 100 / _t_total ))
+      local _fill=$(( _pct / 10 ))
+      local _bar=$(printf "%${_fill}s" "" | tr ' ' '█')$(printf "%$((10-_fill))s" "" | tr ' ' '░')
+      while kill -0 "$_pid" 2>/dev/null; do
+        printf "\r   %s [%02d/%02d] %s %-44.44s" "${_sp:$((_si%10)):1}" "$_t_idx" "$_t_total" "$_bar" "$label"
+        ((_si++)); sleep 0.12
+      done
+      wait "$_pid" || _rc=$?
+      _tout=$(cat "$_tf_out" 2>/dev/null); rm -f "$_tf_out"
+      printf "\r   ✔ [%02d/%02d] %s %-44.44s\n" "$_t_idx" "$_t_total" "$_bar" "$label"
+    else
+      echo ""
+      echo "▶ TEST: $label"
+      _tout=$(_DOMQ_NESTED=1 "$@" 2>&1) || _rc=$?
+    fi
+    local _dt=$(( SECONDS - _t0 ))
+    [ -n "$_tout" ] && printf "%s\n" "$_tout" >> "$testlog"
+    if [ "$_rc" -eq 0 ]; then
+      printf "   🟢 OK: %s (%ss)\n" "$label" "$_dt" >> "$testlog"
+      [ "$_t_compact" -eq 0 ] && echo "   🟢 OK: $label"
+      _t_summary+=("🟢 ${label} (${_dt}s)")
       ((ok++))
     else
-      [ -n "$_tout" ] && printf "%s\n" "$_tout" >> "$testlog"
-      echo "   🔴 FEHLER: $label" | tee -a "$testlog"
+      printf "   🔴 FEHLER: %s (%ss)\n" "$label" "$_dt" >> "$testlog"
+      echo "   🔴 FEHLER: $label"
       [ -n "$_tout" ] && printf "%s\n" "$_tout" | sed 's/^/      │ /'
+      _t_summary+=("🔴 ${label} (${_dt}s)")
       failed_tests+=("$label")
       ((fail++))
     fi
@@ -2364,7 +2398,11 @@ domq-gen()     { _domq_run _domq_gen_core "$@"; }
 domq-help()    { local rc=0; _DOMQ_NESTED=1 _domq_help_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-info()    { _domq_run _domq_info_core "$@"; }
 domq-price()   { _domq_run _domq_price_core "$@"; }
-domq-release() { local rc=0; _DOMQ_NESTED=1 _domq_release_core "$@" || rc=$?; _domq_footer; return $rc; }
+domq-release() {
+    if [[ "$*" != *"--skip-test"* ]]; then
+        domq_info "📋 Pre-Release-Checkliste: [1/4] Build & Syntax -> [2/4] SHA256 -> [3/4] Selbsttest (domq-test) -> [4/4] Git/NAS/Brew/Ports"
+        python3 build.py && bash install.sh && source "${HOME}/.domquery/domquery_linux.bash" && domq-test --compact || { domq_err "Pre-Release-Gate fehlgeschlagen! Release abgebrochen."; return 1; }
+    fi; local rc=0; _DOMQ_NESTED=1 _domq_release_core "$@" || rc=$?; _domq_footer; return $rc; }
 _domq_rollback_core() {
   local target_tag="$1"
   local ver="${DOMQUERY_VERSION:-4.27.3}"
