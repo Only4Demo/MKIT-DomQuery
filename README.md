@@ -170,3 +170,9 @@ Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE))
 
 
 > **🛡️ Kein Support & Haftungsausschluss („AS IS“):** Dieses Projekt ist ein privates Open-Source-Freizeitprojekt ohne kommerziellen Hintergrund. Kein Support · Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr). GitHub Issues/Discussions sind zur Wahrung einer **schmalen Angriffsfläche** deaktiviert. Details siehe [`SUPPORT.md`](SUPPORT.md), [`SHOWCASE.md`](SHOWCASE.md) & [`LICENSE`](LICENSE).
+
+## ⚡ Offline-Fähigkeit & 15-Minuten-RDAP-Cache
+
+- **100 % Offline (ohne Netzwerk):** Generatoren (`domq-combo`, `domq-gen`, `domq-th`, `domq-typo`), Logs & Auswertungen (`domq-fav`, `domq-history`, `domq-stats`, `domq-diff`, `domq-ui`, `domq-help`, `domq-rollback`) sowie `domq-test --offline`.
+- **15-Min-RDAP-Cache (`--cache` / `--cache-clear`):** Beschleunigt wiederholte Checks (`domq-check`, `domq-de`, `domq-all`, `domq-set`, `domq-file`, `domq-matrix`, `domq-expose`, `domq-info`) und schont Rate-Limits auf **macOS**, **Unix** & **Windows**.
+- **Live-Verbindung nötig:** Echtzeit-Protokolle & externe Abfragen (`domq-dns`, `domq-ssl`, `domq-whois`, `domq-market`, `domq-social`, `domq-dpma`, `domq-price`, `domq-expire`, `domq-update`).
