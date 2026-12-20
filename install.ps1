@@ -15,7 +15,7 @@
 #   Rechtsberatung (vor Registrierung stets DPMA/EUIPO/WIPO prüfen).
 # ==============================================================================
 
-﻿Get-ChildItem Function:\domchk-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem Function:\domchk-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 # AI GENERATED (Created with AI assistance)
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path

@@ -2570,7 +2570,7 @@ domq-info()    { _domq_run _domq_info_core "$@"; }
 domq-price()   { _domq_run _domq_price_core "$@"; }
 domq-release() {
     if [[ "$*" != *"--skip-test"* ]]; then
-        echo "📋 Pre-Release-Checkliste: [1/4] Build & Syntax -> [2/4] SHA256 -> [3/4] Selbsttest (domq-test) -> [4/4] Git/NAS/Brew/Ports"
+        echo "📋 Pre-Release-Checkliste: [1/5] Build & Syntax -> [2/5] SHA256 -> [3/5] Selbsttest -> [4/5] Git/NAS/Brew/Ports -> [5/5] GitHub Actions CI"
         python3 build.py && bash install.sh && source "${HOME}/.domquery/domquery_linux.bash" && domq-test --compact || { domq_err "Pre-Release-Gate fehlgeschlagen! Release abgebrochen."; return 1; }
     fi; local rc=0; _DOMQ_NESTED=1 _domq_release_core "$@" || rc=$?; _domq_footer; return $rc; }
 _domq_rollback_core() {

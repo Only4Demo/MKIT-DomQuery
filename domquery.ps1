@@ -16,7 +16,7 @@
 #   (vor Registrierung stets DPMA, EUIPO, WIPO & Handelsregister prüfen).
 # ==============================================================================
 
-﻿Get-ChildItem Function:\domchk-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem Function:\domchk-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 function Get-DomQVersion {
     $vf = Join-Path $env:USERPROFILE ".domquery\VERSION"
     if (Test-Path $vf) { return (Get-Content $vf -Raw).Trim() }
