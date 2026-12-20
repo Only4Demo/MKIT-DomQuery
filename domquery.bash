@@ -2034,6 +2034,14 @@ PYMATRIX
 
 # 10a. Live-Test-Szenarien für alle 33 Befehle (domq-test --live [befehl1 befehl2 ...|--all|--list])
 _domq_live_test_core() {
+  local live_compact="${_DOMQ_LIVE_COMPACT:-0}" _lt_clean=() _lta
+  for _lta in "$@"; do
+    if [[ "$_lta" == "--compact" || "$_lta" == "-c" ]]; then live_compact=1; else _lt_clean+=("$_lta"); fi
+  done
+  set -- "${_lt_clean[@]}"
+  local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
+  local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
+  local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
   local cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--list" || "$1" == "list" ]]; then
     echo "🎬 Verfügbare Live-Test-Szenarien (33 Befehle):"
@@ -2052,6 +2060,8 @@ _domq_live_test_core() {
         [[ "$_cand" != domq-* ]] && _cand="domq-${_cand}"
         if [[ " ${cmds[*]} " == *" ${_cand} "* ]]; then
           targets+=("$_cand")
+        elif [[ "$_arg" == "--compact" || "$_arg" == "-c" ]]; then
+          :
         elif [[ -z "$custom_target" ]]; then
           custom_target="$_arg"
         fi
@@ -2080,12 +2090,32 @@ _domq_live_test_core() {
       live_dom="${_clean}.de"
     fi
   fi
+  setopt LOCAL_OPTIONS NO_MONITOR 2>/dev/null || true
   echo "🎯 Live-Test-Ziel: ${live_dom} (Basisname: ${live_name})"
-  local ok=0 fail=0
+  local ok=0 fail=0 _lt_idx=0 _lt_total=${#targets[@]}
   local failed_tests=() c out tf ef
   for c in "${targets[@]}"; do
-    echo ""
-    echo "🎬 LIVE-SZENARIO: $c ($live_dom)"
+    ((_lt_idx++))
+    if [ "$live_compact" -eq 1 ]; then
+      local _filled=$(( _lt_idx * 10 / _lt_total ))
+      local _bar="" _bi=0
+      while [ $_bi -lt 10 ]; do
+        if [ $_bi -lt $_filled ]; then _bar="${_bar}█"; else _bar="${_bar}░"; fi
+        ((_bi++))
+      done
+      local _sp="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" _si=0
+      (
+        while true; do
+          printf "\r   \033[38;5;214m%s\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s" "${_sp:$((_si%10)):1}" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
+          sleep 0.08
+          ((_si++))
+        done
+      ) &
+      local _spin_pid=$!
+    else
+      echo ""
+      echo "🎬 LIVE-SZENARIO: $c ($live_dom)"
+    fi
     out=""
     case "$c" in
       domq-all)       out=$(_domq_all_core "$live_dom" mkit-live-demo99.li 2>&1) && [[ "$out" == *"$live_dom"* && "$out" == *"FREI"* ]] ;;
@@ -2126,19 +2156,34 @@ mkit-live-file99.li
       domq-whois)     out=$(_domq_whois_core --expiry domquery.de 2>&1) && [[ "$out" == *"domquery.de"* ]] ;;
       *)              echo "   ❌ Unbekannter Befehl: $c (Liste mit: domq-test --live --list)"; return 2 ;;
     esac
-    if [ $? -eq 0 ]; then
-      printf "%s\n" "$out" | tail -n 6 | sed "s/^/   │ /"
-      echo "   🟢 LIVE-OK: $c"
-      ((ok++))
+    local _rc=$?
+    printf "\n🎬 LIVE-SZENARIO: %s (%s)\n%s\n" "$c" "$live_dom" "$out" >> "$_livelog"
+    if [ "$live_compact" -eq 1 ]; then
+      kill "$_spin_pid" 2>/dev/null; wait "$_spin_pid" 2>/dev/null || true
+      if [ $_rc -eq 0 ]; then
+        printf "\r   \033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
+        ((ok++))
+      else
+        printf "\r   \033[31m✖\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
+        failed_live+=("$c")
+        ((fail++))
+      fi
     else
-      printf "%s\n" "$out" | tail -n 8 | sed "s/^/   │ /"
-      echo "   🔴 LIVE-FEHLER: $c"
-      failed_live+=("$c")
-      ((fail++))
+      if [ $_rc -eq 0 ]; then
+        printf "%s\n" "$out" | tail -n 6 | sed "s/^/   │ /"
+        echo "   🟢 LIVE-OK: $c"
+        ((ok++))
+      else
+        printf "%s\n" "$out" | tail -n 8 | sed "s/^/   │ /"
+        echo "   🔴 LIVE-FEHLER: $c"
+        failed_live+=("$c")
+        ((fail++))
+      fi
     fi
   done
   echo ""
   echo "🎬 Live-Test abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen."
+  echo "📄 Live-Protokoll: $_livelog"
   if [ "$fail" -gt 0 ]; then local _fl="" _fi; for _fi in "${failed_live[@]}"; do _fl="${_fl:+$_fl, }$_fi"; done; echo "❌ Fehlgeschlagene Live-Szenarien (${fail}): ${_fl}"; fi
   [ "$fail" -eq 0 ] && return 0 || return 1
 }
