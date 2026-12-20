@@ -11,3 +11,8 @@ assets/
 main
 deploy_lp.sh
 deploy.sh
+
+# Interne Planungslisten (nur lokal & NAS)
+OFFENE_PUNKTE.md
+MAENGELLISTE.md
+ROADMAP.md

@@ -1735,9 +1735,9 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-matrix,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
-  @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Json','--json','-Belegt','-NoLog','-Free','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
+  @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Json','--json','-Belegt','-NoLog','-Free','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge','-Compact','--compact','-Live','--live','-Pdf','--pdf') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
 
 
@@ -1785,7 +1785,7 @@ function domq-ui {
         Write-Host "╠══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
         Write-Host "║  1) 🚀 Schnellstart & Kombi-Workflows (9 Workflows)"
         Write-Host "║  2) 🌐 Domain-Checks (6 Befehle)"
-        Write-Host "║  3) 🛡️  Analyse & Sicherheit (8 Befehle)"
+        Write-Host "║  3) 🛡️  Analyse & Sicherheit (10 Befehle)"
         Write-Host "║  4) 🧬 Generator & Serien (3 Befehle)"
         Write-Host "║  5) 👁️  Watchlist & Automation (4 Befehle)"
         Write-Host "║  6) ⚙️  Verwaltung & System (10 Befehle)"
@@ -1842,19 +1842,22 @@ function domq-ui {
             } }
             "3" { while ($true) {
                 Write-Host "`n┌── 🛡️ Analyse & Sicherheit ───────────────────────────────────────" -ForegroundColor Magenta
-                Write-Host "│ 1) domq-dns    2) domq-dpma   3) domq-info   4) domq-price"
-                Write-Host "│ 5) domq-social 6) domq-ssl    7) domq-typo   8) domq-whois  0) ↩️ Zurück"
+                Write-Host "│ 1) domq-dns    2) domq-dpma   3) domq-expose 4) domq-info"
+                Write-Host "│ 5) domq-market 6) domq-price  7) domq-social 8) domq-ssl"
+                Write-Host "│ 9) domq-typo  10) domq-whois  0) ↩️ Zurück"
                 Write-Host "└──────────────────────────────────────────────────────────────────" -ForegroundColor Magenta
-                $sub = Read-Host "Auswahl [0-8]"
+                $sub = Read-Host "Auswahl [0-10]"
                 switch ($sub) {
                     "1" { $q = Read-Host "Domain"; if ($q) { domq-dns $q } }
                     "2" { $q = Read-Host "Markenname"; if ($q) { domq-dpma $q -All } }
-                    "3" { $q = Read-Host "Domain"; if ($q) { domq-info $q } }
-                    "4" { $q = Read-Host "TLDs (z.B. de com -Dach)"; if ($q) { domq-price @($q -split "\s+") } }
-                    "5" { $q = Read-Host "Name/@Handle"; if ($q) { domq-social $q } }
-                    "6" { $q = Read-Host "Domain"; if ($q) { domq-ssl $q } }
-                    "7" { $q = Read-Host "Domain"; if ($q) { domq-typo $q } }
-                    "8" { $q = Read-Host "Domain"; if ($q) { domq-whois $q } }
+                    "3" { $q = Read-Host "Domain(s) (max. 3)"; if ($q) { domq-expose @($q -split "\s+") -Pdf } }
+                    "4" { $q = Read-Host "Domain"; if ($q) { domq-info $q } }
+                    "5" { $q = Read-Host "Domain oder Name"; if ($q) { domq-market $q } }
+                    "6" { $q = Read-Host "TLDs (z.B. de com -Dach)"; if ($q) { domq-price @($q -split "\s+") } }
+                    "7" { $q = Read-Host "Name/@Handle"; if ($q) { domq-social $q } }
+                    "8" { $q = Read-Host "Domain"; if ($q) { domq-ssl $q } }
+                    "9" { $q = Read-Host "Domain"; if ($q) { domq-typo $q } }
+                    "10" { $q = Read-Host "Domain"; if ($q) { domq-whois $q } }
                     { $_ -in @("0","") } { break }
                     default { Write-Host "⚠️ Ungültig." -ForegroundColor Yellow }
                 }

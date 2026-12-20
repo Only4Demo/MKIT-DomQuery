@@ -24,7 +24,7 @@ def write_prompt_fortsetzung(ver, cmds):
 6. **Kompakte Terminal-Blöcke:** Code-Änderungen immer in kleinen, übersichtlichen Einzeilern (~15–25 Zeilen) bereitstellen, damit kein Terminal-Paste-Puffer überläuft.
 
 ## 🗺️ Aktuelle Projekt-Roadmap & Offene Punkte (ab v4.30.0)
-- **Interaktive Menü-Integration (`domq-ui`):** Direkte Menü-Einträge & Sub-Workflows für `domq-expose` (1–3 Domains) und `domq-market` im 2-Ebenen-Menü (`domquery.zsh` & `domquery.ps1`) ergänzen.
+- ✅ **Abgeschlossen (v4.32.5):** `domq-expose` & `domq-market` in `domq-ui` sowie Zsh/Bash/PowerShell Tab-Completion integriert; `--compact`/`--live` ergänzt; PDF-Fußzeile & `target="_blank"` optimiert; 33 Befehle im Web-Konfigurator aktiv.
 - **Landingpage & Befehls-Konfigurator (`landingpage_domquery/domq.html` & `index.html`):** Alle 33 Befehle im interaktiven Konfigurator, Showcase-Modal (`COMMANDS`-Array) und Beispiel-Exposé-Vorschau einpflegen.
 - **Strukturierter `--json`-Support:** Native `--json`-Ausgabe auch für `domq-market` und `domq-expose` ergänzen.
 - **CI/CD & Windows-Pester-Tests:** Automatisierte GitHub-Actions-Pipeline für Linux Bash + Windows PowerShell Syntax- & Unit-Checks.

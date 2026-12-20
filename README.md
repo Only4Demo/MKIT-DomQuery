@@ -182,3 +182,9 @@ domq-update
 ## 📄 Lizenz
 
 Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE)).
+
+
+## ⚡ Kompakte Fortschrittsanzeige (`--compact` / `--live`)
+- **`--compact` / `-c`:** Zeigt bei Batch-Abfragen (`domq-set`, `domq-all`, `domq-combo`, `domq-file`, `domq-fav`, `domq-typo`, `domq-social`) einen kompakten, einzeiligen Fortschrittsbalken.
+- **`--live`:** Erzwingt die Live-Statuszeile auch in nicht-interaktiven Umgebungen.
+- **Projektstatus:** Siehe `ROADMAP.md`, `OFFENE_PUNKTE.md` und `MAENGELLISTE.md`.
