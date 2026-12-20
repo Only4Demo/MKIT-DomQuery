@@ -1,0 +1,32 @@
+# 📋 MKIT-DomQuery — Architektur- & Qualitäts-Steckbrief
+
+> **🤖 Transparenzhinweis gemäß EU AI Act (Verordnung (EU) 2024/1689, Art. 50):**  
+> Code, Build-Skripte und Dokumentation wurden unter Einsatz von Künstlicher Intelligenz (**AI GENERATED**) entwickelt. **Verwende Code mit Vorsicht.** Alle Abfragen erfolgen rein technisch ohne Gewähr (keine Marken- oder Rechtsberatung).
+
+---
+
+## 🎯 Projektidee & Entstehung (Zero-Budget Engineering)
+**MKIT-DomQuery** ([DomQuery.de](https://domquery.de)) wurde als Privatprojekt in einer beruflichen Übergangsphase konzipiert, entwickelt und veröffentlicht – als praktischer Nachweis für saubere Software-Architektur, Automatisierung und hohen Qualitätsanspruch.
+- **Budget:** **0 €** (keine Kapitalmittel, keine bezahlten KI-Abos – lediglich Strom & Internetanschluss auf über Jahrzehnte gewachsener Bestandshardware).
+- **Ergebnis:** Ein produktionsreifes Open-Source-CLI-Toolkit mit **33 Befehlen**, **37 automatisierten Selbsttests**, kryptografischer Update-Verifikation und Paketmanager-Integration.
+
+---
+
+## 🖥️ Verifizierte Test- & Zielplattformen (9+ Umgebungen)
+- **macOS (Apple Silicon & Intel):** Zsh (`/bin/zsh`), Apple-Bash 3.2 (`/bin/bash`), eigene Paketquellen für **Homebrew Tap** & **MacPorts Repository**.
+- **Windows:** Natives PowerShell-Modul für **PowerShell 5.1 & PowerShell 7+** ohne Drittanbieter-Abhängigkeiten (inkl. UNC-Pfad-Support).
+- **Linux / Unix:** Getestet auf **Debian**, **Ubuntu**, **Kali Linux**, **Linux Mint**, **Raspberry Pi OS (ARM)** und **Mageia**.
+
+---
+
+## 🏗️ Technische Architektur & Qualitätssicherung
+- **Single-Source-Build (`build.py`):** Erzeugt aus `domquery.zsh` automatisiert die kompatiblen Bash-Varianten (`domquery.bash`, `domquery_linux.bash`), prüft Unix- und PowerShell-Syntax, berechnet `SHA256SUMS` und generiert das lokale SVG-Evolutions-Chart (`evolution.svg`).
+- **CI/CD & Pre-Release-Gate (`domq-release`):** Kein Release ohne bestandene 37 Selbsttests (`domq-test`), SHA-256-Prüfsummen und grüne **3-OS GitHub-Actions-CI-Matrix** (macOS, Unix, Windows).
+- **Privacy by Design (DSGVO):** 100 % lokale Ausführung, keinerlei Telemetrie oder Tracking, direkter Kontakt ausschließlich zu offiziellen RDAP-, WHOIS- und DNS-Servern.
+
+---
+
+## 🔗 Direktlinks
+- **Website & Live-Konfigurator:** [https://domquery.de](https://domquery.de)
+- **GitHub Repository:** [https://github.com/Only4Demo/MKIT-DomQuery](https://github.com/Only4Demo/MKIT-DomQuery)
+- **5-Folien Pitch-Deck:** [https://github.com/Only4Demo/MKIT-DomQuery/blob/main/PITCH.md](https://github.com/Only4Demo/MKIT-DomQuery/blob/main/PITCH.md)

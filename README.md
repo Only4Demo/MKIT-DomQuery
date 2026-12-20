@@ -29,7 +29,7 @@ brew tap Only4Demo/mkit-domquery && brew install mkit-domquery && domquery-setup
 sudo port sync && sudo port install mkit-domquery && domquery-setup
 ```
 
-**macOS & Linux (Git):**
+**macOS & Unix (Git):**
 ```bash
 git clone https://github.com/Only4Demo/MKIT-DomQuery.git /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery
 ```
@@ -40,7 +40,7 @@ git clone https://github.com/Only4Demo/MKIT-DomQuery.git "$env:TEMP\MKIT-DomQuer
 
 ### Option B: Vom NAS oder lokalen Ordner
 
-### macOS & Linux
+### macOS & Unix
 1. Im Terminal einmalig `install.sh` direkt aus dem Ordner `_MKIT-DomQuery` (z. B. vom eingehängten NAS) starten:
    ```bash
    bash /pfad/zu/_MKIT-DomQuery/install.sh
@@ -65,7 +65,7 @@ domq-update
 ---
 
 > **Upgrade von Vor-Rebrand-Versionen (`M1K3-DomQuery` < v4.25.0):** Ältere Installationen suchen beim GitHub-Update noch nach dem früheren Ordnernamen `M1K3-DomQuery-main`. Einmaliger Wechsel auf `MKIT-DomQuery`:
-> - **macOS & Linux:** `git clone https://github.com/Only4Demo/MKIT-DomQuery.git /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery && source ~/.zshrc`
+> - **macOS & Unix:** `git clone https://github.com/Only4Demo/MKIT-DomQuery.git /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery && source ~/.zshrc`
 > - **Windows (PowerShell):** `$u="https://github.com/Only4Demo/MKIT-DomQuery/archive/refs/heads/main.zip";$z="$env:TEMP\mkit_dq.zip";$d="$env:TEMP\mkit_dq";Invoke-WebRequest $u -OutFile $z;Expand-Archive $z $d -Force;& "$d\MKIT-DomQuery-main\install.ps1";Remove-Item $z,$d -Recurse -Force;. $PROFILE`
 
 ## 🧹 Deinstallation (domq-uninstall)
@@ -86,14 +86,14 @@ domq-update
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
-| **1** | **`domq-all`** `<domain1.tld> [domain2 ...]` | Prüft beliebige Endungen via RDAP & WHOIS | `domq-all meinefirma.com meinefirma.eu meinefirma.ai` |
-| **2** | **`domq-check`** `<name> [--social] [--typo] [--full]` | All-in-One Schnell-Check für DACH-Set, Preise, DNS, Marken, Social & Typosquatting | `domq-check meinefirma --full` |
-| **3** | **`domq-de`** `<name1[.de]> [name2 ...]` | Prüft `.de`-Domains via DENIC RDAP (inkl. `redemptionPeriod`-Auto-Fav) | `domq-de meinefirma beispiel.de` |
+| **1** | **`domq-all`** `<domain1.tld> [domain2 ...]` | Prüft beliebige Endungen via RDAP & WHOIS | `domq-all beispielname.com beispielname.eu beispielname.ai` |
+| **2** | **`domq-check`** `<name> [--social] [--typo] [--full]` | All-in-One Schnell-Check für DACH-Set, Preise, DNS, Marken, Social & Typosquatting | `domq-check beispielname --full` |
+| **3** | **`domq-de`** `<name1[.de]> [name2 ...]` | Prüft `.de`-Domains via DENIC RDAP (inkl. `redemptionPeriod`-Auto-Fav) | `domq-de beispielname beispiel.de` |
 | **4** | **`domq-expose`** `<domain1> [domain2] [domain3]` | Erstellt ein kompaktes Pitch-Exposé (max. 3 Domains) inkl. Bewertung & Marktcheck | `domq-expose novapulse.de novapulse.ai` |
 | **5** | **`domq-file`** `<datei.txt> [--all] [--delay <sek>]` | Prüft Domain-Listen aus Textdateien inkl. Export | `domq-file ~/Desktop/ideen.txt --all` |
-| **6** | **`domq-market`** `<domain1.tld> [domain2 ...]` | Prüft Marktplatz- & Handelsstatus sowie Marken-/Listing-Signale einer Domain | `domq-market meinefirma.de` |
+| **6** | **`domq-market`** `<domain1.tld> [domain2 ...]` | Prüft Marktplatz- & Handelsstatus sowie Marken-/Listing-Signale einer Domain | `domq-market beispielname.de` |
 | **7** | **`domq-matrix`** `<name1> <name2> [name3 ...] [--tlds ...] [--social]` | Vergleicht mehrere Wunschnamen (max. 8) als kompakte Verfügbarkeits- & Social-Matrix | `domq-matrix novapulse cloudwerk --social` |
-| **8** | **`domq-set`** `[--dach|--tech|--biz|--short|--all|...] <name1> [...]` | Prüft TLD-Sets (Standard, DACH, Tech, Business, Short, All = 35 TLDs) | `domq-set --dach meinefirma` |
+| **8** | **`domq-set`** `[--dach|--tech|--biz|--short|--all|...] <name1> [...]` | Prüft TLD-Sets (Standard, DACH, Tech, Business, Short, All = 35 TLDs) | `domq-set --dach beispielname` |
 
 ---
 
@@ -103,10 +103,10 @@ domq-update
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
 | **9** | **`domq-dns`** `<domain1.tld> [domain2 ...] [--audit]` | Prüft DNS-Records (A, AAAA, MX, NS) & Mail-/Web-Security-Header (`--audit`) | `domq-dns domquery.de --audit` |
-| **10** | **`domq-dpma`** `<marke1> [marke2 ...] [--all] [--open]` | Marken- & Registerrecherche für DPMA (DE), EUIPO (EU), WIPO (Int.) & Handelsregister | `domq-dpma meinefirma --all --open` |
+| **10** | **`domq-dpma`** `<marke1> [marke2 ...] [--all] [--open]` | Marken- & Registerrecherche für DPMA (DE), EUIPO (EU), WIPO (Int.) & Handelsregister | `domq-dpma beispielname --all --open` |
 | **11** | **`domq-info`** `<domain1[.de|.tld]> [domain2 ...]` | Zeigt RDAP-Status, Zeitstempel und Nameserver an | `domq-info domquery.de denic.de` |
 | **12** | **`domq-price`** `[--dach|--tech|--biz|--short|--all|...] <tld|domain>` | Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD) | `domq-price de com eu io ai` |
-| **13** | **`domq-social`** `<name1|@handle> [name2 ...]` | Prüft Social-Media-Handles auf GitHub, Instagram, X, TikTok, YouTube, Reddit & LinkedIn | `domq-social domquery @meinefirma` |
+| **13** | **`domq-social`** `<name1|@handle> [name2 ...]` | Prüft Social-Media-Handles auf GitHub, Instagram, X, TikTok, YouTube, Reddit & LinkedIn | `domq-social domquery @beispielname` |
 | **14** | **`domq-ssl`** `<domain1.tld> [domain2 ...] [--audit]` | Prüft HTTP→HTTPS Redirect-Kette, TLS-Protokoll/Cipher, CA-Aussteller, SANs & Restlaufzeit | `domq-ssl domquery.de github.com` |
 | **15** | **`domq-typo`** `<domain1.tld> [domain2 ...] [--limit <n>]` | Prüft Typosquatting- & Phishing-Varianten (Dreher, Auslassungen, Tastatur-Nachbarn) | `domq-typo domquery.de --limit 25` |
 | **16** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--expiry] [--raw]` | Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, Ablaufdatum, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de --expiry` |
@@ -119,7 +119,7 @@ domq-update
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
 | **17** | **`domq-combo`** `"<w1,w2>" "<w3,w4>" "<tld>" [--all] [--delay <sek>]` | Kombiniert Wortlisten und prüft alle Varianten | `domq-combo "smart,cloud,pro" "app,hub,lab" "de"` |
-| **18** | **`domq-gen`** `<länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]` | Generiert deutsche Kunstwörter, ICAO-Codes oder Wortergänzungen & prüft sie | `domq-gen --word dom 10 de --check` |
+| **18** | **`domq-gen`** `<länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]` | Generiert deutsche/englische Wörter (`de_words.txt` / `en_words.txt` via `--en`), Kunstwörter oder ICAO/DIN-Codes | `domq-gen --word dom 10 de --check` |
 | **19** | **`domq-th`** `"<präfix>" "<suffix>" "<tld>" [--all] [--delay <sek>]` | Serienabfrage mit Fortschritt und Export nach `~/_/DomQuery` | `domq-th "{{a..z},{0..9}}" "th" "de"` |
 
 ---
@@ -131,7 +131,7 @@ domq-update
 | :--- | :--- | :--- | :--- |
 | **20** | **`domq-diff`** `[--watch|--reset] [name1 ...]` | Vergleicht aktuelle Prüfungen mit früheren Läufen & zeigt neu freie/belegte Domains | `domq-diff --watch` |
 | **21** | **`domq-expire`** `[TAGE] [--all] [--json]` | Expiry- & Drop-Radar für Watchlist-Domains via RDAP & WHOIS-Fallback | `domq-expire 30 --all` |
-| **22** | **`domq-export`** `<csv|json|md|html|pdf> <domq-befehl ...>` | Speichert Prüfergebnisse als CSV, JSON, Markdown, HTML-Pitch-Report oder PDF nach `~/_/DomQuery` | `domq-export html domq-set meinefirma` |
+| **22** | **`domq-export`** `<csv|json|md|html|pdf> <domq-befehl ...>` | Speichert Prüfergebnisse als CSV, JSON, Markdown, HTML-Pitch-Report oder PDF nach `~/_/DomQuery` | `domq-export html domq-set beispielname` |
 | **23** | **`domq-fav`** `<add|list|check|watch|schedule|unschedule|del|clear> [domain ...]` | Verwaltet & prüft deine dauerhafte Domain-Merkliste (`favorites.txt`) | `domq-fav add wunschname.de && domq-fav check` |
 
 ---
@@ -146,7 +146,7 @@ domq-update
 | **26** | **`domq-release`** `<version> [nachricht]` | *(Entwicklungs-Mac)* Aktualisiert Version/Doku, baut, testet, pusht & archiviert | `domq-release v4.32.7 "Doku-Update"` |
 | **27** | **`domq-rollback`** `[version]` | Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v4.32.6` |
 | **28** | **`domq-stats`** `[--export|--reset]` | Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
-| **29** | **`domq-test`** `[basisname|--live [befehl1 ...|--all]|--log]` | Führt den automatischen Selbsttest (37 Prüfungen) & Live-Tests aus | `domq-test meinefirma` |
+| **29** | **`domq-test`** `[basisname|--live [befehl1 ...|--all]|--log]` | Führt den automatischen Selbsttest (37 Prüfungen) & Live-Tests aus | `domq-test beispielname` |
 | **30** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 33 Befehle in 5 Kategorien) | `domq-ui` |
 | **31** | **`domq-uninstall`** `[-Purge|--purge]` | Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
 | **32** | **`domq-update`** `[/pfad|--github|-Github]` | Aktualisiert das Toolkit vom NAS/lokalen Ordner oder GitHub (inkl. SHA256-Check) | `domq-update` |
@@ -168,3 +168,5 @@ domq-update
 
 Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE)).
 
+
+> **🛡️ Kein Support & Haftungsausschluss („AS IS“):** Dieses Projekt ist ein privates Open-Source-Freizeitprojekt ohne kommerziellen Hintergrund. Kein Support · Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr). GitHub Issues/Discussions sind zur Wahrung einer **schmalen Angriffsfläche** deaktiviert. Details siehe [`SUPPORT.md`](SUPPORT.md), [`SHOWCASE.md`](SHOWCASE.md) & [`LICENSE`](LICENSE).

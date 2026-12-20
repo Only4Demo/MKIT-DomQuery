@@ -1,3 +1,22 @@
+#!/usr/bin/env python3
+# ==============================================================================
+# MKIT-DomQuery · build.py (https://domquery.de)
+# Repository: https://github.com/Only4Demo/MKIT-DomQuery · Lizenz: MIT
+# ------------------------------------------------------------------------------
+# ZWECK & FUNKTION:
+#   Single-Source Build- & Integritäts-Skript für MKIT-DomQuery.
+#   Erzeugt aus domquery.zsh die kompatiblen Varianten domquery.bash (macOS) und
+#   domquery_linux.bash (Linux), prüft Unix/PowerShell-Syntax, generiert evolution.svg
+#   und aktualisiert SHA256SUMS sowie PROMPT_FORTSETZUNG.md.
+# ------------------------------------------------------------------------------
+# RECHTLICHE HINWEISE & EU AI ACT (ART. 50):
+#   AI GENERATED – Unter Einsatz Künstlicher Intelligenz erstellt/gepflegt.
+#   Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne
+#   Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr). Rein technische Prüfung über öffentliche
+#   RDAP-, WHOIS- und DNS-Schnittstellen ohne Gewähr. Keine Marken- oder
+#   Rechtsberatung (vor Registrierung stets DPMA/EUIPO/WIPO prüfen).
+# ==============================================================================
+
 def write_prompt_fortsetzung(ver, cmds):
     from datetime import date
     today = date.today().isoformat()
@@ -5,6 +24,8 @@ def write_prompt_fortsetzung(ver, cmds):
     txt = f"""# Projekt-Übergabe & Fortsetzung: MKIT-DomQuery
 
 ## Aktueller Projektstand (Stand: {ver} · {today})
+- **Plattformen (Reihenfolge: macOS - Unix - Windows):** macOS (Apple Silicon & Intel, Zsh/Bash, Homebrew & MacPorts), Unix (Debian, Ubuntu, Kali Linux, Linux Mint, Raspberry Pi OS, Mageia), Windows (PowerShell 5.1 & 7+)
+- **Compliance, Doku & Wortlisten:** Einheitliche Datei-Header, `SUPPORT.md` (AS-IS & schmale Angriffsfläche / deaktivierte Issues), `SHOWCASE.md`, `PITCH.md` (Folie 6: 0 € Budget), deutsche MIT-Übersetzung, `de_words.txt` & `en_words.txt` (`--en` / `--uk`), `SHA256SUMS` (14 Dateien)
 - **Repository:** `Only4Demo/MKIT-DomQuery` (lokal: `~/Developer/_MKIT-DomQuery` bzw. `_MKIT-DomQuery`)
 - **Plattformen:** macOS (Zsh & Bash 3.2), Linux (Bash) & Windows (PowerShell 5.1 / 7+)
 - **Funktionsumfang:** **{len(cmds)} einheitliche `domq-*`-Befehle** in 5 Kategorien (`🌐 Domain-Checks`, `🛡️ Analyse & Sicherheit`, `🧬 Generator & Serien`, `👁️ Watchlist & Automation`, `⚙️ Verwaltung & System`):
@@ -43,7 +64,7 @@ SRC = ROOT / "domquery.zsh"
 HASH_FILES = [
     "domquery.zsh", "domquery.bash", "domquery_linux.bash", "domquery.ps1",
     "install.sh", "install.ps1", "install.bat", "uninstall.sh", "uninstall.ps1",
-    "de_words.txt", "README.md", "VERSION", "LICENSE"
+    "de_words.txt", "en_words.txt", "README.md", "VERSION", "LICENSE"
 ]
 
 def build_unix():
@@ -139,7 +160,7 @@ try:
     commits = int(subprocess.check_output(["git", "rev-list", "--count", "HEAD"], text=True).strip())
     tags = subprocess.check_output(["git", "tag"], text=True).strip().splitlines()
     rel_count = len([t for t in tags if t.startswith("v")])
-    latest_tag = sorted(tags, key=lambda s: [int(x) for x in s.lstrip("v").split(".") if x.isdigit()])[-1] if tags else "v4.33.1"
+    v_file = Path("VERSION").read_text(encoding="utf-8").strip() if Path("VERSION").exists() else ""; latest_tag = (v_file if v_file.startswith("v") else f"v{v_file}") if v_file else (sorted(tags, key=lambda s: [int(x) for x in s.lstrip("v").split(".") if x.isdigit()])[-1] if tags else "v4.34.0")
     loc_zsh = len(Path("domquery.zsh").read_text(encoding="utf-8").splitlines())
     loc_bash = len(Path("domquery.bash").read_text(encoding="utf-8").splitlines())
     loc_ps1 = len(Path("domquery.ps1").read_text(encoding="utf-8").splitlines())
@@ -164,7 +185,7 @@ try:
     <text x="484" y="108" fill="#94a3b8" font-size="12">Befehle &amp; Selbsttests</text>
     <rect x="688" y="56" width="204" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
     <text x="704" y="84" fill="#fbbf24" font-size="22" font-weight="700">3 OS · CI ✓</text>
-    <text x="704" y="108" fill="#94a3b8" font-size="12">Ubuntu · macOS · Win</text>
+    <text x="704" y="108" fill="#94a3b8" font-size="12">macOS · Unix · Windows</text>
   </g>
   <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">
     <text x="28" y="156" fill="#cbd5e1" font-weight="700">Meilenstein-Zeitstrahl (v1.0 → {latest_tag})</text>
@@ -172,7 +193,7 @@ try:
     <circle cx="65" cy="182" r="7" fill="#38bdf8"/><text x="65" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v1.0</text><text x="65" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">RDAP-Kern</text>
     <circle cx="270" cy="182" r="7" fill="#38bdf8"/><text x="270" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v2.x</text><text x="270" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">DNS/SSL &amp; DPMA</text>
     <circle cx="475" cy="182" r="7" fill="#34d399"/><text x="475" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v3.x</text><text x="475" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">Matrix &amp; Exposé</text>
-    <circle cx="680" cy="182" r="7" fill="#34d399"/><text x="680" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v4.27</text><text x="680" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">Win PS &amp; Live-UI</text>
+    <circle cx="680" cy="182" r="7" fill="#34d399"/><text x="680" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v4.27</text><text x="680" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">Windows PS &amp; Live-UI</text>
     <circle cx="865" cy="182" r="8" fill="#fbbf24"/><text x="865" y="204" text-anchor="middle" fill="#fbbf24" font-weight="700">{latest_tag}</text><text x="865" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">33 Cmds &amp; Cache</text>
     <text x="28" y="255" fill="#cbd5e1">Codebasis ({tot_loc:,} Zeilen): macOS Zsh ({loc_zsh:,}) · Linux Bash ({loc_bash:,}) · Windows PowerShell ({loc_ps1:,})</text>
     <rect x="28" y="268" width="864" height="14" rx="7" fill="#1e293b"/>

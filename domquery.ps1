@@ -1,3 +1,21 @@
+# ==============================================================================
+# MKIT-DomQuery · domquery.ps1 (https://domquery.de)
+# Repository: https://github.com/Only4Demo/MKIT-DomQuery · Lizenz: MIT
+# ------------------------------------------------------------------------------
+# ZWECK & FUNKTION:
+#   Natives Windows-Toolkit für PowerShell 5.1 & PowerShell 7+ (ohne Zusatztools).
+#   Enthält alle 33 domq-* Cmdlets (RDAP/WHOIS-Checks, DNS/SSL-Audits, DPMA/EUIPO/WIPO,
+#   Matrix, Exposé, Watchlist, HTML/PDF/JSON-Export, 15-Min-RDAP-Cache & 2-Ebenen-UI).
+# ------------------------------------------------------------------------------
+# RECHTLICHE HINWEISE, DATENSCHUTZ & EU AI ACT (ART. 50):
+#   AI GENERATED – Unter Einsatz Künstlicher Intelligenz erstellt/gepflegt.
+#   Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne
+#   Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr). Zero-Tracking (rein lokale Ausführung).
+#   Prüft ausschließlich technische Verfügbarkeit über öffentliche RDAP-,
+#   WHOIS- und DNS-Schnittstellen ohne Gewähr. Keine Marken- oder Rechtsberatung
+#   (vor Registrierung stets DPMA, EUIPO, WIPO & Handelsregister prüfen).
+# ==============================================================================
+
 ﻿Get-ChildItem Function:\domchk-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 function Get-DomQVersion {
     $vf = Join-Path $env:USERPROFILE ".domquery\VERSION"
@@ -579,7 +597,7 @@ function domq-export {
     $fmt = if ($Format) { $Format.ToLower().Trim() } else { "" }
     if (($fmt -notin @("csv","json","md","html","pdf")) -or -not $Command) {
         Write-Host "Verwendung: domq-export <csv|json|md|html|pdf> { <domq-befehl> }"
-        Write-Host "Beispiel:   domq-export html { domq-set -Dach meinefirma }"
+        Write-Host "Beispiel:   domq-export html { domq-set -Dach beispielname }"
         return
     }
     $outDir = Get-DomCheckOutDir
@@ -782,28 +800,28 @@ function Invoke-domqhelpCore {
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor Green
     Write-Host "`n🌐  -> Domain-Checks (6)" -ForegroundColor Magenta
     Write-Host ("  1. ") -NoNewline; Write-Host "domq-all" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
-    Write-Host "     Beispiel: domq-all meinefirma.com meinefirma.eu meinefirma.ai" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-all beispielname.com beispielname.eu beispielname.ai" -ForegroundColor Yellow
     Write-Host ("  2. ") -NoNewline; Write-Host "domq-check" -ForegroundColor Cyan -NoNewline; Write-Host " <name> [--social] [--typo] [--full]"
-    Write-Host "     Beispiel: domq-check meinefirma --full" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-check beispielname --full" -ForegroundColor Yellow
     Write-Host ("  3. ") -NoNewline; Write-Host "domq-de" -ForegroundColor Cyan -NoNewline; Write-Host " <name1[.de]> [name2 ...]"
-    Write-Host "     Beispiel: domq-de meinefirma beispiel.de" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-de beispielname beispiel.de" -ForegroundColor Yellow
     Write-Host ("  4. ") -NoNewline; Write-Host "domq-file" -ForegroundColor Cyan -NoNewline; Write-Host " <datei.txt> [--all] [--delay <sek>]"
     Write-Host "     Beispiel: domq-file ~/Desktop/ideen.txt --all" -ForegroundColor Yellow
     Write-Host ("  5. ") -NoNewline; Write-Host "domq-matrix" -ForegroundColor Cyan -NoNewline; Write-Host " <name1> <name2> [name3 ...] [--tlds de,com,eu,io,ai] [--social]"
     Write-Host "     Beispiel: domq-matrix novapulse cloudwerk --social" -ForegroundColor Yellow
     Write-Host ("  6. ") -NoNewline; Write-Host "domq-set" -ForegroundColor Cyan -NoNewline; Write-Host " [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]"
-    Write-Host "     Beispiel: domq-set --dach meinefirma" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-set --dach beispielname" -ForegroundColor Yellow
     Write-Host "`n🛡️  -> Analyse & Sicherheit (8)" -ForegroundColor Magenta
     Write-Host ("  7. ") -NoNewline; Write-Host "domq-dns" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-dns domquery.de" -ForegroundColor Yellow
     Write-Host ("  8. ") -NoNewline; Write-Host "domq-dpma" -ForegroundColor Cyan -NoNewline; Write-Host " <marke1> [marke2 ...] [--open]"
-    Write-Host "     Beispiel: domq-dpma meinefirma --all --open" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-dpma beispielname --all --open" -ForegroundColor Yellow
     Write-Host ("  9. ") -NoNewline; Write-Host "domq-info" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1[.de|.tld]> [domain2 ...]"
     Write-Host "     Beispiel: domq-info domquery.de denic.de" -ForegroundColor Yellow
     Write-Host (" 10. ") -NoNewline; Write-Host "domq-price" -ForegroundColor Cyan -NoNewline; Write-Host " [--dach|--tech|--biz|--short|--all] <tld|domain>"
     Write-Host "     Beispiel: domq-price de com eu io ai" -ForegroundColor Yellow
     Write-Host (" 11. ") -NoNewline; Write-Host "domq-social" -ForegroundColor Cyan -NoNewline; Write-Host " <name1|@handle> [name2 ...]"
-    Write-Host "     Beispiel: domq-social domquery @meinefirma" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-social domquery @beispielname" -ForegroundColor Yellow
     Write-Host (" 12. ") -NoNewline; Write-Host "domq-ssl" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-ssl domquery.de github.com" -ForegroundColor Yellow
     Write-Host (" 13. ") -NoNewline; Write-Host "domq-typo" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...] [--limit <n>]"
@@ -823,7 +841,7 @@ function Invoke-domqhelpCore {
     Write-Host (" 19. ") -NoNewline; Write-Host "domq-expire" -ForegroundColor Cyan -NoNewline; Write-Host " [TAGE] [--all] [--json]"
     Write-Host "     Beispiel: domq-expire 30 --all" -ForegroundColor Yellow
     Write-Host (" 20. ") -NoNewline; Write-Host "domq-export" -ForegroundColor Cyan -NoNewline; Write-Host " <csv|json|md|html|pdf> <domq-befehl ...>"
-    Write-Host "     Beispiel: domq-export html domq-set meinefirma" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-export html domq-set beispielname" -ForegroundColor Yellow
     Write-Host (" 21. ") -NoNewline; Write-Host "domq-fav" -ForegroundColor Cyan -NoNewline; Write-Host " <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]"
     Write-Host "     Beispiel: domq-fav add wunschname.de && domq-fav check" -ForegroundColor Yellow
     Write-Host "`n⚙️  -> Verwaltung & System (10)" -ForegroundColor Magenta
@@ -848,13 +866,14 @@ function Invoke-domqhelpCore {
     Write-Host (" 31. ") -NoNewline; Write-Host "domq-version" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-version" -ForegroundColor Yellow
     Write-Host "======================================================================" -ForegroundColor DarkGray
-    Write-Host "⚠️  AI GENERATED – Verwende Code mit Vorsicht." -ForegroundColor DarkGray
+    Write-Host "⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne
+#   Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr)." -ForegroundColor DarkGray
 }
 
 # 8. Deutscher Kunstwort-, Buchstabieralphabet- & Markennamen-Generator
 function Invoke-domqgenCore {
     param([int]$Length = 0, [int]$Count = 20, [string]$Tld = "de", [switch]$Check, [switch]$Dehack,
-        [string]$Hack = "", [string]$Word = "", [switch]$Real, [switch]$Icao, [switch]$Nato, [switch]$Din, [switch]$All)
+        [string]$Hack = "", [string]$Word = "", [switch]$Real, [switch]$En, [switch]$Uk, [string]$Lang = "de", [switch]$Icao, [switch]$Nato, [switch]$Din, [switch]$All)
     if ($Nato) { $Icao = $true }
     if ($Length -eq 0 -and -not ($Icao -or $Din -or $Word)) { Write-Host 'Verwendung: domq-gen [Länge 2..20] [Anzahl=20] [Tld=de] [-Check] [-Hack <tld>] [-Word <stamm>] [-Real] [-Icao] [-Din] [-All]'; return }
     if ($Length -ne 0 -and ($Length -lt 2 -or $Length -gt 20)) { Write-Host '❓ Bitte eine gültige Zeichenlänge zwischen 2 und 20 angeben.'; return }
@@ -878,7 +897,7 @@ function Invoke-domqgenCore {
         if ($cand.Count -gt 0) { foreach ($m in ($cand | Get-Random -Count ([Math]::Min($Count, $cand.Count)))) { [void]$results.Add($m) } }
     } else {
         $matched = [System.Collections.Generic.HashSet[string]]::new()
-        $dictFile = Join-Path $env:USERPROFILE ".domchk\de_words.txt"
+        $useEn = $En -or $Uk -or ($Lang -match "^(en|uk)$"); $dictName = if ($useEn) { "en_words.txt" } else { "de_words.txt" }; $dictFile = Join-Path $env:USERPROFILE ".domquery\$dictName"; if (-not (Test-Path $dictFile)) { $dictFile = Join-Path $env:USERPROFILE ".domchk\$dictName" }
         if (Test-Path $dictFile) {
             foreach ($line in (Get-Content $dictFile -Encoding UTF8)) {
                 foreach ($w in ($line.ToLower() -split '\s+')) {
@@ -1511,10 +1530,10 @@ function Invoke-domqlivetestCore {
 
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
 function Invoke-domqtestCore {
-    param([string]$TestDomain = "meinefirma")
+    param([string]$TestDomain = "beispielname")
     if ($TestDomain -in @('--live','-live','-Live')) { Invoke-domqlivetestCore $args; return }
     $baseName = ($TestDomain -split "\.")[0]
-    if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "meinefirma" }
+    if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "beispielname" }
 $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
@@ -1552,7 +1571,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-th (m1k3t + z.li)" { Invoke-domqthCore "m1k3t" "z" "li" }
     Invoke-SingleTest "domq-gen (-Icao 4 2)" { Invoke-domqgenCore -Length 4 -Count 2 -Icao -Check }
     Invoke-SingleTest "domq-fav (add/list/del)" { Invoke-domqfavCore "add" "test-selfcheck-xyz.li"; Invoke-domqfavCore "list"; Invoke-domqfavCore "del" "test-selfcheck-xyz.li" }
-    Invoke-SingleTest "domq-dpma (meinefirma)" { Invoke-domqdpmaCore "meinefirma" }
+    Invoke-SingleTest "domq-dpma (beispielname)" { Invoke-domqdpmaCore "beispielname" }
     Invoke-SingleTest "domq-gen (-Word dom 3)" { Invoke-domqgenCore -Word "dom" -Count 3 -Check:$false }
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
     Invoke-SingleTest "domq-file (Temp-Liste)" {
@@ -1590,7 +1609,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     if ($script:TestFail -gt 0) { Write-TestLog "❌ Fehlgeschlagene Tests ($($script:TestFail)): $($script:TestFailedNames -join ', ')" }
-    Add-Content -Path $testLog -Value "🌐 MKIT-DomQuery $(Get-DomQVersion) · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -Encoding UTF8
+    Add-Content -Path $testLog -Value "🌐 MKIT-DomQuery $(Get-DomQVersion) · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" -Encoding UTF8
     Add-Content -Path $testLog -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
     $script:DomQLastLog = $testLog
 }
@@ -1635,7 +1654,7 @@ function Show-DomQFooter {
         $allLines = Get-Content -Path $script:DomQLastLog -Encoding UTF8; $allLines | Select-Object -First 20 | ForEach-Object { Write-Host $_ }; if ($allLines.Count -gt 20) { Write-Host "... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)" -ForegroundColor DarkGray }
         Write-Host "📄 Protokoll: $($script:DomQLastLog)" -ForegroundColor DarkGray
     }
-    Write-Host "🌐 MKIT-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -ForegroundColor DarkGray
+    Write-Host "🌐 MKIT-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" -ForegroundColor DarkGray
     Write-Host "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -ForegroundColor DarkGray
 }
 
@@ -1686,7 +1705,7 @@ function Invoke-DomQRun {
     }
     if ($wroteLog) {
         $v = Get-DomQVersion
-        Add-Content -Path $logFile -Value "🌐 MKIT-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -Encoding UTF8
+        Add-Content -Path $logFile -Value "🌐 MKIT-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" -Encoding UTF8
         Add-Content -Path $logFile -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
         $script:DomQLastLog = $logFile
     }
@@ -1931,7 +1950,7 @@ function domq-ui {
                     "3" { domq-release }
                     "4" { $q = Read-Host "Version (Enter=Liste)"; if ($q) { domq-rollback $q } else { domq-rollback } }
                     "5" { domq-stats }
-                    "6" { $q = Read-Host "Basisname [meinefirma]"; if (-not $q) { $q = "meinefirma" }; domq-test $q }
+                    "6" { $q = Read-Host "Basisname [beispielname]"; if (-not $q) { $q = "beispielname" }; domq-test $q }
                     "7" { break }
                     "8" { domq-uninstall; return }
                     "9" { domq-update }

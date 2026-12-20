@@ -1,4 +1,20 @@
-# AI GENERATED (Created with AI assistance)
+# ==============================================================================
+# MKIT-DomQuery · uninstall.ps1 (https://domquery.de)
+# Repository: https://github.com/Only4Demo/MKIT-DomQuery · Lizenz: MIT
+# ------------------------------------------------------------------------------
+# ZWECK & FUNKTION:
+#   Windows-Deinstallationsskript für MKIT-DomQuery (PowerShell 5.1 & PowerShell 7+).
+#   Entfernt %USERPROFILE%\.domquery\ sowie den Profil-Eintrag. Mit -Purge werden
+#   optional auch lokale Protokolle und Exports unter %USERPROFILE%\_\DomQuery\ gelöscht.
+# ------------------------------------------------------------------------------
+# RECHTLICHE HINWEISE & EU AI ACT (ART. 50):
+#   AI GENERATED – Unter Einsatz Künstlicher Intelligenz erstellt/gepflegt.
+#   Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne
+#   Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr). Rein technische Prüfung über öffentliche
+#   RDAP-, WHOIS- und DNS-Schnittstellen ohne Gewähr. Keine Marken- oder
+#   Rechtsberatung (vor Registrierung stets DPMA/EUIPO/WIPO prüfen).
+# ==============================================================================
+
 param([switch]$Purge)
 
 Write-Host "🧹 Starte Deinstallation von MKIT-DomQuery..." -ForegroundColor Cyan

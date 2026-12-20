@@ -1,3 +1,20 @@
+# ==============================================================================
+# MKIT-DomQuery · domquery_linux.bash (https://domquery.de)
+# Repository: https://github.com/Only4Demo/MKIT-DomQuery · Lizenz: MIT
+# ------------------------------------------------------------------------------
+# ZWECK & FUNKTION:
+#   Haupt-Toolkit für macOS (Zsh & Bash 3.2) sowie Ausgangsbasis für build.py (Linux Bash).
+#   Enthält alle 33 domq-* Befehle (RDAP/WHOIS-Checks, DNS/SSL-Audits, DPMA/EUIPO/WIPO,
+#   Matrix, Exposé, Watchlist, HTML/PDF/JSON-Export, 15-Min-RDAP-Cache & 2-Ebenen-UI).
+# ------------------------------------------------------------------------------
+# RECHTLICHE HINWEISE, DATENSCHUTZ & EU AI ACT (ART. 50):
+#   AI GENERATED – Unter Einsatz Künstlicher Intelligenz erstellt/gepflegt.
+#   Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne
+#   Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr). Zero-Tracking (rein lokale Ausführung).
+#   Prüft ausschließlich technische Verfügbarkeit über öffentliche RDAP-,
+#   WHOIS- und DNS-Schnittstellen ohne Gewähr. Keine Marken- oder Rechtsberatung
+#   (vor Registrierung stets DPMA, EUIPO, WIPO & Handelsregister prüfen).
+# ==============================================================================
 
 _domq_rdap_cache_clear() {
     local cdir="${HOME}/.domquery/.rdap_cache"
@@ -701,7 +718,7 @@ domq-export() {
     local fmt=$(echo "$1" | tr '[:upper:]' '[:lower:]')
     if [[ "$fmt" != "csv" && "$fmt" != "json" && "$fmt" != "md" && "$fmt" != "html" && "$fmt" != "pdf" ]] || [[ $# -lt 2 ]]; then
         echo "Verwendung: domq-export <csv|json|md|html|pdf> <domq-befehl ...>"
-        echo "Beispiel:   domq-export html domq-set --dach meinefirma"
+        echo "Beispiel:   domq-export html domq-set --dach beispielname"
         return 1
     fi
     shift
@@ -973,18 +990,18 @@ _domq_help_core() {
   echo "======================================================================"
   printf "Globale Flags: ${g}--belegt${r} · ${g}--nolog${r} · ${g}--json${r} · ${g}--compact${r} (einzeiliger Fortschritt) · ${g}--live${r}\n"
   printf "\n${m}🌐  -> Domain-Checks (6)${r}\n"
-  printf "  1. ${c}domq-all${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-all meinefirma.com meinefirma.eu meinefirma.ai${r}\n"
-  printf "  2. ${c}domq-check${r} <name> [--social] [--typo] [--full]\n     Beispiel: ${y}domq-check meinefirma --full${r}\n"
-  printf "  3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n     Beispiel: ${y}domq-de meinefirma beispiel.de${r}\n"
+  printf "  1. ${c}domq-all${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-all beispielname.com beispielname.eu beispielname.ai${r}\n"
+  printf "  2. ${c}domq-check${r} <name> [--social] [--typo] [--full]\n     Beispiel: ${y}domq-check beispielname --full${r}\n"
+  printf "  3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n     Beispiel: ${y}domq-de beispielname beispiel.de${r}\n"
   printf "  4. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n     Beispiel: ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
   printf "  5. ${c}domq-matrix${r} <name1> [name2..8] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds ...] [--social]\n     Beispiel: ${y}domq-matrix --eu-countries novapulse cloudwerk --social${r}\n"
-  printf "  6. ${c}domq-set${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach meinefirma${r}\n"
+  printf "  6. ${c}domq-set${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach beispielname${r}\n"
   printf "\n${m}🛡️  -> Analyse & Sicherheit (8)${r}\n"
   printf "  7. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-dns domquery.de${r}\n"
-  printf "  8. ${c}domq-dpma${r} <marke1> [marke2 ...] [--open]\n     Beispiel: ${y}domq-dpma meinefirma --all --open${r}\n"
+  printf "  8. ${c}domq-dpma${r} <marke1> [marke2 ...] [--open]\n     Beispiel: ${y}domq-dpma beispielname --all --open${r}\n"
   printf "  9. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n     Beispiel: ${y}domq-info domquery.de denic.de${r}\n"
   printf " 10. ${c}domq-price${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <tld|domain>\n     Beispiel: ${y}domq-price de com eu io ai${r}\n"
-  printf " 11. ${c}domq-social${r} <name1|@handle> [name2 ...]\n     Beispiel: ${y}domq-social domquery @meinefirma${r}\n"
+  printf " 11. ${c}domq-social${r} <name1|@handle> [name2 ...]\n     Beispiel: ${y}domq-social domquery @beispielname${r}\n"
   printf " 12. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-ssl domquery.de github.com${r}\n"
   printf " 13. ${c}domq-typo${r} <domain1.tld> [domain2 ...] [--limit <n>]\n     Beispiel: ${y}domq-typo domquery.de --limit 25${r}\n"
   printf " 14. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n     Beispiel: ${y}domq-whois domquery.de github.com${r}\n"
@@ -995,7 +1012,7 @@ _domq_help_core() {
   printf "\n${m}👁️  -> Watchlist & Automation (4)${r}\n"
   printf " 18. ${c}domq-diff${r} [--watch|--reset] [name1 ...]\n     Beispiel: ${y}domq-diff --watch${r}\n"
   printf " 19. ${c}domq-expire${r} [TAGE] [--all] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
-  printf " 20. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set meinefirma${r}\n"
+  printf " 20. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set beispielname${r}\n"
   printf " 21. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
   printf "\n${m}⚙️  -> Verwaltung & System (10)${r}\n"
   printf " 22. ${c}domq-help${r}\n     Beispiel: ${y}domq-help${r}\n"
@@ -1009,7 +1026,8 @@ _domq_help_core() {
   printf " 30. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
   printf " 31. ${c}domq-version${r}\n     Beispiel: ${y}domq-version${r}\n"
   echo "======================================================================"
-  printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
+  printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne
+#   Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr).${r}\n"
 }
 
 # 8. Deutscher Kunstwort-, Buchstabieralphabet- & Markennamen-Generator
@@ -1018,7 +1036,7 @@ _domq_gen_core() {
     echo "Verwendung: domq-gen [länge] [anzahl=20] [tld=de] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]"
     return 1
   fi
-  local len="" count="20" tld="de" do_check=false hack_tld="" word_stem="" do_real=false do_icao=false do_din=false show_all=false
+  local len="" count="20" tld="de" do_check=false hack_tld="" word_stem="" do_real=false do_icao=false do_din=false show_all=false dict_lang="de"
   while [ $# -gt 0 ]; do
     case "$1" in
       --check)  do_check=true ;;
@@ -1026,6 +1044,8 @@ _domq_gen_core() {
       --dehack) hack_tld="de" ;;
       --word)   shift; word_stem=$(echo "${1:-}" | tr "[:upper:]" "[:lower:]"); len="0" ;;
       --real)   do_real=true ;;
+      --en|--uk) dict_lang="en"; do_real=true ;;
+      --lang)   shift; dict_lang="${1:-de}"; [[ "$dict_lang" == "uk" ]] && dict_lang="en"; do_real=true ;;
       --icao|--nato) do_icao=true ;;
       --din)    do_din=true ;;
       --all)    show_all=true ;;
@@ -1042,6 +1062,7 @@ import sys, os, random
 t_len, t_cnt, hack_tld = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 only_real, use_icao, use_din = (sys.argv[4] == "true"), (sys.argv[5] == "true"), (sys.argv[6] == "true")
 w_stem = sys.argv[7].strip().lower() if len(sys.argv) > 7 else ""
+d_lang = sys.argv[8].strip().lower() if len(sys.argv) > 8 else "de"
 icao = ["alpha","bravo","charlie","delta","echo","foxtrot","golf","hotel","india","juliett","kilo","lima","mike","november","oscar","papa","quebec","romeo","sierra","tango","uniform","victor","whiskey","xray","yankee","zulu"]
 din  = ["anton","berta","caesar","dora","emil","friedrich","gustav","heinrich","ida","julius","kaufmann","ludwig","martha","nordpol","otto","paula","quelle","richard","samuel","theodor","ulrich","viktor","wilhelm","xanthippe","ypsilon","zacharias"]
 hlen, sel = len(hack_tld), set()
@@ -1052,7 +1073,8 @@ if use_icao or use_din:
     random.shuffle(cand); sel.update(cand[:t_cnt])
 else:
     words = set()
-    for dp in [os.path.expanduser("~/.domquery/de_words.txt"), "/usr/share/dict/ngerman", "/usr/share/dict/german"]:
+    dict_paths = [os.path.expanduser("~/.domquery/en_words.txt"), "/usr/share/dict/words"] if d_lang == "en" else [os.path.expanduser("~/.domquery/de_words.txt"), "/usr/share/dict/ngerman", "/usr/share/dict/german"]
+    for dp in dict_paths:
         if os.path.exists(dp):
             try:
                 for line in open(dp, encoding="utf-8", errors="ignore"):
@@ -1085,7 +1107,7 @@ else:
             if len(w) == eff and not any(b in w for b in ["aa","ee","ii","oo","uu","yy","ää","öö","üü","ßß"]):
                 sel.add(f"{w}.{hack_tld}" if hack_tld else w)
 for x in sorted(sel): print(x)
-' "$len" "$count" "$hack_tld" "$do_real" "$do_icao" "$do_din" "$word_stem" 2>/dev/null)
+' "$len" "$count" "$hack_tld" "$do_real" "$do_icao" "$do_din" "$word_stem" "$dict_lang" 2>/dev/null)
 
   local items=()
   while IFS= read -r line; do [ -n "$line" ] && items+=("$line"); done <<< "$words_raw"
@@ -1099,7 +1121,7 @@ for x in sorted(sel): print(x)
   if [ "$do_check" = false ]; then
     local outdir="$HOME/_/DomQuery"; mkdir -p "$outdir"
     local listfile="${outdir}/generierte_${tag}_${len}z_${actual}x_${timestamp}.txt"
-    echo "🇩🇪 ${actual} generierte Einträge (${len_label}):"
+    echo "$([[ "$dict_lang" == "en" ]] && echo "🇬🇧" || echo "🇩🇪") ${actual} generierte Einträge (${len_label}):"
     for item in "${items[@]}"; do echo "   $item"; echo "$item" >> "$listfile"; done
     echo "💾 Wortliste gespeichert unter: ${listfile}"
     if [ -t 0 ] && [ "${_DOMQ_NESTED:-0}" != "1" ]; then
@@ -1282,7 +1304,7 @@ _domq_release_core() {
     (cd "$proj" && /usr/bin/zip -rq "$HOME/Developer/landingpage_domquery.zip" landingpage_domquery -x "*.DS_Store")
   fi
   python3 "$proj/build.py" || return 1
-  (cd "$proj" && shasum -a 256 domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS)
+  (cd "$proj" && shasum -a 256 domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS)
   domq-update "$proj"
 
   echo "🐙 Pushe Release $ver zu GitHub..."
@@ -2291,7 +2313,7 @@ _domq_test_core() {
   done
   set -- "${_t_args[@]}"
   if [ "$_t_live" -eq 1 ]; then _DOMQ_LIVE_COMPACT="$_t_compact" _domq_live_test_core "$@"; return $?; fi
-  local base_name="${1:-meinefirma}"
+  local base_name="${1:-beispielname}"
   base_name="${base_name%%.*}"
 local outdir="$HOME/_/DomQuery"
   mkdir -p "$outdir"
@@ -2355,11 +2377,11 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-th (m1k3t + z.li)" _domq_th_core "m1k3t" "z" "li"
   _run_t "domq-gen (--icao 4 2)" _domq_gen_core --icao 4 2 < /dev/null
   _run_t "domq-fav (add/list/del)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-fav add test-selfcheck-xyz.li --nolog && domq-fav list --nolog && domq-fav del test-selfcheck-xyz.li --nolog'
-  _run_t "domq-dpma (meinefirma)" _domq_dpma_core meinefirma
+  _run_t "domq-dpma (beispielname)" _domq_dpma_core beispielname
   _run_t "domq-gen (--word dom 3)" _domq_gen_core --word dom 3
   _run_t "domq-check (${base_name})" domq-check "${base_name}"
   _run_t "domq-file (Temp-Liste)" bash -c 'tf=$(mktemp); printf "m1k3-selfcheck-xyz99.pl\n" > "$tf"; source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-file "$tf" --nolog; rc=$?; rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; exit $rc'
-  _run_t "domq-export (html, md & pdf)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" >/dev/null 2>&1 || true; out=$(domq-export html domq-de "${1:-meinefirma}.de" </dev/null 2>&1); f=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
+  _run_t "domq-export (html, md & pdf)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" >/dev/null 2>&1 || true; out=$(domq-export html domq-de "${1:-beispielname}.de" </dev/null 2>&1); f=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
   _run_t "domq-fav (watch)" _domq_fav_core watch
   _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
@@ -2384,7 +2406,7 @@ local outdir="$HOME/_/DomQuery"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
   if [ "$fail" -gt 0 ]; then local _ft="" _fi; for _fi in "${failed_tests[@]}"; do _ft="${_ft:+$_ft, }$_fi"; done; echo "❌ Fehlgeschlagene Tests (${fail}): ${_ft}" | tee -a "$testlog"; fi
   local tv="v2.9.2"; [[ -f "$HOME/.domquery/VERSION" ]] && tv="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-  echo "🌐 MKIT-DomQuery ${tv} · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" >> "$testlog"
+  echo "🌐 MKIT-DomQuery ${tv} · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" >> "$testlog"
   echo "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" >> "$testlog"
   _DOMQ_LAST_LOG="$testlog"
 }
@@ -2422,10 +2444,10 @@ _domq_footer() {
         printf "\033[0;90m📋 Protokoll-Vorschau (max. 20 Zeilen):\033[0m\n"
         head -n 20 "$_DOMQ_LAST_LOG"
         [ $(wc -l < "$_DOMQ_LAST_LOG") -gt 20 ] && printf "\033[0;90m... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)\033[0m\n"
-        printf "\033[0;90m📄 Protokoll: %s\n🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\033[0m\n" "$_DOMQ_LAST_LOG" "$v"
+        printf "\033[0;90m📄 Protokoll: %s\n🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)\033[0m\n" "$_DOMQ_LAST_LOG" "$v"
         printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     else
-        printf "\033[0;90m🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\033[0m\n" "$v"
+        printf "\033[0;90m🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)\033[0m\n" "$v"
         printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     fi
 }
@@ -2527,7 +2549,7 @@ PYJ
     if [ "$no_log" = false ] && [ -s "$logfile" ]; then
         local v="v2.9.2"
         [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-        printf "🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\n" "$v" >> "$logfile"
+        printf "🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)\n" "$v" >> "$logfile"
         printf "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\n" >> "$logfile"
         _DOMQ_LAST_LOG="$logfile"
     fi
@@ -2916,7 +2938,7 @@ domq-ui() {
              3) printf "Version (z.B. v4.26.0): "; read -r a1; printf "Notiz: "; read -r a2; [[ -n "$a1" ]] && domq-release "$a1" "${a2:-Release $a1}" ;;
              4) printf "Version (Enter=Liste): "; read -r arg; [[ -n "$arg" ]] && domq-rollback "$arg" || domq-rollback ;;
              5) domq-stats ;;
-             6) printf "Basisname [meinefirma]: "; read -r arg; domq-test "${arg:-meinefirma}" ;;
+             6) printf "Basisname [beispielname]: "; read -r arg; domq-test "${arg:-beispielname}" ;;
              7) break ;;
              8) domq-uninstall; return 0 ;;
              9) domq-update ;;

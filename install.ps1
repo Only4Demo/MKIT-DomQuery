@@ -1,3 +1,20 @@
+# ==============================================================================
+# MKIT-DomQuery · install.ps1 (https://domquery.de)
+# Repository: https://github.com/Only4Demo/MKIT-DomQuery · Lizenz: MIT
+# ------------------------------------------------------------------------------
+# ZWECK & FUNKTION:
+#   Windows-Installationsskript für MKIT-DomQuery (PowerShell 5.1 & PowerShell 7+).
+#   Installiert das Toolkit nach %USERPROFILE%\.domquery\, merkt sich den Quellpfad
+#   (.source_path, inkl. UNC-Netzwerkpfaden) und richtet das PowerShell-Profil ein.
+# ------------------------------------------------------------------------------
+# RECHTLICHE HINWEISE & EU AI ACT (ART. 50):
+#   AI GENERATED – Unter Einsatz Künstlicher Intelligenz erstellt/gepflegt.
+#   Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne
+#   Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr). Rein technische Prüfung über öffentliche
+#   RDAP-, WHOIS- und DNS-Schnittstellen ohne Gewähr. Keine Marken- oder
+#   Rechtsberatung (vor Registrierung stets DPMA/EUIPO/WIPO prüfen).
+# ==============================================================================
+
 ﻿Get-ChildItem Function:\domchk-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 # AI GENERATED (Created with AI assistance)
 $ErrorActionPreference = "Stop"

@@ -1,5 +1,21 @@
 #!/usr/bin/env bash
-# AI GENERATED (Created with AI assistance)
+# ==============================================================================
+# MKIT-DomQuery · uninstall.sh (https://domquery.de)
+# Repository: https://github.com/Only4Demo/MKIT-DomQuery · Lizenz: MIT
+# ------------------------------------------------------------------------------
+# ZWECK & FUNKTION:
+#   Unix-Deinstallationsskript für MKIT-DomQuery (macOS & Unix).
+#   Entfernt ~/.domquery/ sowie alle Shell-Profil-Einträge. Mit --purge werden
+#   optional auch lokale Logdateien und Exports unter ~/_/DomQuery/ gelöscht.
+# ------------------------------------------------------------------------------
+# RECHTLICHE HINWEISE & EU AI ACT (ART. 50):
+#   AI GENERATED – Unter Einsatz Künstlicher Intelligenz erstellt/gepflegt.
+#   Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne
+#   Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr). Rein technische Prüfung über öffentliche
+#   RDAP-, WHOIS- und DNS-Schnittstellen ohne Gewähr. Keine Marken- oder
+#   Rechtsberatung (vor Registrierung stets DPMA/EUIPO/WIPO prüfen).
+# ==============================================================================
+
 set -e
 
 PURGE=false

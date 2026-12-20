@@ -44,5 +44,13 @@
   ```
 
 
+
+## Folie 6: Hinter dem Projekt — 0 € Budget, 100 % Qualitätsanspruch
+
+- **Gelebte Eigeninitiative statt Stillstand:** Entstanden als Privatprojekt in einer beruflichen Übergangsphase – mit dem klaren Anspruch zu zeigen, was sich mit strukturierter Architektur und Ausdauer erreichen lässt.
+- **0 € Kapital- & KI-Budget:** Entwicklung und KI-Unterstützung kamen komplett ohne bezahlte Lizenzen oder Kapital aus – die einzigen laufenden Kosten sind Strom und Internetanschluss.
+- **Echtes Multi-Plattform-Testlabor (9+ Umgebungen):** Getestet auf über Jahrzehnte gewachsener Bestandshardware unter **macOS** (Apple Silicon & Intel, Zsh/Bash, Homebrew & MacPorts), **Windows** (PowerShell 5.1 & 7+) sowie **Linux/Unix** (**Debian, Ubuntu, Kali Linux, Linux Mint, Raspberry Pi OS & Mageia**).
+- **Kontakt & Austausch:** Interesse an Zusammenarbeit, Projekten oder technischem Austausch? Alle Kontaktdaten finden sich auf [DomQuery.de](https://domquery.de).
+
 ## 📈 Engineering- & Release-Evolution
 ![MKIT-DomQuery Engineering & Release Evolution (AI GENERATED)](./landingpage_domquery/assets/evolution.svg)
