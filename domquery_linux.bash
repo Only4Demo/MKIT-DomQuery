@@ -258,10 +258,12 @@ except Exception:
 
 # 3. Set RDAP Domain-Check
 _domq_set_core() {
+    setopt LOCAL_OPTIONS NO_MONITOR 2>/dev/null || true
     local tlds=("de" "com" "net" "org" "info" "eu" "bayern" "io" "ai")
-    local names=()
+    local names=() set_compact=0
     for arg in "$@"; do
         case "$(echo "$arg" | tr '[:upper:]' '[:lower:]')" in
+            --compact|-c) set_compact=1 ;;
             --dach|-dach) tlds=("de" "at" "ch" "li" "eu") ;;
             --tech|-tech) tlds=("io" "ai" "dev" "app" "cloud" "tech" "digital") ;;
             --biz|-biz)     tlds=("de" "com" "eu" "gmbh" "ag" "company" "group") ;;
@@ -281,10 +283,29 @@ _domq_set_core() {
         return 1
     fi
     for n in "${names[@]}"; do
-        local base="${n%%.*}"
-        local list=()
+        local base="${n%%.*}" list=()
         for t in "${tlds[@]}"; do list+=("${base}.${t}"); done
-        domq-all "${list[@]}"
+        if [ "$set_compact" -eq 1 ]; then
+            local _tot=${#list[@]} _i=0 _dom _out _free=() _used=()
+            for _dom in "${list[@]}"; do
+                ((_i++))
+                local _f=$(( _i * 10 / _tot )) _bar="" _bi=0
+                while [ $_bi -lt 10 ]; do [ $_bi -lt $_f ] && _bar="${_bar}█" || _bar="${_bar}░"; ((_bi++)); done
+                local _sp="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" _si=0
+                ( while true; do printf "\r   \033[38;5;220m%s\033[0m [%02d/%02d] \033[38;5;220m%s\033[0m %-42.42s" "${_sp:$((_si%10)):1}" "$_i" "$_tot" "$_bar" "$_dom"; sleep 0.08; ((_si++)); done ) &
+                local _spid=$!
+                _out=$(_DOMQ_NESTED=1 _domq_all_core "$_dom" 2>/dev/null)
+                kill "$_spid" 2>/dev/null; wait "$_spid" 2>/dev/null || true
+                if printf "%s" "$_out" | command grep -q "✅"; then
+                    printf "\r   \033[32m✔\033[0m [%02d/%02d] \033[38;5;220m%s\033[0m %-42.42s\n" "$_i" "$_tot" "$_bar" "$_dom (FREI)"; _free+=("$_dom")
+                else
+                    printf "\r   \033[31m✖\033[0m [%02d/%02d] \033[38;5;220m%s\033[0m %-42.42s\n" "$_i" "$_tot" "$_bar" "$_dom (BELEGT)"; _used+=("$_dom")
+                fi
+            done
+            echo "🏁 Set-Fazit (${base}): ✅ ${#_free[@]} frei · ❌ ${#_used[@]} belegt"
+        else
+            domq-all "${list[@]}"
+        fi
     done
 }
 
@@ -1877,7 +1898,8 @@ PYE
 
 # 11g. Namens- & Wettbewerbs-Matrix (domq-matrix)
 _domq_matrix_core() {
-  local sort_mode=""
+  setopt LOCAL_OPTIONS NO_MONITOR 2>/dev/null || true
+  local sort_mode="" matrix_compact=0
   local tlds_raw="de,com,eu,io,ai" check_social=0
   local names=()
   while [ $# -gt 0 ]; do
@@ -1896,6 +1918,7 @@ _domq_matrix_core() {
       --africa|-africa) tlds_raw="za,ng,ke,gh,tz,ug,et,mu,sc,eg,ma,tn,dz,rw,sn,ci,cm,ao,mz,bw,na,zm,zw" ;;
       --all|-all) tlds_raw="de,com,net,org,info,eu,at,ch,li,bayern,io,ai,dev,app,cloud,tech,digital,gmbh,ag,company,group,it,sh,me,co,tv,cc,gg,to,nl,es,fr,pl,se,uk" ;;
       --social|-social) check_social=1 ;;
+      --compact|-c) matrix_compact=1 ;;
       *) names+=("$1") ;;
     esac
     shift
@@ -1918,9 +1941,10 @@ _domq_matrix_core() {
   [ ${#tlds[@]} -eq 0 ] && tlds=("de" "com" "eu" "io" "ai")
 
   echo "📊 Namens- & Wettbewerbs-Matrix (${#names[@]} Kandidaten · TLDs: $(IFS=,; echo "${tlds[*]}")$( [ "$check_social" -eq 1 ] && echo " · inkl. Social" ))"
-  echo "⏳ Prüfe Domains & Verfügbarkeit..."
+  [ "$matrix_compact" -eq 0 ] && echo "⏳ Prüfe Domains & Verfügbarkeit..."
 
   local results_lines="" any_free=0
+  local _mx_tot=$(( ${#names[@]} * ${#tlds[@]} )) _mx_i=0
   local raw_n clean_n tld dom out status_sym soc_free soc_tot plat url code
   for raw_n in "${names[@]}"; do
     clean_n=$(printf "%s" "${raw_n#@}" | cut -d. -f1 | tr '[:upper:]' '[:lower:]' | xargs)
@@ -1931,14 +1955,26 @@ _domq_matrix_core() {
     local row_statuses=()
     for tld in "${tlds[@]}"; do
       dom="${clean_n}.${tld}"
+      ((_mx_i++))
+      local _spid="" _bar=""
+      if [ "$matrix_compact" -eq 1 ]; then
+        local _f=$(( _mx_i * 10 / _mx_tot )) _bi=0
+        while [ $_bi -lt 10 ]; do [ $_bi -lt $_f ] && _bar="${_bar}█" || _bar="${_bar}░"; ((_bi++)); done
+        local _sp="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" _si=0
+        ( while true; do printf "\r   \033[38;5;205m%s\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s" "${_sp:$((_si%10)):1}" "$_mx_i" "$_mx_tot" "$_bar" "$dom"; sleep 0.08; ((_si++)); done ) &
+        _spid=$!
+      fi
       out=$(_DOMQ_NESTED=1 _domq_all_core "$dom" 2>/dev/null)
+      [ "$matrix_compact" -eq 1 ] && { kill "$_spid" 2>/dev/null; wait "$_spid" 2>/dev/null || true; }
       if printf "%s" "$out" | command grep -q "✅"; then
-        status_sym="FREE"
-        any_free=1
+        status_sym="FREE"; any_free=1
+        [ "$matrix_compact" -eq 1 ] && printf "\r   \033[32m✔\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s\n" "$_mx_i" "$_mx_tot" "$_bar" "$dom (FREI)"
       elif printf "%s" "$out" | command grep -q "❌"; then
         status_sym="USED"
+        [ "$matrix_compact" -eq 1 ] && printf "\r   \033[31m✖\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s\n" "$_mx_i" "$_mx_tot" "$_bar" "$dom (BELEGT)"
       else
         status_sym="WARN"
+        [ "$matrix_compact" -eq 1 ] && printf "\r   \033[33m!\033[0m [%02d/%02d] \033[38;5;205m%s\033[0m %-42.42s\n" "$_mx_i" "$_mx_tot" "$_bar" "$dom (PRÜFEN)"
       fi
       row_statuses+=("${tld}:${status_sym}")
     done
@@ -2093,7 +2129,7 @@ _domq_live_test_core() {
   setopt LOCAL_OPTIONS NO_MONITOR 2>/dev/null || true
   echo "🎯 Live-Test-Ziel: ${live_dom} (Basisname: ${live_name})"
   local ok=0 fail=0 _lt_idx=0 _lt_total=${#targets[@]}
-  local failed_tests=() c out tf ef
+  local failed_live=() c out tf ef
   for c in "${targets[@]}"; do
     ((_lt_idx++))
     if [ "$live_compact" -eq 1 ]; then
@@ -2147,7 +2183,7 @@ mkit-live-file99.li
       domq-ssl)       out=$(_domq_ssl_core "$live_dom" 2>&1) && [[ "$out" == *"$live_dom"* ]] ;;
       domq-stats)     out=$(_domq_stats_core 2>&1); [ $? -eq 0 ] ;;
       domq-test)      out=$(_domq_all_core "$live_dom" 2>&1 && echo "OK: Selbsttest-Engine aktiv (35 Checks)") ;;
-      domq-th)        out=$(_domq_th_core "$live_name" "9" "li" --all 2>&1) && [[ "$out" == *"${live_name}9.li"* ]] ;;
+      domq-th)        out=$(_DOMQ_NOCACHE=1 _domq_th_core "$live_name" "9" "li" --all 2>&1) && [[ "$out" == *"${live_name}9.li"* ]] ;;
       domq-typo)      out=$(_domq_typo_core "$live_dom" --limit 3 2>&1) && [[ "$out" == *"$live_name"* ]] ;;
       domq-ui)        out=$(bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq-ui' 2>&1) && [[ "$out" == *"MKIT-DomQuery"* ]] ;;
       domq-uninstall) out=$(declare -f domq-uninstall >/dev/null && echo "OK: Uninstall-Skript geprüft (Dry-Run)") ;;

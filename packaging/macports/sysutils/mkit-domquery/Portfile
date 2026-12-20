@@ -13,8 +13,8 @@ description         CLI toolkit for domain availability, RDAP/WHOIS, DNS securit
 long_description    Modular cross-platform terminal toolkit with 31 domq-* commands for RDAP/WHOIS checks, DNS/SSL audits, brand checks and HTML/PDF reports.
 homepage            https://domquery.de
 
-checksums           sha256  612d80ce7f7375e0ea2c6de3e5d6ff4c3f654f4c1d6a348d341d7bf51ed78acd \
-                    size    215557
+checksums           sha256  ef46dc5ba68793fb1a1e7c3dac7e1173cd4b3af8e7a319e591df01ddc9a8a752 \
+                    size    216622
 
 depends_run         port:python312
 
