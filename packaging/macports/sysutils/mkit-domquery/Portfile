@@ -10,11 +10,11 @@ supported_archs     noarch
 license             MIT
 maintainers         nomaintainer
 description         CLI toolkit for domain availability, RDAP/WHOIS, DNS security & SSL audits
-long_description    Modular cross-platform terminal toolkit with 31 domq-* commands for RDAP/WHOIS checks, DNS/SSL audits, brand checks and HTML/PDF reports.
+long_description    Modular cross-platform terminal toolkit with 33 domq-* commands for RDAP/WHOIS checks, DNS/SSL audits, brand checks and HTML/PDF reports.
 homepage            https://domquery.de
 
-checksums           sha256  bc72567c302f60d6ff84a70189355b662d844a339d13b7e02e01672dfc86eb3e \
-                    size    222860
+checksums           sha256  4224d54c7ebd77935054f48db1d5835097a35bd07db3ed0d0306871c8f0467ca \
+                    size    221054
 
 depends_run         port:python312
 
