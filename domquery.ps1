@@ -48,7 +48,7 @@ function Get-HttpStatusCode([string]$Url) {
     for ($attempt = 1; $attempt -le 2; $attempt++) {
         try {
             $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ "User-Agent"="MKIT-DomQuery/2.5"; "Accept"="application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
-            $resCode = if ($Url -match "denic\.de" -and $resp.Content -match \'"free"\') { 404 } else { [int]$resp.StatusCode }
+            $resCode = if ($Url -match "denic\.de" -and $resp.Content -match '"free"') { 404 } else { [int]$resp.StatusCode }
             if ($useCache -and $cacheFile -and ($resCode -in @(200,400,404))) { $global:DomQCacheMisses++; Set-Content -Path $cacheFile -Value $resCode -NoNewline }
             return $resCode
         } catch {
