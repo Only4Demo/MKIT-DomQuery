@@ -181,7 +181,7 @@ try:
     <text x="264" y="84" fill="#34d399" font-size="22" font-weight="700">{rel_count}</text>
     <text x="264" y="108" fill="#94a3b8" font-size="12">Veröffentlichte Releases</text>
     <rect x="468" y="56" width="202" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
-    <text x="484" y="84" fill="#a78bfa" font-size="22" font-weight="700">33 / 37</text>
+    <text x="484" y="84" fill="#a78bfa" font-size="22" font-weight="700">33 / 38</text>
     <text x="484" y="108" fill="#94a3b8" font-size="12">Befehle &amp; Selbsttests</text>
     <rect x="688" y="56" width="204" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
     <text x="704" y="84" fill="#fbbf24" font-size="22" font-weight="700">3 OS · CI ✓</text>
