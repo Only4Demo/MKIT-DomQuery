@@ -727,7 +727,7 @@ domq-export() {
     mkdir -p "$outdir"
     local outfile="$outdir/export_$(date +%Y-%m-%d_%H-%M-%S).$fmt"
     local raw
-    if [ "${_DOMQ_NESTED:-0}" = "1" ]; then raw=$("$@"); else if [ "${_DOMQ_NESTED:-0}" = "1" ]; then raw=$("$@"); else raw=$("$@" | tee /dev/tty); fi; fi
+    if [ "${_DOMQ_NESTED:-0}" = "1" ]; then raw=$("$@"); else if [ "${_DOMQ_NESTED:-0}" = "1" ]; then raw=$("$@"); else if [ "${_DOMQ_NESTED:-0}" = "1" ]; then raw=$("$@"); else raw=$("$@" | tee /dev/tty); fi; fi; fi
     python3 - "$fmt" "$outfile" "$raw" "$cmd_str" << 'PYEOF'
 import sys, json, csv, re, html
 from datetime import datetime
@@ -2331,7 +2331,7 @@ mkit-live-file99.li
   echo "📄 Live-Protokoll: $_livelog"
   if [ "$fail" -gt 0 ]; then local _fl="" _fi; for _fi in "${failed_live[@]}"; do _fl="${_fl:+$_fl, }$_fi"; done; echo "❌ Fehlgeschlagene Live-Szenarien (${fail}): ${_fl}"; fi
   [ "$_test_had_mon" -eq 1 ] && set -m 2>/dev/null || true
-  [ "$fail" -eq 0 ] && return 0 || return 1
+  [ "${fail:-0}" -eq 0 ] && return 0 || return 1
 }
 
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname] [--compact] [--live])
@@ -2609,7 +2609,7 @@ domq-price()   { _domq_run _domq_price_core "$@"; }
 domq-release() {
     if [[ "$*" != *"--skip-test"* ]]; then
         echo "📋 Pre-Release-Checkliste: [1/5] Build & Syntax -> [2/5] SHA256 -> [3/5] Selbsttest -> [4/5] Git/NAS/Brew/Ports -> [5/5] GitHub Actions CI"
-        python3 build.py && bash install.sh && source "${HOME}/.domquery/domquery.zsh" && domq-test --compact || { domq_err "Pre-Release-Gate fehlgeschlagen! Release abgebrochen."; return 1; }
+        python3 build.py && bash install.sh && source "${HOME}/.domquery/domquery.zsh" && domq-test --compact || { echo "❌ Pre-Release-Gate fehlgeschlagen! Release abgebrochen."; return 1; }
     fi; local rc=0; _DOMQ_NESTED=1 _domq_release_core "$@" || rc=$?; _domq_footer; return $rc; }
 _domq_rollback_core() {
   local target_tag="$1"
