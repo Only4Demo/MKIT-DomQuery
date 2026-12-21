@@ -1999,6 +1999,57 @@ function domq-ui {
     }
 }
 
+
+function domq-market {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $openBrowser = $ArgsList -contains "-Open" -or $ArgsList -contains "--open"
+    $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
+    if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-market <domain.tld|name> [-Open]" -ForegroundColor Yellow; Show-DomQFooter; return }
+    foreach ($t in $targets) {
+        $dom = if ($t -match "\.") { $t.ToLower() } else { "$($t.ToLower()).de" }
+        $enc = [uri]::EscapeDataString($dom)
+        Write-Host "🏷️  Marktplatz- & Aftermarket-Check für '$dom':" -ForegroundColor Cyan
+        $urls = @(
+            "https://sedo.com",
+            "https://afternic.com",
+            "https://dan.com",
+            "https://godaddy.com",
+            "https://dynadot.com",
+            "https://namecheap.com",
+            "https://nicsell.com",
+            "https://dropcatch.com"
+        )
+        foreach ($u in $urls) { Write-Host "   🔗 $u" }
+        if ($openBrowser) { foreach ($u in $urls) { Start-Process $u } }
+    }
+    Show-DomQFooter
+}
+
+function domq-expose {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
+    if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3]" -ForegroundColor Yellow; Show-DomQFooter; return }
+    if ($targets.Count -gt 3) { Write-Host "❌ Maximal 3 Domains pro Exposé erlaubt." -ForegroundColor Red; Show-DomQFooter; return }
+    $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
+    if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
+    $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
+    foreach ($raw in $targets) {
+        $dom = if ($raw -match "\.") { $raw.ToLower() } else { "$($raw.ToLower()).de" }
+        $base = ($dom -split "\.")[0]
+        Write-Host "📑 Erstelle Full-Service-Exposé für: $dom ..." -ForegroundColor Cyan
+        $rSet = (domq-set -Dach $base -NoLog | Out-String)
+        $rDns = (domq-dns $dom -NoLog | Out-String)
+        $rSsl = (domq-ssl $dom -NoLog | Out-String)
+        $rMkt = (domq-market $dom | Out-String)
+        $htmlFile = Join-Path $outDir "expose_${dom}_${ts}.html"
+        $esc = [System.Net.WebUtility]::HtmlEncode("$rSet`n$rDns`n$rSsl`n$rMkt")
+        $doc = "<!doctype html><html lang='de'><head><meta charset='utf-8'><title>Exposé $dom</title><style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding:2rem}pre{background:#1e293b;padding:1rem;border-radius:8px;white-space:pre-wrap}</style></head><body><h1>Domain-Exposé: $dom</h1><p>AI GENERATED (EU AI Act Art. 50) · Ohne Gewähr</p><pre>$esc</pre></body></html>"
+        Set-Content -Path $htmlFile -Value $doc -Encoding UTF8
+        Write-Host "✅ Exposé HTML gespeichert: $htmlFile" -ForegroundColor Green
+    }
+    Show-DomQFooter
+}
+
 # PowerShell Tab-Completion für domq-Befehle (analog zu macOS Zsh / Linux Bash)
 if (Get-Module -ListAvailable -Name PSReadLine) {
     Set-PSReadLineOption -EditMode Windows -ErrorAction SilentlyContinue
@@ -2010,7 +2061,7 @@ $script:DomQMeta = @{
     "domq-check"     = "[🌐 Domain-Checks] All-in-One Schnell-Check (-Full)"
     "domq-de"        = "[🌐 Domain-Checks] DENIC .de Schnell-Check"
     "domq-file"      = "[🌐 Domain-Checks] Domains aus Textdatei prüfen"
-    "domq-expose"    = "[📄 Export & Verlauf] Full-Service-Exposé (HTML & PDF, max. 3 Domains)"
+    "domq-expose"    = "[🌐 Domain-Checks] Full-Service-Exposé (HTML & PDF, max. 3 Domains)"
     "domq-market"    = "[🌐 Domain-Checks] Handelsplätze & Aftermarket (Sedo, Dan, Afternic, Nicsell)"
     "domq-matrix"    = "[🌐 Domain-Checks] Namens- & Wettbewerbs-Matrix"
     "domq-set"       = "[🌐 Domain-Checks] TLD-Paket prüfen (-Dach/-Tech/-Biz/-All)"

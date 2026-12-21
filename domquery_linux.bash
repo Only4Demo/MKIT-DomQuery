@@ -989,7 +989,7 @@ _domq_help_core() {
   printf "${b}🌐 MKIT-DomQuery (${v}) – BEFEHLE NACH KATEGORIEN (33 Befehle · AI GENERATED)${r}\n"
   echo "======================================================================"
   printf "Globale Flags: ${g}--belegt${r} · ${g}--nolog${r} · ${g}--json${r} · ${g}--compact${r} (einzeiliger Fortschritt) · ${g}--live${r}\n"
-  printf "\n${m}🌐  -> Domain-Checks (6)${r}\n"
+  printf "\n${m}🌐  -> Domain-Checks (8)${r}\n"
   printf "  1. ${c}domq-all${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-all beispielname.com beispielname.eu beispielname.ai${r}\n"
   printf "  2. ${c}domq-check${r} <name> [--social] [--typo] [--full]\n     Beispiel: ${y}domq-check beispielname --full${r}\n"
   printf "  3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n     Beispiel: ${y}domq-de beispielname beispiel.de${r}\n"
@@ -2861,8 +2861,8 @@ domq-ui() {
     printf "\033[36m║  🌐 MKIT-DomQuery (%s) – Hauptmenü (domq-ui)\033[0m\n" "$v"
     printf "\033[36m╠══════════════════════════════════════════════════════════════════\033[0m\n"
     echo "║  1) 🚀 Schnellstart & Kombi-Workflows (9 Workflows)"
-    echo "║  2) 🌐 Domain-Checks (6 Befehle)"
-    echo "║  3) 🛡️  Analyse & Sicherheit (10 Befehle)"
+    echo "║  2) 🌐 Domain-Checks (8 Befehle)"
+    echo "║  3) 🛡️  Analyse & Sicherheit (8 Befehle)"
     echo "║  4) 🧬 Generator & Serien (3 Befehle)"
     echo "║  5) 👁️  Watchlist & Automation (4 Befehle)"
     echo "║  6) ⚙️  Verwaltung & System (10 Befehle)"
@@ -3022,14 +3022,14 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-all:Universal-Check (.com, .eu, .ai, ...)'
         'domq-check:All-in-One Schnell-Check (--full)'
         'domq-de:DENIC .de Schnell-Check'
+        'domq-expose:Full-Service-Exposé (HTML & PDF + QR, max. 3 Domains)'
         'domq-file:Domains aus Textdatei prüfen'
+        'domq-market:Domain-Handelsplätze & Aftermarket-Check (Sedo/Dan/Afternic/Nicsell)'
         'domq-matrix:Namens- & Wettbewerbs-Matrix (max. 8 Namen, TLDs vertikal)'
         'domq-set:TLD-Paket prüfen (--dach/--tech/--biz/--short/--short-modern/--eu-countries/--europe/--americas/--asia/--africa/--all)'
       )
       g_sec=(
         'domq-dns:DNS-, Mail- (SPF/DMARC/DKIM) & Header-Check'
-        'domq-expose:Full-Service-Exposé (HTML & PDF + QR, max. 3 Domains)'
-        'domq-market:Domain-Handelsplätze & Aftermarket-Check (Sedo/Dan/Afternic/Nicsell)'
         'domq-dpma:Marken- & Register-Check (DPMA/EUIPO/WIPO/HR)'
         'domq-info:RDAP-Status & Nameserver-Details'
         'domq-price:TLD-Preisvergleich (DE/EU/USD-Richtwerte)'
@@ -3061,7 +3061,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-update:Auf neueste Version aktualisieren'
         'domq-version:Installierte Version anzeigen'
       )
-      _describe -t domq-1-check '🌐 Domain-Checks (6)' g_check
+      _describe -t domq-1-check '🌐 Domain-Checks (8)' g_check
       _describe -t domq-2-sec   '🛡️  Analyse & Sicherheit (8)' g_sec
       _describe -t domq-3-gen   '🧬 Generator & Serien (3)' g_gen
       _describe -t domq-4-watch '👁️  Watchlist & Automation (4)' g_watch
@@ -3088,9 +3088,9 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
   autoload -Uz add-zsh-hook 2>/dev/null && add-zsh-hook precmd _domq_register_zsh_comp 2>/dev/null || true
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_show_groups() {
-    printf "\n\033[36m── 🌐 Domain-Checks (6) ──\033[0m\n"
-    printf "  domq-all      domq-check    domq-de       domq-file     domq-matrix   domq-set\n"
-    printf "\033[36m── 🛡️  Analyse & Sicherheit (10) ──\033[0m\n"
+    printf "\n\033[36m── 🌐 Domain-Checks (8) ──\033[0m\n"
+    printf "  domq-all      domq-check    domq-de       domq-expose   domq-file     domq-market   domq-matrix   domq-set\n"
+    printf "\033[36m── 🛡️  Analyse & Sicherheit (8) ──\033[0m\n"
     printf "  domq-dns      domq-dpma     domq-info     domq-price    domq-social   domq-ssl      domq-typo     domq-whois\n"
     printf "\033[36m── 🧬 Generator & Serien (3) ──\033[0m\n"
     printf "  domq-combo    domq-gen      domq-th\n"
