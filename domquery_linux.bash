@@ -2395,10 +2395,10 @@ local outdir="$HOME/_/DomQuery"
   local ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local testlog="${outdir}/testlauf_test_${ts}.log"
   echo "🧪 Starte MKIT-DomQuery Selbsttest (${ts} · Basis: ${base_name})..." | tee -a "$testlog"
-  local ok=0 fail=0
+  local ok=0 fail=0 failed_tests=()
 
   local _test_had_mon=0; [[ "$-" == *m* ]] && { _test_had_mon=1; set +m 2>/dev/null || true; }
-  local _t_idx=0 _t_total=37 _t_summary=()
+  local _t_idx=0 _t_total=38 _t_summary=()
   _run_t() {
     local label="$1"; shift
     ((_t_idx++))
