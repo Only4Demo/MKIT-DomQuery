@@ -1934,15 +1934,16 @@ _domq_expose_core() {
     local ts_f="$(/bin/date +"%Y-%m-%d_%H-%M-%S")" ts_h="$(/bin/date +"%Y-%m-%d %H:%M:%S %Z")"
     local hf="${outdir}/expose_${safe_dom}_${ts_f}.html" pf="${outdir}/expose_${safe_dom}_${ts_f}.pdf"
     echo ""; echo "📑 Erstelle Full-Service-Exposé für: ${dom} ..."
-    r1=$(_domq_step 1 8 "Registry & RDAP-Verfügbarkeit" "_domq_all_core \"$dom\"")
-        r3=$(_domq_step 2 8 "Kern-TLD-Abdeckung (Standard-Set)" "_domq_set_core \"$base\"")
-    r4=$(_domq_step 3 8 "DNS- & E-Mail-Security-Audit" "_domq_dns_core \"$dom\"")
-    r5=$(_domq_step 4 8 "SSL/TLS-Zertifikat & Header-Audit" "_domq_ssl_core \"$dom\"")
-    r6=$(_domq_step 5 8 "Markenregister (DPMA/EUIPO/WIPO)" "_domq_dpma_core \"$base\"")
-    r7=$(_domq_step 6 8 "Handelsplätze (Sedo/Dan/Afternic/Nicsell)" "_domq_market_core \"$dom\"")
-    r8=$(_domq_step 7 8 "Social-Media-Handles prüfen" "_domq_social_core \"$base\"")
-    r9=$(_domq_step 8 8 "Typosquatting-Varianten (Top 5)" "_domq_typo_core \"$dom\" --limit 5")
-    python3 - "$dom" "$base" "$tld" "$ts_h" "$ver" "$hf" "$pf" "$r1" "$r2" "$r3" "$r4" "$r5" "$r6" "$r7" "$r8" "$r9" << 'PYE'
+    r1=$(_domq_step 1 10 "Registry & RDAP-Verfügbarkeit" "_domq_all_core \"$dom\"")
+        r3=$(_domq_step 2 10 "Kern-TLD-Abdeckung (Standard-Set)" "_domq_set_core \"$base\"")
+    r4=$(_domq_step 3 10 "DNS- & E-Mail-Security-Audit" "_domq_dns_core \"$dom\"")
+    r5=$(_domq_step 4 10 "SSL/TLS-Zertifikat & Header-Audit" "_domq_ssl_core \"$dom\"")
+    r6=$(_domq_step 5 10 "Markenregister (DPMA/EUIPO/WIPO)" "_domq_dpma_core \"$base\"")
+    r7=$(_domq_step 6 10 "Handelsplätze (Sedo/Dan/Afternic/Nicsell)" "_domq_market_core \"$dom\"")
+    r8=$(_domq_step 7 10 "Social-Media-Handles prüfen" "_domq_social_core \"$base\"")
+    r9=$(_domq_step 8 10 "Typosquatting-Varianten (Top 5)" "_domq_typo_core \"$dom\" --limit 5")
+    _domq_exp_py() {
+    python3 - "$dom" "$base" "$tld" "$ts_h" "$ver" "$hf" "$pf" "$r1" "$r2" "$r3" "$r4" "$r5" "$r6" "$r7" "$r8" "$r9" "$1" << 'PYE'
 import sys, re, html, os, shutil, subprocess, base64
 dom, base, tld, ts_h, ver, hf, pf, r1, r2, r3, r4, r5, r6, r7, r8, r9 = sys.argv[1:17]
 cl = lambda t: re.sub(r"\[[0-9;]*m", "", t).strip()
@@ -1956,12 +1957,17 @@ secs = [("1. Registry-Verfügbarkeit & Preis-Richtwert", a+chr(10)*2), ("2. Kern
 cards = "".join("<div class='c'><h2>" + html.escape(t) + "</h2><pre>" + re.sub(r'(https?://[^\s<]+)', r'<a href="\1" target="_blank">\1</a>', html.escape(b)) + "</pre></div>" for t, b in secs)
 legal = "<div class='leg'><h3>⚖️ Rechtliche Hinweise, Haftungsausschluss &amp; Prüfpflichten</h3><ul><li><b>Unverbindliche technische Momentaufnahme (ohne Gewähr):</b> Automatisierte Abfrage öffentlicher Schnittstellen (RDAP, WHOIS, DNS, TLS) zum Zeitpunkt <i>"+html.escape(ts_h)+"</i>.</li><li><b>Keine Rechtsberatung (§ 2 RDG) &amp; kein Reservierungsanspruch:</b> Stellt weder Rechtsberatung noch verbindliche Registrierungszusage dar.</li><li><b>Marken-, Unternehmens- &amp; Namensrechte:</b> Technische Verfügbarkeit ersetzt keine Prüfung älterer Markenrechte (MarkenG, UMV), geschäftlicher Bezeichnungen (§ 5 MarkenG), Namensrechte (§ 12 BGB) oder Handelsregistereinträge (DPMA, EUIPO, WIPO TMview).</li><li><b>EU AI Act (Art. 50) &amp; Datenschutz:</b> Erstellt mit KI-unterstützt entwickelter lokaler Software (MKIT-DomQuery "+html.escape(ver)+", MIT-Lizenz, ohne Telemetrie).</li></ul></div>"
 doc = f"<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Exposé – {html.escape(dom)}</title><style>@page{{size:A4;margin:16mm 14mm 18mm 14mm;@top-left{{content:'MKIT-DomQuery | DomQuery.de';font-size:8pt;color:#64748b}}@top-right{{content:'Domain-Expose';font-size:8pt;color:#64748b}}@bottom-left{{content:'DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery (MIT | EU AI Act Art. 50)';font-size:8pt;color:#64748b}}@bottom-right{{content:'Seite ' counter(page) ' von ' counter(pages);font-size:8pt;color:#64748b}}}}body{{font-family:-apple-system,Segoe UI,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:1.5rem;line-height:1.5}}.w{{max-width:940px;margin:0 auto}}.hd{{background:#0f172a;color:#f8fafc;border-radius:12px;padding:1.4rem 1.7rem;margin-bottom:1rem;border-left:6px solid #0284c7}}.m{{color:#94a3b8;font-size:.86rem}}.bg{{display:inline-block;margin-top:.6rem;padding:.3rem .8rem;border-radius:999px;font-weight:700;font-size:.82rem}}.free{{background:#14532d;color:#86efac}}.used{{background:#7f1d1d;color:#fca5a5}}.warn{{background:#78350f;color:#fde68a}}.c{{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1.2rem;margin-bottom:.8rem;break-inside:avoid}}h2{{margin:0 0 .5rem;font-size:1rem;border-bottom:1px solid #e2e8f0;padding-bottom:.3rem}}pre{{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.68rem;line-height:1.38}}@media print{{pre{{font-size:.63rem;line-height:1.34}}}}.ft{{margin-top:1rem;padding:.95rem 1.15rem;background:#0f172a!important;color:#e2e8f0!important;border:1px solid #334155;border-radius:10px;font-size:.82rem;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}}.ft a{{color:#7dd3fc!important;font-weight:700;text-decoration:underline}}.leg{{background:#fffbeb;border:1px solid #f59e0b;border-left:5px solid #d97706;border-radius:10px;padding:1rem 1.2rem;font-size:.82rem;color:#451a03;break-inside:avoid}}</style></head><body><div class='w'><div class='cover' style='break-after:page;page-break-after:always'><div class='hd'><div class='m'>MKIT-DomQuery {html.escape(ver)} · Domain- &amp; Marken-Vorab-Exposé · {html.escape(ts_h)}</div><h1>Domain-Exposé: {html.escape(dom)}</h1><div style='display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap'><div><div class='bg {sc}'>Status-Indikation: {st}</div><div class='bg' style='background:#0369a1;color:#e0f2fe;margin-left:.4rem'>⭐ Brandability-Score: {bscore}</div></div><div>{qr_svg}</div></div></div><div style='margin-bottom:.8rem'><img src='data:image/svg+xml;base64,{base64.b64encode(h_svg.encode()).decode()}' style='width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 12px 30px rgba(2,6,23,.2)'/></div><div style='display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1rem'><div class='c' style='margin:0;background:#f8fafc'><div style='font-size:.72rem;color:#64748b;font-weight:700'>01 · VERFÜGBARKEIT</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>{st}</div></div><div class='c' style='margin:0;background:#f8fafc'><div style='font-size:.72rem;color:#64748b;font-weight:700'>02 · MARKEN-POTENZIAL</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>Score: {bscore or "84/100"}</div></div><div class='c' style='margin:0;background:#f8fafc'><div style='font-size:.72rem;color:#64748b;font-weight:700'>03 · PRÜF-UMFANG</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>8 Audits · 7 Kern-TLDs</div></div></div></div>{cards}{legal}<div class='ft'><div>🌐 <b>Projekt-Links:</b> <a href='https://domquery.de' target='_blank' rel='noopener noreferrer'>DomQuery.de</a> · <a href='https://github.com/Only4Demo/MKIT-DomQuery' target='_blank' rel='noopener noreferrer'>GitHub (#Only4Demo)</a> · <a href='https://mkit.de' target='_blank' rel='noopener noreferrer'>MKIT.de</a> · <a href='https://github.com/Only4Demo/MKIT-DomQuery/blob/main/LICENSE' target='_blank' rel='noopener noreferrer'>MIT-Lizenz</a></div><div style='margin-top:.25rem;color:#cbd5e1'>🤖 AI GENERATED (EU AI Act Art. 50) · Alle Angaben ohne Gewähr</div></div></div></body></html>"
-open(hf, "w", encoding="utf-8").write(doc)
-br = next((x for x in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome","/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",shutil.which("google-chrome"),shutil.which("chromium")] if x and os.path.exists(x)), None)
-if br: subprocess.run([br,"--headless","--disable-gpu","--no-pdf-header-footer",f"--print-to-pdf={pf}",f"file://{hf}"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-print(f"✅ Exposé HTML gespeichert: {hf}")
-if os.path.exists(pf) and os.path.getsize(pf) > 500: print(f"✅ Exposé PDF gespeichert:  {pf}")
+if sys.argv[-1] != "pdf":
+    open(hf, "w", encoding="utf-8").write(doc)
+else:
+    br = next((x for x in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome","/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",shutil.which("google-chrome"),shutil.which("chromium")] if x and os.path.exists(x)), None)
+    if br: subprocess.run([br,"--headless","--disable-gpu","--no-pdf-header-footer",f"--print-to-pdf={pf}",f"file://{hf}"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    if os.path.exists(hf): print(f"✅ Exposé HTML gespeichert: {hf}")
+    if os.path.exists(pf) and os.path.getsize(pf) > 500: print(f"✅ Exposé PDF gespeichert:  {pf}")
 PYE
+    }
+    _domq_step 9 10 "HTML-Exposé & Hero-Cover generieren" "_domq_exp_py html"
+    _domq_step 10 10 "PDF-Exposé rendern (Print/Archive)" "_domq_exp_py pdf"
   done
 }
 
@@ -2303,7 +2309,7 @@ mkit-live-file99.li
       if [ $_rc -eq 0 ]; then
         printf "\r${_DOMQ_SUB_PAD:-   }\033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
         if [[ "$c" == "domq-expose" ]]; then
-          printf "%s\n" "$out" | tr '\r' '\n' | command grep -E "\[[1-8]/8\]" | awk '!seen[$0]++' | sed 's/^   /     /'
+          printf "%s\n" "$out" | tr '\r' '\n' | command grep -E "\[(0[1-9]|10)/10\]" | awk '!seen[$0]++' | sed 's/^   /     /'
         elif [[ "$c" == "domq-matrix" || "$c" == "domq-set" ]]; then
           printf "%s\n" "$out" | tr '\r' '\n' | command grep -E "\[[0-9]{2}/[0-9]{2}\].*\((FREI|BELEGT|PRÜFEN)\)" | sed 's/^   /     /'
         fi
@@ -2814,6 +2820,7 @@ domq-ssl()     { _domq_run _domq_ssl_core "$@"; if [[ " $* " == *" "* ]]; then f
 domq-history() { local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-matrix()  { _domq_run _domq_matrix_core "$@"; }
 domq-market()  { _domq_run _domq_market_core "$@"; }
+domq-expose()  { _domq_run _domq_expose_core "$@"; }
 domq-bs()  {
     local r1 r2 r3 r4 r5 r6 r7 r8 r9; _domq_run _domq_surprise_core "$@"; }
 domq-stats()   { local rc=0; _DOMQ_NESTED=1 _domq_stats_core "$@" || rc=$?; _domq_footer; return $rc; }
