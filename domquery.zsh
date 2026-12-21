@@ -824,15 +824,18 @@ _domq_dpma_core() {
     local urls=()
     echo "⚖️  Markenrecherche für '${term}':"
     if [ "$scope_de" = true ]; then
-      echo "   🇩🇪 DPMA (DE):          ${url_dpma}  (Begriff: ${term})"
+      echo "   🇩🇪 DPMA (DE) · Deutsches Patent- und Markenamt (Begriff: ${term})"
+      echo "      🔗 ${url_dpma}"
       urls+=("$url_dpma")
     fi
     if [ "$scope_eu" = true ]; then
-      echo "   🇪🇺 EUIPO (EU):         ${url_eu}"
+      echo "   🇪🇺 EUIPO (EU) · Amt der Europäischen Union für geistiges Eigentum"
+      echo "      🔗 ${url_eu}"
       urls+=("$url_eu")
     fi
     if [ "$scope_ir" = true ]; then
-      echo "   🌍 WIPO (IR/Int.):     ${url_wipo}"
+      echo "   🌍 WIPO (IR/Int.) · Weltorganisation für geistiges Eigentum"
+      echo "      🔗 ${url_wipo}"
       urls+=("$url_wipo")
     fi
     if [ "$scope_de" = true ] && [ ${#terms[@]} -eq 1 ]; then
@@ -916,19 +919,23 @@ domq-dpma() {
     echo -e "──────────────────────────────────────────────────────────────────────"
     echo -e "⚖️  Marken- & Registerrecherche für '${C_BOLD}${term}${C_RESET}':"
     if [[ $show_de -eq 1 ]]; then
-      echo -e "   🇩🇪 ${C_CYAN}DPMA (DE):${C_RESET}          $u_de  ${C_DIM}(Begriff: $term)${C_RESET}"
+      echo -e "   🇩🇪 ${C_CYAN}DPMA (DE)${C_RESET} · Deutsches Patent- und Markenamt ${C_DIM}(Begriff: $term)${C_RESET}"
+      echo -e "      🔗 $u_de"
       urls+=("$u_de")
     fi
     if [[ $show_eu -eq 1 ]]; then
-      echo -e "   🇪🇺 ${C_CYAN}EUIPO (EU):${C_RESET}         $u_eu"
+      echo -e "   🇪🇺 ${C_CYAN}EUIPO (EU)${C_RESET} · Amt der Europäischen Union für geistiges Eigentum"
+      echo -e "      🔗 $u_eu"
       urls+=("$u_eu")
     fi
     if [[ $show_ir -eq 1 ]]; then
-      echo -e "   🌍 ${C_CYAN}WIPO (IR/Int.):${C_RESET}     $u_ir"
+      echo -e "   🌍 ${C_CYAN}WIPO (IR/Int.)${C_RESET} · Weltorganisation für geistiges Eigentum"
+      echo -e "      🔗 $u_ir"
       urls+=("$u_ir")
     fi
     if [[ $show_hr -eq 1 ]]; then
-      echo -e "   🏢 ${C_CYAN}Handelsregister:${C_RESET}    $u_hr  ${C_DIM}(Begriff: $term)${C_RESET}"
+      echo -e "   🏢 ${C_CYAN}Handelsregister${C_RESET} · Gemeinsames Registerportal der Länder ${C_DIM}(Begriff: $term)${C_RESET}"
+      echo -e "      🔗 $u_hr"
       urls+=("$u_hr")
     fi
   done
@@ -1860,7 +1867,7 @@ for n, u in [
     ("Nicsell (DE/EU Backorder)", "https://nicsell.com/de/domainlist?q=" + qb),
     ("DropCatch (Backorder)", "https://www.dropcatch.com/domain/" + qd),
 ]:
-    print(f"  • {n:<30} | 🔎 Marktplatz-Suche -> {u}")
+    print(f"  • {n} · 🔎 Marktplatz-Suche\n      🔗 {u}")
 PYM
   echo "----------------------------------------------------------------------"
   echo "⚖️  Hinweis: Angaben unverbindlich ohne Gewähr. Markenrechte separat prüfen!"
@@ -1982,16 +1989,30 @@ _domq_expose_core() {
 import sys, re, html, os, shutil, subprocess, base64
 dom, base, tld, ts_h, ver, hf, pf, r1, r2, r3, r4, r5, r6, r7, r8, r9 = sys.argv[1:17]
 cl = lambda t: re.sub(r"\[[0-9;]*m", "", t).strip()
-qr_svg, bscore = os.environ.get("qr_svg", ""), os.environ.get("bscore", "")
+qr_svg = os.environ.get("qr_svg", "")
+def _calc_bscore(b, t):
+    bl = b.lower()
+    n = len(bl)
+    pts = 32 if 3 <= n <= 5 else (28 if 6 <= n <= 8 else (22 if 9 <= n <= 11 else (15 if 12 <= n <= 15 else 8)))
+    has_d, has_h = any(c.isdigit() for c in bl), ("-" in bl)
+    pts += 22 if (not has_d and not has_h) else (12 if (has_d and not has_h) else (8 if (has_h and not has_d) else 4))
+    vow = sum(1 for c in bl if c in "aeiouyäöü")
+    vr = (vow / n) if n else 0
+    pts += 20 if 0.25 <= vr <= 0.55 else (12 if 0.15 <= vr <= 0.70 else 5)
+    pts += 12 if (not re.search(r"(.)\1\1", bl) and not bl.startswith("-") and not bl.endswith("-")) else 5
+    pts += 14 if t in ("de", "com") else (11 if t in ("ai", "io", "ch", "at", "eu", "net", "org") else 8)
+    return f"{max(10, min(99, pts))}/100"
+bscore = _calc_bscore(base, tld)
 a = cl(r1)
 st, sc = ("FREI / TECHNISCH VERFÜGBAR", "free") if "ist FREI" in a else (("BELEGT / REGISTRIERT", "used") if "ist BELEGT" in a else ("MANUELLE PRÜFUNG ERFORDERLICH", "warn"))
 sys.path.insert(0, os.path.expanduser("~/.domquery"))
-from domq_hero import build_hero_svg
-h_svg = build_hero_svg(dom, ver, st, bscore or "84/100")
+from domq_hero import build_hero_svg, build_surprise_art_svg
+h_svg = build_hero_svg(dom, ver, st, bscore)
+s_svg = build_surprise_art_svg(dom, ver)
 secs = [("1. Registry-Verfügbarkeit & Preis-Richtwert", a+chr(10)*2), ("2. Kern-TLD-Abdeckung (Standard-Set)", cl(r3)), ("3. DNS- & E-Mail-Security-Audit", cl(r4)), ("4. SSL/TLS- & Header-Audit", cl(r5)), ("5. Marken-Vorab-Recherche (DPMA/EUIPO/WIPO)", cl(r6)), ("6. Handelsplätze & Aftermarket", cl(r7)), ("7. Social-Media-Handles", cl(r8)), ("8. Typosquatting- & Phishing-Schutz (Top 5)", cl(r9))]
 cards = "".join("<div class='c'><h2>" + html.escape(t) + "</h2><pre>" + re.sub(r'(https?://[^\s<]+)', r'<a href="\1" target="_blank">\1</a>', html.escape(b)) + "</pre></div>" for t, b in secs)
 legal = "<div class='leg'><h3>⚖️ Rechtliche Hinweise, Haftungsausschluss &amp; Prüfpflichten</h3><ul><li><b>Unverbindliche technische Momentaufnahme (ohne Gewähr):</b> Automatisierte Abfrage öffentlicher Schnittstellen (RDAP, WHOIS, DNS, TLS) zum Zeitpunkt <i>"+html.escape(ts_h)+"</i>.</li><li><b>Keine Rechtsberatung (§ 2 RDG) &amp; kein Reservierungsanspruch:</b> Stellt weder Rechtsberatung noch verbindliche Registrierungszusage dar.</li><li><b>Marken-, Unternehmens- &amp; Namensrechte:</b> Technische Verfügbarkeit ersetzt keine Prüfung älterer Markenrechte (MarkenG, UMV), geschäftlicher Bezeichnungen (§ 5 MarkenG), Namensrechte (§ 12 BGB) oder Handelsregistereinträge (DPMA, EUIPO, WIPO TMview).</li><li><b>EU AI Act (Art. 50) &amp; Datenschutz:</b> Erstellt mit KI-unterstützt entwickelter lokaler Software (MKIT-DomQuery "+html.escape(ver)+", MIT-Lizenz, ohne Telemetrie).</li></ul></div>"
-doc = f"<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Exposé – {html.escape(dom)}</title><style>@page{{size:A4;margin:16mm 14mm 18mm 14mm;@top-left{{content:'MKIT-DomQuery | DomQuery.de';font-size:8pt;color:#64748b}}@top-right{{content:'Domain-Expose';font-size:8pt;color:#64748b}}@bottom-left{{content:'DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery (MIT | EU AI Act Art. 50)';font-size:8pt;color:#64748b}}@bottom-right{{content:'Seite ' counter(page) ' von ' counter(pages);font-size:8pt;color:#64748b}}}}body{{font-family:-apple-system,Segoe UI,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:1.5rem;line-height:1.5}}.w{{max-width:940px;margin:0 auto}}.hd{{background:#0f172a;color:#f8fafc;border-radius:12px;padding:1.4rem 1.7rem;margin-bottom:1rem;border-left:6px solid #0284c7}}.m{{color:#94a3b8;font-size:.86rem}}.bg{{display:inline-block;margin-top:.6rem;padding:.3rem .8rem;border-radius:999px;font-weight:700;font-size:.82rem}}.free{{background:#14532d;color:#86efac}}.used{{background:#7f1d1d;color:#fca5a5}}.warn{{background:#78350f;color:#fde68a}}.c{{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1.2rem;margin-bottom:.8rem;break-inside:avoid}}h2{{margin:0 0 .5rem;font-size:1rem;border-bottom:1px solid #e2e8f0;padding-bottom:.3rem}}pre{{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.68rem;line-height:1.38}}@media print{{pre{{font-size:.63rem;line-height:1.34}}}}.ft{{margin-top:1rem;padding:.95rem 1.15rem;background:#0f172a!important;color:#e2e8f0!important;border:1px solid #334155;border-radius:10px;font-size:.82rem;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}}.ft a{{color:#7dd3fc!important;font-weight:700;text-decoration:underline}}.leg{{background:#fffbeb;border:1px solid #f59e0b;border-left:5px solid #d97706;border-radius:10px;padding:1rem 1.2rem;font-size:.82rem;color:#451a03;break-inside:avoid}}</style></head><body><div class='w'><div class='cover' style='break-after:page;page-break-after:always'><div class='hd'><div class='m'>MKIT-DomQuery {html.escape(ver)} · Domain- &amp; Marken-Vorab-Exposé · {html.escape(ts_h)}</div><h1>Domain-Exposé: {html.escape(dom)}</h1><div style='display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap'><div><div class='bg {sc}'>Status-Indikation: {st}</div><div class='bg' style='background:#0369a1;color:#e0f2fe;margin-left:.4rem'>⭐ Brandability-Score: {bscore}</div></div><div>{qr_svg}</div></div></div><div style='margin-bottom:.8rem'><img src='data:image/svg+xml;base64,{base64.b64encode(h_svg.encode()).decode()}' style='width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 12px 30px rgba(2,6,23,.2)'/></div><div style='display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1rem'><div class='c' style='margin:0;background:#f8fafc'><div style='font-size:.72rem;color:#64748b;font-weight:700'>01 · VERFÜGBARKEIT</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>{st}</div></div><div class='c' style='margin:0;background:#f8fafc'><div style='font-size:.72rem;color:#64748b;font-weight:700'>02 · MARKEN-POTENZIAL</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>Score: {bscore or "84/100"}</div></div><div class='c' style='margin:0;background:#f8fafc'><div style='font-size:.72rem;color:#64748b;font-weight:700'>03 · PRÜF-UMFANG</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>8 Audits · 7 Kern-TLDs</div></div></div></div>{cards}{legal}<div class='ft'><div>🌐 <b>Projekt-Links:</b> <a href='https://domquery.de' target='_blank' rel='noopener noreferrer'>DomQuery.de</a> · <a href='https://github.com/Only4Demo/MKIT-DomQuery' target='_blank' rel='noopener noreferrer'>GitHub (#Only4Demo)</a> · <a href='https://mkit.de' target='_blank' rel='noopener noreferrer'>MKIT.de</a> · <a href='https://github.com/Only4Demo/MKIT-DomQuery/blob/main/LICENSE' target='_blank' rel='noopener noreferrer'>MIT-Lizenz</a></div><div style='margin-top:.25rem;color:#cbd5e1'>🤖 AI GENERATED (EU AI Act Art. 50) · Alle Angaben ohne Gewähr</div></div></div></body></html>"
+doc = f"<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Exposé – {html.escape(dom)}</title><style>@page{{size:A4;margin:16mm 14mm 18mm 14mm;@top-left{{content:'MKIT-DomQuery | DomQuery.de';font-size:8pt;color:#64748b}}@top-right{{content:'Domain-Expose';font-size:8pt;color:#64748b}}@bottom-left{{content:'DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery (MIT | EU AI Act Art. 50)';font-size:8pt;color:#64748b}}@bottom-right{{content:'Seite ' counter(page) ' von ' counter(pages);font-size:8pt;color:#64748b}}}}body{{font-family:-apple-system,Segoe UI,sans-serif;background:#ffffff;color:#0f172a;margin:0;padding:1.5rem;line-height:1.5}}.w{{max-width:940px;margin:0 auto}}.hd{{background:#0f172a;color:#f8fafc;border-radius:12px;padding:1.4rem 1.7rem;margin-bottom:1rem;border-left:6px solid #0284c7}}.m{{color:#94a3b8;font-size:.86rem}}.bg{{display:inline-block;margin-top:.6rem;padding:.3rem .8rem;border-radius:999px;font-weight:700;font-size:.82rem}}.free{{background:#14532d;color:#86efac}}.used{{background:#7f1d1d;color:#fca5a5}}.warn{{background:#78350f;color:#fde68a}}.c{{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1.2rem;margin-bottom:.8rem;break-inside:avoid}}h2{{margin:0 0 .5rem;font-size:1rem;border-bottom:1px solid #e2e8f0;padding-bottom:.3rem}}pre{{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.68rem;line-height:1.38}}@media print{{pre{{font-size:.63rem;line-height:1.34}}}}.ft{{margin-top:1rem;padding:.95rem 1.15rem;background:#0f172a!important;color:#e2e8f0!important;border:1px solid #334155;border-radius:10px;font-size:.82rem;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}}.ft a{{color:#7dd3fc!important;font-weight:700;text-decoration:underline}}.leg{{background:#fffbeb;border:1px solid #f59e0b;border-left:5px solid #d97706;border-radius:10px;padding:1rem 1.2rem;font-size:.82rem;color:#451a03;break-inside:avoid}}</style></head><body><div class='w'><div class='cover' style='break-after:page;page-break-after:always'><div class='hd'><div class='m'>MKIT-DomQuery {html.escape(ver)} · Domain- &amp; Marken-Vorab-Exposé · {html.escape(ts_h)}</div><h1>Domain-Exposé: {html.escape(dom)}</h1><div style='display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap'><div><div class='bg {sc}'>Status-Indikation: {st}</div><div class='bg' style='background:#0369a1;color:#e0f2fe;margin-left:.4rem'>⭐ Brandability-Score: {bscore}</div></div><div>{qr_svg}</div></div></div><div style='margin-bottom:.8rem'><img src='data:image/svg+xml;base64,{base64.b64encode(h_svg.encode()).decode()}' style='width:100%;height:auto;display:block;border-radius:14px'/></div><div style='margin-bottom:.8rem'><img src='data:image/svg+xml;base64,{base64.b64encode(s_svg.encode()).decode()}' style='width:100%;height:auto;display:block;border-radius:14px'/></div><div style='display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1rem'><div class='c' style='margin:0;background:#ffffff;border:1px solid #cbd5e1'><div style='font-size:.72rem;color:#64748b;font-weight:700'>01 · VERFÜGBARKEIT</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>{st}</div></div><div class='c' style='margin:0;background:#ffffff;border:1px solid #cbd5e1'><div style='font-size:.72rem;color:#64748b;font-weight:700'>02 · MARKEN-POTENZIAL</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>Score: {bscore or "84/100"}</div></div><div class='c' style='margin:0;background:#ffffff;border:1px solid #cbd5e1'><div style='font-size:.72rem;color:#64748b;font-weight:700'>03 · PRÜF-UMFANG</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>8 Audits · 7 Kern-TLDs</div></div></div></div>{cards}{legal}<div class='ft'><div>🌐 <b>Projekt-Links:</b> <a href='https://domquery.de' target='_blank' rel='noopener noreferrer'>DomQuery.de</a> · <a href='https://github.com/Only4Demo/MKIT-DomQuery' target='_blank' rel='noopener noreferrer'>GitHub (#Only4Demo)</a> · <a href='https://mkit.de' target='_blank' rel='noopener noreferrer'>MKIT.de</a> · <a href='https://github.com/Only4Demo/MKIT-DomQuery/blob/main/LICENSE' target='_blank' rel='noopener noreferrer'>MIT-Lizenz</a></div><div style='margin-top:.25rem;color:#cbd5e1'>🤖 AI GENERATED (EU AI Act Art. 50) · Alle Angaben ohne Gewähr</div></div></div></body></html>"
 if sys.argv[-1] != "pdf":
     open(hf, "w", encoding="utf-8").write(doc)
 else:
