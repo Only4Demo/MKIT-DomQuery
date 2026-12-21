@@ -2243,13 +2243,13 @@ _domq_live_test_core() {
       local _spin_pid=""
       if [[ "$c" != "domq-expose" && "$c" != "domq-matrix" && "$c" != "domq-set" ]]; then
       local _sp="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" _si=0
-      (
+      { (
         while true; do
           printf "\r   \033[38;5;214m%s\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s" "${_sp:$((_si%10)):1}" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
           sleep 0.08
           ((_si++))
         done
-      ) &
+      ) & } 2>/dev/null
       local _spin_pid=$!; trap "kill $_spin_pid 2>/dev/null; tput cnorm 2>/dev/null; trap - INT TERM; return 130" INT TERM
       fi
     else
@@ -2330,7 +2330,7 @@ mkit-live-file99.li
   echo "🎬 Live-Test abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen."
   echo "📄 Live-Protokoll: $_livelog"
   if [ "$fail" -gt 0 ]; then local _fl="" _fi; for _fi in "${failed_live[@]}"; do _fl="${_fl:+$_fl, }$_fi"; done; echo "❌ Fehlgeschlagene Live-Szenarien (${fail}): ${_fl}"; fi
-  [ "$_test_had_mon" -eq 1 ] && set -m 2>/dev/null || true
+  [ "${_test_had_mon:-0}" -eq 1 ] && set -m 2>/dev/null || true
   [ "${fail:-0}" -eq 0 ] && return 0 || return 1
 }
 
