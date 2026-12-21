@@ -2362,17 +2362,21 @@ local outdir="$HOME/_/DomQuery"
     printf "\n▶ TEST: %s\n" "$label" >> "$testlog"
     local _tout _t0=$SECONDS _rc=0
     if [ "$_t_compact" -eq 1 ]; then
+      local _had_mon=0; [[ "$-" == *m* ]] && { _had_mon=1; set +m 2>/dev/null || true; }
+      setopt localoptions no_monitor 2>/dev/null || true
       local _tf_out=$(mktemp)
       ( _DOMQ_NESTED=1 "$@" >"$_tf_out" 2>&1 ) &
       local _pid=$! _sp='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏' _si=0
       local _pct=$(( _t_idx * 100 / _t_total ))
       local _fill=$(( _pct / 10 ))
-      local _bar=$(printf "%${_fill}s" "" | tr ' ' '█')$(printf "%$((10-_fill))s" "" | tr ' ' '░')
+      local _bar="" _bi=0
+      while [ $_bi -lt 10 ]; do [ $_bi -lt $_fill ] && _bar="${_bar}█" || _bar="${_bar}░"; ((_bi++)); done
       while kill -0 "$_pid" 2>/dev/null; do
         printf "\r   \033[38;5;214m%s\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s" "${_sp:$((_si%10)):1}" "$_t_idx" "$_t_total" "$_bar" "$label"
         ((_si++)); sleep 0.12
       done
-      wait "$_pid" || _rc=$?
+      wait "$_pid" 2>/dev/null || _rc=$?
+      [ "$_had_mon" -eq 1 ] && set -m 2>/dev/null || true
       _tout=$(cat "$_tf_out" 2>/dev/null); rm -f "$_tf_out"
       printf "\r${_DOMQ_SUB_PAD:-   }\033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_t_idx" "$_t_total" "$_bar" "$label"
     else
