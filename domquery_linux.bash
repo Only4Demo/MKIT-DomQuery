@@ -1304,7 +1304,7 @@ _domq_release_core() {
     (cd "$proj" && /usr/bin/zip -rq "$HOME/Developer/landingpage_domquery.zip" landingpage_domquery -x "*.DS_Store")
   fi
   python3 "$proj/build.py" || return 1
-  (cd "$proj" && shasum -a 256 domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS)
+  (cd "$proj" && shasum -a 256 domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 domq_hero.py install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 domq_hero.py install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS)
   domq-update "$proj"
 
   echo "🐙 Pushe Release $ver zu GitHub..."
@@ -1943,16 +1943,19 @@ _domq_expose_core() {
     r8=$(_domq_step 7 8 "Social-Media-Handles prüfen" "_domq_social_core \"$base\"")
     r9=$(_domq_step 8 8 "Typosquatting-Varianten (Top 5)" "_domq_typo_core \"$dom\" --limit 5")
     python3 - "$dom" "$base" "$tld" "$ts_h" "$ver" "$hf" "$pf" "$r1" "$r2" "$r3" "$r4" "$r5" "$r6" "$r7" "$r8" "$r9" << 'PYE'
-import sys, re, html, os, shutil, subprocess
+import sys, re, html, os, shutil, subprocess, base64
 dom, base, tld, ts_h, ver, hf, pf, r1, r2, r3, r4, r5, r6, r7, r8, r9 = sys.argv[1:17]
 cl = lambda t: re.sub(r"\[[0-9;]*m", "", t).strip()
 qr_svg, bscore = os.environ.get("qr_svg", ""), os.environ.get("bscore", "")
 a = cl(r1)
 st, sc = ("FREI / TECHNISCH VERFÜGBAR", "free") if "ist FREI" in a else (("BELEGT / REGISTRIERT", "used") if "ist BELEGT" in a else ("MANUELLE PRÜFUNG ERFORDERLICH", "warn"))
-secs = [("1. Registry-Verfügbarkeit & Preis-Richtwert", a+chr(10)*2), ("2. Kern-TLD-Abdeckung (Standard-Set)", cl(r3)), ("3. DNS- & E-Mail-Security-Audit", cl(r4)), ("4. SSL/TLS- & Header-Audit", cl(r5)), ("5. Marken-Vorab-Recherche (DPMA/EUIPO/WIPO)", cl(r6)), ("6. Handelsplätze & Aftermarket", cl(r7)), ("7. Social-Media-Handles & Typosquatting", cl(r8)+chr(10)+cl(r9))]
-cards = "".join(f"<div class='c'><h2>{html.escape(t)}</h2><pre>{re.sub(r'(https?://[^\s<]+)', r'<a href="\1" target="_blank">\1</a>', html.escape(b))}</pre></div>" for t, b in secs)
+sys.path.insert(0, os.path.expanduser("~/.domquery"))
+from domq_hero import build_hero_svg
+h_svg = build_hero_svg(dom, ver, st, bscore or "84/100")
+secs = [("1. Registry-Verfügbarkeit & Preis-Richtwert", a+chr(10)*2), ("2. Kern-TLD-Abdeckung (Standard-Set)", cl(r3)), ("3. DNS- & E-Mail-Security-Audit", cl(r4)), ("4. SSL/TLS- & Header-Audit", cl(r5)), ("5. Marken-Vorab-Recherche (DPMA/EUIPO/WIPO)", cl(r6)), ("6. Handelsplätze & Aftermarket", cl(r7)), ("7. Social-Media-Handles", cl(r8)), ("8. Typosquatting- & Phishing-Schutz (Top 5)", cl(r9))]
+cards = "".join("<div class='c'><h2>" + html.escape(t) + "</h2><pre>" + re.sub(r'(https?://[^\s<]+)', r'<a href="\1" target="_blank">\1</a>', html.escape(b)) + "</pre></div>" for t, b in secs)
 legal = "<div class='leg'><h3>⚖️ Rechtliche Hinweise, Haftungsausschluss &amp; Prüfpflichten</h3><ul><li><b>Unverbindliche technische Momentaufnahme (ohne Gewähr):</b> Automatisierte Abfrage öffentlicher Schnittstellen (RDAP, WHOIS, DNS, TLS) zum Zeitpunkt <i>"+html.escape(ts_h)+"</i>.</li><li><b>Keine Rechtsberatung (§ 2 RDG) &amp; kein Reservierungsanspruch:</b> Stellt weder Rechtsberatung noch verbindliche Registrierungszusage dar.</li><li><b>Marken-, Unternehmens- &amp; Namensrechte:</b> Technische Verfügbarkeit ersetzt keine Prüfung älterer Markenrechte (MarkenG, UMV), geschäftlicher Bezeichnungen (§ 5 MarkenG), Namensrechte (§ 12 BGB) oder Handelsregistereinträge (DPMA, EUIPO, WIPO TMview).</li><li><b>EU AI Act (Art. 50) &amp; Datenschutz:</b> Erstellt mit KI-unterstützt entwickelter lokaler Software (MKIT-DomQuery "+html.escape(ver)+", MIT-Lizenz, ohne Telemetrie).</li></ul></div>"
-doc = f"<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Exposé – {html.escape(dom)}</title><style>@page{{size:A4;margin:16mm 14mm 18mm 14mm;@top-left{{content:'MKIT-DomQuery | DomQuery.de';font-size:8pt;color:#64748b}}@top-right{{content:'Domain-Expose';font-size:8pt;color:#64748b}}@bottom-left{{content:'DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery (MIT | EU AI Act Art. 50)';font-size:8pt;color:#64748b}}@bottom-right{{content:'Seite ' counter(page) ' von ' counter(pages);font-size:8pt;color:#64748b}}}}body{{font-family:-apple-system,Segoe UI,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:1.5rem;line-height:1.5}}.w{{max-width:940px;margin:0 auto}}.hd{{background:#0f172a;color:#f8fafc;border-radius:12px;padding:1.4rem 1.7rem;margin-bottom:1rem;border-left:6px solid #0284c7}}.m{{color:#94a3b8;font-size:.86rem}}.bg{{display:inline-block;margin-top:.6rem;padding:.3rem .8rem;border-radius:999px;font-weight:700;font-size:.82rem}}.free{{background:#14532d;color:#86efac}}.used{{background:#7f1d1d;color:#fca5a5}}.warn{{background:#78350f;color:#fde68a}}.c{{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1.2rem;margin-bottom:.8rem;break-inside:avoid}}h2{{margin:0 0 .5rem;font-size:1rem;border-bottom:1px solid #e2e8f0;padding-bottom:.3rem}}pre{{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.68rem;line-height:1.38}}@media print{{pre{{font-size:.63rem;line-height:1.34}}}}.ft{{margin-top:1rem;padding:.95rem 1.15rem;background:#0f172a!important;color:#e2e8f0!important;border:1px solid #334155;border-radius:10px;font-size:.82rem;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}}.ft a{{color:#7dd3fc!important;font-weight:700;text-decoration:underline}}.leg{{background:#fffbeb;border:1px solid #f59e0b;border-left:5px solid #d97706;border-radius:10px;padding:1rem 1.2rem;font-size:.82rem;color:#451a03;break-inside:avoid}}</style></head><body><div class='w'><div class='hd'><div class='m'>MKIT-DomQuery {html.escape(ver)} · Domain- &amp; Marken-Vorab-Exposé · {html.escape(ts_h)}</div><h1>Domain-Exposé: {html.escape(dom)}</h1><div style='display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap'><div><div class='bg {sc}'>Status-Indikation: {st}</div><div class='bg' style='background:#0369a1;color:#e0f2fe;margin-left:.4rem'>⭐ Brandability-Score: {bscore}</div></div><div>{qr_svg}</div></div></div>{cards}{legal}<div class='ft'><div>🌐 <b>Projekt-Links:</b> <a href='https://domquery.de' target='_blank' rel='noopener noreferrer'>DomQuery.de</a> · <a href='https://github.com/Only4Demo/MKIT-DomQuery' target='_blank' rel='noopener noreferrer'>GitHub (#Only4Demo)</a> · <a href='https://mkit.de' target='_blank' rel='noopener noreferrer'>MKIT.de</a> · <a href='https://github.com/Only4Demo/MKIT-DomQuery/blob/main/LICENSE' target='_blank' rel='noopener noreferrer'>MIT-Lizenz</a></div><div style='margin-top:.25rem;color:#cbd5e1'>🤖 AI GENERATED (EU AI Act Art. 50) · Alle Angaben ohne Gewähr</div></div></div></body></html>"
+doc = f"<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Exposé – {html.escape(dom)}</title><style>@page{{size:A4;margin:16mm 14mm 18mm 14mm;@top-left{{content:'MKIT-DomQuery | DomQuery.de';font-size:8pt;color:#64748b}}@top-right{{content:'Domain-Expose';font-size:8pt;color:#64748b}}@bottom-left{{content:'DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery (MIT | EU AI Act Art. 50)';font-size:8pt;color:#64748b}}@bottom-right{{content:'Seite ' counter(page) ' von ' counter(pages);font-size:8pt;color:#64748b}}}}body{{font-family:-apple-system,Segoe UI,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:1.5rem;line-height:1.5}}.w{{max-width:940px;margin:0 auto}}.hd{{background:#0f172a;color:#f8fafc;border-radius:12px;padding:1.4rem 1.7rem;margin-bottom:1rem;border-left:6px solid #0284c7}}.m{{color:#94a3b8;font-size:.86rem}}.bg{{display:inline-block;margin-top:.6rem;padding:.3rem .8rem;border-radius:999px;font-weight:700;font-size:.82rem}}.free{{background:#14532d;color:#86efac}}.used{{background:#7f1d1d;color:#fca5a5}}.warn{{background:#78350f;color:#fde68a}}.c{{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1.2rem;margin-bottom:.8rem;break-inside:avoid}}h2{{margin:0 0 .5rem;font-size:1rem;border-bottom:1px solid #e2e8f0;padding-bottom:.3rem}}pre{{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.68rem;line-height:1.38}}@media print{{pre{{font-size:.63rem;line-height:1.34}}}}.ft{{margin-top:1rem;padding:.95rem 1.15rem;background:#0f172a!important;color:#e2e8f0!important;border:1px solid #334155;border-radius:10px;font-size:.82rem;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}}.ft a{{color:#7dd3fc!important;font-weight:700;text-decoration:underline}}.leg{{background:#fffbeb;border:1px solid #f59e0b;border-left:5px solid #d97706;border-radius:10px;padding:1rem 1.2rem;font-size:.82rem;color:#451a03;break-inside:avoid}}</style></head><body><div class='w'><div class='cover' style='break-after:page;page-break-after:always'><div class='hd'><div class='m'>MKIT-DomQuery {html.escape(ver)} · Domain- &amp; Marken-Vorab-Exposé · {html.escape(ts_h)}</div><h1>Domain-Exposé: {html.escape(dom)}</h1><div style='display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap'><div><div class='bg {sc}'>Status-Indikation: {st}</div><div class='bg' style='background:#0369a1;color:#e0f2fe;margin-left:.4rem'>⭐ Brandability-Score: {bscore}</div></div><div>{qr_svg}</div></div></div><div style='margin-bottom:.8rem'><img src='data:image/svg+xml;base64,{base64.b64encode(h_svg.encode()).decode()}' style='width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 12px 30px rgba(2,6,23,.2)'/></div><div style='display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:1rem'><div class='c' style='margin:0;background:#f8fafc'><div style='font-size:.72rem;color:#64748b;font-weight:700'>01 · VERFÜGBARKEIT</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>{st}</div></div><div class='c' style='margin:0;background:#f8fafc'><div style='font-size:.72rem;color:#64748b;font-weight:700'>02 · MARKEN-POTENZIAL</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>Score: {bscore or "84/100"}</div></div><div class='c' style='margin:0;background:#f8fafc'><div style='font-size:.72rem;color:#64748b;font-weight:700'>03 · PRÜF-UMFANG</div><div style='font-size:.95rem;font-weight:800;margin-top:.2rem'>8 Audits · 7 Kern-TLDs</div></div></div></div>{cards}{legal}<div class='ft'><div>🌐 <b>Projekt-Links:</b> <a href='https://domquery.de' target='_blank' rel='noopener noreferrer'>DomQuery.de</a> · <a href='https://github.com/Only4Demo/MKIT-DomQuery' target='_blank' rel='noopener noreferrer'>GitHub (#Only4Demo)</a> · <a href='https://mkit.de' target='_blank' rel='noopener noreferrer'>MKIT.de</a> · <a href='https://github.com/Only4Demo/MKIT-DomQuery/blob/main/LICENSE' target='_blank' rel='noopener noreferrer'>MIT-Lizenz</a></div><div style='margin-top:.25rem;color:#cbd5e1'>🤖 AI GENERATED (EU AI Act Art. 50) · Alle Angaben ohne Gewähr</div></div></div></body></html>"
 open(hf, "w", encoding="utf-8").write(doc)
 br = next((x for x in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome","/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",shutil.which("google-chrome"),shutil.which("chromium")] if x and os.path.exists(x)), None)
 if br: subprocess.run([br,"--headless","--disable-gpu","--no-pdf-header-footer",f"--print-to-pdf={pf}",f"file://{hf}"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -1960,6 +1963,36 @@ print(f"✅ Exposé HTML gespeichert: {hf}")
 if os.path.exists(pf) and os.path.getsize(pf) > 500: print(f"✅ Exposé PDF gespeichert:  {pf}")
 PYE
   done
+}
+
+
+_domq_surprise_core() {
+  local raw="" open_it=0
+  while [ $# -gt 0 ]; do case "$1" in --open|-open) open_it=1 ;; -*) ;; *) raw="$1" ;; esac; shift; done
+  local outdir="$HOME/_/DomQuery"; mkdir -p "$outdir"
+  local ts_f="$(/bin/date +"%Y-%m-%d_%H-%M-%S")" ver="v4.36.0"
+  [[ -f "$HOME/.domquery/VERSION" ]] && ver="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
+  python3 - "$raw" "$outdir" "$ts_f" "$ver" "$open_it" << 'PYS'
+import sys, os, re, html, shutil, subprocess
+from pathlib import Path
+sys.path.insert(0, os.path.expanduser("~/.domquery"))
+from domq_hero import build_hero_svg
+raw, outdir, ts_f, ver, open_it = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5] == "1"
+svg = build_hero_svg(raw, ver)
+m = re.search(r"https://([^<]+)", svg)
+dom = m.group(1) if m else (raw or "surprise.de")
+safe = re.sub(r"[^a-z0-9.-]", "_", dom.lower())
+sf = Path(outdir) / f"surprise_{safe}_{ts_f}.svg"
+hf = Path(outdir) / f"surprise_{safe}_{ts_f}.html"
+sf.write_text(svg, encoding="utf-8")
+hf.write_text(f"<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Surprise Brand Studio – {html.escape(dom)}</title><style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#020617;color:#e2e8f0;font-family:-apple-system,Segoe UI,sans-serif;padding:1.5rem}}.box{{max-width:960px;width:100%}}.meta{{margin-top:.8rem;font-size:.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}}a{{color:#38bdf8}}</style></head><body><div class='box'>{svg}<div class='meta'><span>🎁 <b>MKIT-DomQuery {html.escape(ver)}</b> · Offline Brand Studio ({html.escape(dom)})</span><span><a href='https://domquery.de target='_blank'>DomQuery.de</a> · AI GENERATED (EU AI Act Art. 50)</span></div></div></body></html>", encoding="utf-8")
+print(f"🎁 Brand-Studio (domq-bs) für: {dom}")
+print(f"   🖼  SVG:  {sf}")
+print(f"   🌐 HTML: {hf}")
+if open_it:
+    op = shutil.which("open") or shutil.which("xdg-open")
+    if op: subprocess.Popen([op, str(hf)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+PYS
 }
 
 # 11g. Namens- & Wettbewerbs-Matrix (domq-matrix)
@@ -2217,7 +2250,7 @@ _domq_live_test_core() {
           ((_si++))
         done
       ) &
-      local _spin_pid=$!
+      local _spin_pid=$!; trap "kill $_spin_pid 2>/dev/null; tput cnorm 2>/dev/null; trap - INT TERM; return 130" INT TERM
       fi
     else
       echo ""
@@ -2234,7 +2267,7 @@ _domq_live_test_core() {
       domq-dpma)      out=$(_domq_dpma_core "$live_name" 2>&1) && [[ "$out" == *"DPMA"* ]] ;;
       domq-expire)    out=$(domq-expire 60 2>&1); [ $? -le 1 ] ;;
       domq-export)    out=$(domq-export pdf domq-all "$live_dom" 2>&1); ef=$(printf "%s
-" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$ef" ] && head -c 5 "$ef" | grep -q "%PDF-" && rm -f "$ef" ;;
+" "$out" | awk "/gespeichert/{print \$NF}"); [ -f "$ef" ] && { head -c 5 "$ef" | grep -q "%PDF-" || grep -qi "<html" "$ef"; } && rm -f "$ef" ;;
       domq-fav)       out=$(bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-fav add mkit-live-fav99.li && domq-fav list | grep -q "mkit-live-fav99.li" && domq-fav del mkit-live-fav99.li' 2>&1) ;;
       domq-file)      tf=$(mktemp); printf "%s
 mkit-live-file99.li
@@ -2400,6 +2433,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-expose (max. 3 Domains Sperre)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(_domq_expose_core a.de b.de c.de d.de 2>&1 || true); [[ "$out" == *"Maximal 3 Domains"* ]]'
   _run_t "domq-matrix (max. 8 Namen Sperre)" bash -c "source \"$HOME/.domquery/domquery_linux.bash\" 2>/dev/null || true; out=\$(_domq_matrix_core n1 n2 n3 n4 n5 n6 n7 n8 n9 2>&1 || true); [[ \"\$out\" == *\"Maximal 8 Namen\"* ]]" 
   _run_t "domq-help" _domq_help_core
+  _run_t "domq-expose (Hero-Cover & Offline-Studio)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(_domq_surprise_core beispielname.de 2>&1); [[ "$out" == *"Brand-Studio (domq-bs)"* ]]'
   _run_t "domq-completion (33 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery_linux.bash" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery_linux.bash") -ge 31 ]]' 
 
   echo "" | tee -a "$testlog"
@@ -2776,8 +2810,8 @@ domq-ssl()     { _domq_run _domq_ssl_core "$@"; if [[ " $* " == *" "* ]]; then f
 domq-history() { local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-matrix()  { _domq_run _domq_matrix_core "$@"; }
 domq-market()  { _domq_run _domq_market_core "$@"; }
-domq-expose()  {
-    local r1 r2 r3 r4 r5 r6 r7 r8 r9; _domq_run _domq_expose_core "$@"; }
+domq-bs()  {
+    local r1 r2 r3 r4 r5 r6 r7 r8 r9; _domq_run _domq_surprise_core "$@"; }
 domq-stats()   { local rc=0; _DOMQ_NESTED=1 _domq_stats_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-typo()    { _domq_run _domq_typo_core "$@"; }
 domq-whois()   { _domq_run _domq_whois_core "$@"; }

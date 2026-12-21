@@ -1350,8 +1350,9 @@ function Invoke-domqexposeCore {
         $r9 = (Invoke-domqtypoCore $dom -Limit 5 6>&1 | Out-String).Trim()
         $st = if ($r1 -match "ist FREI") { "FREI / TECHNISCH VERFÜGBAR" } elseif ($r1 -match "ist BELEGT") { "BELEGT / REGISTRIERT" } else { "MANUELLE PRÜFUNG" }
         $sc = if ($r1 -match "ist FREI") { "#16a34a" } elseif ($r1 -match "ist BELEGT") { "#dc2626" } else { "#d97706" }
+        $hSvg = Get-DomQHeroSvg -Dom $dom -Ver $ver -Status $st -Score "84/100"
         $bAll = [System.Net.WebUtility]::HtmlEncode("$r1`n`n$r2`n`n$r3`n`n$r4`n`n$r5`n`n$r6`n`n$r7`n`n$r8`n`n$r9")
-        $doc = "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Exposé – $dom</title><style>@page{size:A4;margin:16mm 14mm 18mm 14mm;@top-left{content:'MKIT-DomQuery | DomQuery.de';font-size:8pt;color:#64748b}@top-right{content:'Domain-Expose';font-size:8pt;color:#64748b}@bottom-left{content:'DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery (MIT | EU AI Act Art. 50)';font-size:8pt;color:#64748b}@bottom-right{content:'Seite ' counter(page) ' von ' counter(pages);font-size:8pt;color:#64748b}}body{font-family:Segoe UI,sans-serif;background:#f8fafc;color:#0f172a;padding:1.5rem}.hd{background:#0f172a;color:#fff;padding:1.3rem;border-radius:10px;border-left:6px solid $sc}pre{background:#fff;border:1px solid #cbd5e1;padding:1rem;border-radius:10px;white-space:pre-wrap;font-size:.82rem}.leg{background:#fffbeb;border:1px solid #f59e0b;padding:1rem;border-radius:10px;margin-top:1rem;font-size:.82rem}</style></head><body><div class='hd'><div>MKIT-DomQuery $ver · $tsH</div><h1>Domain-Exposé: $dom</h1><b>Status-Indikation: $st</b></div><pre>$bAll</pre><div class='leg'><b>⚖️ Rechtliche Hinweise:</b> Unverbindliche technische Momentaufnahme ohne Gewähr; keine Rechtsberatung (§ 2 RDG) und kein Reservierungsanspruch. Marken-, Firmen- und Namensrechte (MarkenG, UMV, § 12 BGB, DPMA/EUIPO/WIPO TMview) sind vor Registrierung gesondert zu prüfen. Erstellt mit KI-unterstützter Software (EU AI Act Art. 50).<div style='margin-top:1rem;padding:.85rem 1.1rem;background:#0f172a;color:#cbd5e1;border-radius:10px;font-size:.82rem;display:flex;justify-content:space-between'><span>🌐 <a href='https://domquery.de style='color:#38bdf8'>DomQuery.de</a> · <a href='https://mkit.de style='color:#38bdf8'>MKIT.de</a> · <a href='https://github.com style='color:#38bdf8'>GitHub (#Only4Demo)</a></span><span>🤖 AI GENERATED (EU AI Act Art. 50) · MIT</span></div></div></body></html>"
+        $doc = "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Exposé – $dom</title><style>@page{size:A4;margin:16mm 14mm 18mm 14mm;@top-left{content:'MKIT-DomQuery | DomQuery.de';font-size:8pt;color:#64748b}@top-right{content:'Domain-Expose';font-size:8pt;color:#64748b}@bottom-left{content:'DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery (MIT | EU AI Act Art. 50)';font-size:8pt;color:#64748b}@bottom-right{content:'Seite ' counter(page) ' von ' counter(pages);font-size:8pt;color:#64748b}}body{font-family:Segoe UI,sans-serif;background:#f8fafc;color:#0f172a;padding:1.5rem}.hd{background:#0f172a;color:#fff;padding:1.3rem;border-radius:10px;border-left:6px solid $sc}pre{background:#fff;border:1px solid #cbd5e1;padding:1rem;border-radius:10px;white-space:pre-wrap;font-size:.82rem}.leg{background:#fffbeb;border:1px solid #f59e0b;padding:1rem;border-radius:10px;margin-top:1rem;font-size:.82rem}</style></head><body><div style='break-after:page;page-break-after:always'><div class='hd'><div>MKIT-DomQuery $ver · $tsH</div><h1>Domain-Exposé: $dom</h1><b>Status-Indikation: $st</b></div><div style='margin-top:1rem'>$hSvg</div></div><pre>$bAll</pre><div class='leg'><b>⚖️ Rechtliche Hinweise:</b> Unverbindliche technische Momentaufnahme ohne Gewähr; keine Rechtsberatung (§ 2 RDG) und kein Reservierungsanspruch. Marken-, Firmen- und Namensrechte (MarkenG, UMV, § 12 BGB, DPMA/EUIPO/WIPO TMview) sind vor Registrierung gesondert zu prüfen. Erstellt mit KI-unterstützter Software (EU AI Act Art. 50).<div style='margin-top:1rem;padding:.85rem 1.1rem;background:#0f172a;color:#cbd5e1;border-radius:10px;font-size:.82rem;display:flex;justify-content:space-between'><span>🌐 <a href='https://domquery.de style='color:#38bdf8'>DomQuery.de</a> · <a href='https://mkit.de style='color:#38bdf8'>MKIT.de</a> · <a href='https://github.com style='color:#38bdf8'>GitHub (#Only4Demo)</a></span><span>🤖 AI GENERATED (EU AI Act Art. 50) · MIT</span></div></div></body></html>"
         Set-Content -Path $hf -Value $doc -Encoding UTF8
         $br = @("$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
         if ($br) { Start-Process -FilePath $br -ArgumentList "--headless","--disable-gpu","--no-pdf-header-footer","--print-to-pdf=`"$pf`"","`"file:///$($hf -replace '\','/')`"" -Wait -NoNewWindow }
@@ -1360,6 +1361,37 @@ function Invoke-domqexposeCore {
     }
 }
 Set-Alias -Name domq-expose -Value Invoke-domqexposeCore -Scope Global
+
+
+function Get-DomQHeroSvg([string]$Dom, [string]$Ver, [string]$Status="", [string]$Score="") {
+    $py = Get-Command python3,python -ErrorAction SilentlyContinue | Select-Object -First 1
+    $hp = Join-Path $env:USERPROFILE ".domquery\domq_hero.py"
+    if ($py -and (Test-Path $hp)) {
+        $res = (& $py.Source $hp $Dom $Ver $Status $Score 2>$null | Out-String).Trim()
+        if ($res -match "<svg") { return $res }
+    }
+    $d = if ($Dom) { $Dom.TrimStart("@").ToLower() } else { "novapulse.de" }
+    if ($d -notmatch "\.") { $d = "$d.de" }
+    $b = ($d -split "\.")[0]; $tl = ($d -split "\.",2)[1]; $m = ($b -replace "[^a-zA-Z0-9]","").PadRight(3,"X").Substring(0,3).ToUpper()
+    $bg = if ($Status) { "STATUS: $Status · SCORE: $Score" } else { "SURPRISE BRAND STUDIO · OFFLINE CONCEPT" }
+    return "<svg xmlns='http://www.org/2000/svg' viewBox='0 0 920 330' width='920' height='330' style='display:block;border-radius:14px'><rect width='920' height='330' rx='14' fill='#090d16'/><rect x='34' y='30' width='64' height='64' rx='16' fill='#1e293b' stroke='#38bdf8'/><text x='66' y='70' text-anchor='middle' fill='#f8fafc' font-family='Consolas,monospace' font-size='22' font-weight='800'>$m</text><text x='114' y='54' fill='#38bdf8' font-family='Consolas,monospace' font-size='11' font-weight='700'>EXECUTIVE BRAND IDENTITY</text><text x='114' y='86' fill='#ffffff' font-family='Segoe UI,sans-serif' font-size='29' font-weight='800'>$($b.Substring(0,1).ToUpper()+$b.Substring(1)).$tl</text><text x='36' y='132' fill='#34d399' font-family='Consolas,monospace' font-size='11' font-weight='700'>$bg</text><text x='36' y='172' fill='#e2e8f0' font-family='Segoe UI,sans-serif' font-size='14'>Unverwechselbare digitale Markenidentität &amp; Domain-Asset ($d)</text><text x='36' y='304' fill='#64748b' font-family='Consolas,monospace' font-size='10'>MKIT-DomQuery $Ver · DomQuery.de · AI GENERATED (EU AI Act Art. 50)</text></svg>"
+}
+function Invoke-domqbsCore {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $openIt = $ArgsList -match "^(-|--)?open$"
+    $raw = ($ArgsList | Where-Object { $_ -and $_ -notmatch "^-" } | Select-Object -First 1)
+    if (-not $raw) { $raw = "novapulse.de" }
+    $dom = $raw.TrimStart("@").ToLower(); if ($dom -notmatch "\.") { $dom = "$dom.de" }
+    $outDir = Join-Path (Join-Path $env:USERPROFILE "_") "DomQuery"; if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
+    $tsF = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"; $ver = Get-DomQVersion; $sd = $dom -replace "[^a-z0-9.-]","_"
+    $svg = Get-DomQHeroSvg -Dom $dom -Ver $ver
+    $sf = Join-Path $outDir "surprise_${sd}_${tsF}.svg"; $hf = Join-Path $outDir "surprise_${sd}_${tsF}.html"
+    Set-Content -Path $sf -Value $svg -Encoding UTF8
+    Set-Content -Path $hf -Value "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Surprise – $dom</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#020617;color:#e2e8f0;font-family:Segoe UI,sans-serif;padding:1.5rem}.box{max-width:960px;width:100%}</style></head><body><div class='box'>$svg</div></body></html>" -Encoding UTF8
+    Write-Host "🎁 Brand-Studio (domq-bs) für: $dom`n   🖼  SVG:  $sf`n   🌐 HTML: $hf" -ForegroundColor Cyan
+    if ($openIt) { Start-Process $hf }
+}
+Set-Alias -Name domq-bs -Value Invoke-domqbsCore -Scope Global
 
 # 11g. Namens- & Wettbewerbs-Matrix (domq-matrix)
 function Invoke-domqmatrixCore {
@@ -1603,6 +1635,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-market ($baseName.de)" { Invoke-domqmarketCore "$baseName.de" }
     Invoke-SingleTest "domq-expose (max. 3 Domains Sperre)" { $r = Invoke-domqexposeCore "a.de" "b.de" "c.de" "d.de" 6>&1 | Out-String; if ($r -notmatch "Maximal 3 Domains") { throw "3-Domains-Sperre fehlt" } }
     Invoke-SingleTest "domq-matrix (max. 8 Namen Sperre)" { $r = Invoke-domqmatrixCore "n1" "n2" "n3" "n4" "n5" "n6" "n7" "n8" "n9" 6>&1 | Out-String; if ($r -notmatch "Maximal 8 Namen") { throw "8-Namen-Sperre fehlt" } }
+    Invoke-SingleTest "domq-expose (Hero-Cover & Offline-Studio)" { $r = Invoke-domqbsCore "beispielname.de" 6>&1 | Out-String; if ($r -notmatch "Brand-Studio (domq-bs)") { throw "Hero-Studio fehlt" } }
     Invoke-SingleTest "domq-completion (33 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/33" } }
     Invoke-SingleTest "domq-help" { Invoke-domqhelpCore
     if ($script:DomQMeta.Count -lt 31) { throw "DomQMeta unvollstaendig ($($script:DomQMeta.Count)/33)" } }

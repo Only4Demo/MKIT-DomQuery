@@ -62,7 +62,7 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "domquery.zsh"
 
 HASH_FILES = [
-    "domquery.zsh", "domquery.bash", "domquery_linux.bash", "domquery.ps1",
+    "domquery.zsh", "domquery.bash", "domquery_linux.bash", "domquery.ps1", "domq_hero.py",
     "install.sh", "install.ps1", "install.bat", "uninstall.sh", "uninstall.ps1",
     "de_words.txt", "en_words.txt", "README.md", "VERSION", "LICENSE"
 ]
