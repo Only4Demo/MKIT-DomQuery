@@ -1907,9 +1907,9 @@ PY
 _domq_step() {
   local idx="$1" tot="$2" lbl="$3" cmd="$4"
   local frames=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏") i=0 fill=$((idx*10/tot))
-  local bar="$(printf "%${fill}s" | tr " " "█")$(printf "%$((10-fill))s" | tr " " "░")"
+  local bar="" _bi=0; while [ $_bi -lt 10 ]; do [ $_bi -lt $fill ] && bar="${bar}█" || bar="${bar}░"; ((_bi++)); done
   local tmpf=$(mktemp)
-  eval "$cmd" >"$tmpf" 2>&1 &
+  { eval "$cmd" >"$tmpf" 2>&1 & } 2>/dev/null
   local pid=$!
   while kill -0 $pid 2>/dev/null; do
     printf "\r${_DOMQ_SUB_PAD:-   }[36m%s[0m [%02d/%02d] [34m%s[0m %-42s" "${frames[$((i%10+1))]}" "$idx" "$tot" "$bar" "$lbl" >/dev/tty 2>/dev/null || true
