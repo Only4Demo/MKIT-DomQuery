@@ -1851,8 +1851,20 @@ function domq-stats {
 }
 
 function domq-release {
+    param([string]$Version = '', [string]$Message = '', [switch]$Help, [switch]$SkipTest)
     Write-Host "▶ domq-release" -ForegroundColor Cyan
-    Write-Host "  ℹ️  domq-release ist ausschließlich für den Entwicklungs-Mac (macOS/Zsh) vorgesehen." -ForegroundColor Yellow
+    if ($Help -or $Version -in @('--help', '-h', '')) {
+        Write-Host "  Verwendung: domq-release <patch|minor|major|vX.Y.Z> [commit-nachricht] [--skip-test]"
+        Write-Host "  ℹ️  Hinweis: Die Release-Ausführung ist ausschließlich für den Entwicklungs-Mac (macOS/Zsh) vorgesehen." -ForegroundColor Yellow
+        Show-DomQFooter
+        return
+    }
+    if ($Version -notin @('patch', 'minor', 'major') -and $Version -notmatch '^v\d+\.\d+\.\d+$') {
+        Write-Host "  ❌ Ungültige Version '$Version'. Erlaubt: patch, minor, major oder vX.Y.Z." -ForegroundColor Red
+        Show-DomQFooter
+        return
+    }
+    Write-Host "  ℹ️  domq-release ($Version) ist ausschließlich für den Entwicklungs-Mac (macOS/Zsh) vorgesehen." -ForegroundColor Yellow
     Show-DomQFooter
 }
 

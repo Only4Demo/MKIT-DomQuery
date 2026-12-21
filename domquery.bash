@@ -1281,14 +1281,16 @@ PLIST
 
 # 9. Release-Automatisierung (GitHub + NAS Live-Sync + NAS ZIP-Archiv)
 _domq_release_core() {
-  if [ $# -lt 1 ]; then
-    echo "Verwendung: domq-release <version> [commit-nachricht]"
-    echo "Beispiel:   domq-release v1.0.1 \"Neues Feature ergänzt\""
-    return 1
+  if [ $# -lt 1 ] || [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
+    _domq_release_usage
+    return 0
   fi
 
-  local ver="$1"
-  local msg="${2:-Release $ver}"
+  local raw_ver="$1"
+  local msg=""
+  if [ -n "${2:-}" ] && [ "$2" != "--skip-test" ]; then
+    msg="$2"
+  fi
   local proj="$HOME/Developer/_MKIT-DomQuery"
   local nas_base="/Volumes/_M1K3"
   local nas_live="${nas_base}/_MKIT-DomQuery"
@@ -1299,6 +1301,37 @@ _domq_release_core() {
     echo "❌ Kein Git-Repository unter $proj gefunden."
     return 1
   fi
+
+  local ver="$raw_ver"
+  if [ "$raw_ver" = "patch" ] || [ "$raw_ver" = "minor" ] || [ "$raw_ver" = "major" ]; then
+    local cur_ver=""
+    [ -f "$proj/VERSION" ] && cur_ver=$(tr -d ' 
+' < "$proj/VERSION")
+    if ! printf '%s
+' "$cur_ver" | /usr/bin/grep -E -q '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+      echo "❌ Aktuelle VERSION ('$cur_ver') hat kein gültiges SemVer-Format (vX.Y.Z)."
+      return 1
+    fi
+    local nums="${cur_ver#v}"
+    local maj="${nums%%.*}"
+    local rest="${nums#*.}"
+    local min="${rest%%.*}"
+    local pat="${rest#*.}"
+    if [ "$raw_ver" = "major" ]; then
+      maj=$((maj + 1)); min=0; pat=0
+    elif [ "$raw_ver" = "minor" ]; then
+      min=$((min + 1)); pat=0
+    else
+      pat=$((pat + 1))
+    fi
+    ver="v${maj}.${min}.${pat}"
+    echo "🔢 SemVer-Bump ($raw_ver): $cur_ver -> $ver"
+  elif ! printf '%s
+' "$ver" | /usr/bin/grep -E -q '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+    echo "❌ Ungültige Version '$ver'. Erlaubt: patch, minor, major oder vX.Y.Z."
+    return 1
+  fi
+  [ -z "$msg" ] && msg="Release $ver"
 
   echo "$ver" > "$proj/VERSION"
   if [ -f "$proj/landingpage_domquery/index.html" ]; then
@@ -2614,7 +2647,34 @@ domq-gen()     { _domq_run _domq_gen_core "$@"; }
 domq-help()    { local rc=0; _DOMQ_NESTED=1 _domq_help_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-info()    { _domq_run _domq_info_core "$@"; }
 domq-price()   { _domq_run _domq_price_core "$@"; }
+_domq_release_usage() {
+  echo "Verwendung: domq-release <patch|minor|major|vX.Y.Z> [commit-nachricht] [--skip-test]"
+  echo "Beispiele:  domq-release patch "Landingpage-Layout korrigiert""
+  echo "            domq-release minor "Neues Feature ergänzt""
+  echo "            domq-release v4.37.0 "Manuelles Release""
+}
+
 domq-release() {
+    local _rel_help=0 _rel_a
+    for _rel_a in "$@"; do
+        if [ "$_rel_a" = "--help" ] || [ "$_rel_a" = "-h" ]; then
+            _rel_help=1
+            break
+        fi
+    done
+    if [ $# -lt 1 ] || [ "$_rel_help" -eq 1 ]; then
+        _domq_release_usage
+        _domq_footer
+        return 0
+    fi
+    local arg1="$1"
+    if [[ "$arg1" != "patch" && "$arg1" != "minor" && "$arg1" != "major" ]] && ! printf '%s
+' "$arg1" | /usr/bin/grep -E -q '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+        echo "❌ Ungültige Version '$arg1'. Erlaubt: patch, minor, major oder vX.Y.Z (z. B. v4.36.12)."
+        _domq_release_usage
+        _domq_footer
+        return 1
+    fi
     if [[ "$*" != *"--skip-test"* ]]; then
         echo "📋 Pre-Release-Checkliste: [1/5] Build & Syntax -> [2/5] SHA256 -> [3/5] Selbsttest -> [4/5] Git/NAS/Brew/Ports -> [5/5] GitHub Actions CI"
         python3 build.py && bash install.sh && source "${HOME}/.domquery/domquery.bash" && domq-test --compact || { echo "❌ Pre-Release-Gate fehlgeschlagen! Release abgebrochen."; return 1; }
