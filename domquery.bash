@@ -977,7 +977,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ MKIT-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -993,38 +993,40 @@ _domq_help_core() {
   printf "  1. ${c}domq-all${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-all beispielname.com beispielname.eu beispielname.ai${r}\n"
   printf "  2. ${c}domq-check${r} <name> [--social] [--typo] [--full]\n     Beispiel: ${y}domq-check beispielname --full${r}\n"
   printf "  3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n     Beispiel: ${y}domq-de beispielname beispiel.de${r}\n"
-  printf "  4. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n     Beispiel: ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
-  printf "  5. ${c}domq-matrix${r} <name1> [name2..8] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds ...] [--social]\n     Beispiel: ${y}domq-matrix --eu-countries novapulse cloudwerk --social${r}\n"
-  printf "  6. ${c}domq-set${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach beispielname${r}\n"
+  printf "  4. ${c}domq-expose${r} <domain1> [domain2] [domain3]\n     Beispiel: ${y}domq-expose novapulse.de novapulse.ai${r}\n"
+  printf "  5. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n     Beispiel: ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
+  printf "  6. ${c}domq-market${r} <domain1.tld> [domain2 ...] [--open]\n     Beispiel: ${y}domq-market beispielname.de${r}\n"
+  printf "  7. ${c}domq-matrix${r} <name1> [name2..8] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds ...] [--social]\n     Beispiel: ${y}domq-matrix --eu-countries novapulse cloudwerk --social${r}\n"
+  printf "  8. ${c}domq-set${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach beispielname${r}\n"
   printf "\n${m}🛡️  -> Analyse & Sicherheit (8)${r}\n"
-  printf "  7. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-dns domquery.de${r}\n"
-  printf "  8. ${c}domq-dpma${r} <marke1> [marke2 ...] [--open]\n     Beispiel: ${y}domq-dpma beispielname --all --open${r}\n"
-  printf "  9. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n     Beispiel: ${y}domq-info domquery.de denic.de${r}\n"
-  printf " 10. ${c}domq-price${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <tld|domain>\n     Beispiel: ${y}domq-price de com eu io ai${r}\n"
-  printf " 11. ${c}domq-social${r} <name1|@handle> [name2 ...]\n     Beispiel: ${y}domq-social domquery @beispielname${r}\n"
-  printf " 12. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-ssl domquery.de github.com${r}\n"
-  printf " 13. ${c}domq-typo${r} <domain1.tld> [domain2 ...] [--limit <n>]\n     Beispiel: ${y}domq-typo domquery.de --limit 25${r}\n"
-  printf " 14. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n     Beispiel: ${y}domq-whois domquery.de github.com${r}\n"
+  printf "  9. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-dns domquery.de${r}\n"
+  printf " 10. ${c}domq-dpma${r} <marke1> [marke2 ...] [--open]\n     Beispiel: ${y}domq-dpma beispielname --all --open${r}\n"
+  printf " 11. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n     Beispiel: ${y}domq-info domquery.de denic.de${r}\n"
+  printf " 12. ${c}domq-price${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <tld|domain>\n     Beispiel: ${y}domq-price de com eu io ai${r}\n"
+  printf " 13. ${c}domq-social${r} <name1|@handle> [name2 ...]\n     Beispiel: ${y}domq-social domquery @beispielname${r}\n"
+  printf " 14. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-ssl domquery.de github.com${r}\n"
+  printf " 15. ${c}domq-typo${r} <domain1.tld> [domain2 ...] [--limit <n>]\n     Beispiel: ${y}domq-typo domquery.de --limit 25${r}\n"
+  printf " 16. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n     Beispiel: ${y}domq-whois domquery.de github.com${r}\n"
   printf "\n${m}🧬  -> Generator & Serien (3)${r}\n"
-  printf " 15. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-combo "smart,cloud,pro" "app,hub,lab" "de"${r}\n"
-  printf " 16. ${c}domq-gen${r} <länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]\n     Beispiel: ${y}domq-gen --word dom 10 de --check${r}\n"
-  printf " 17. ${c}domq-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-th \"{{a..z},{0..9}}\" "th" "de"${r}\n"
+  printf " 17. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-combo "smart,cloud,pro" "app,hub,lab" "de"${r}\n"
+  printf " 18. ${c}domq-gen${r} <länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]\n     Beispiel: ${y}domq-gen --word dom 10 de --check${r}\n"
+  printf " 19. ${c}domq-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-th \"{{a..z},{0..9}}\" "th" "de"${r}\n"
   printf "\n${m}👁️  -> Watchlist & Automation (4)${r}\n"
-  printf " 18. ${c}domq-diff${r} [--watch|--reset] [name1 ...]\n     Beispiel: ${y}domq-diff --watch${r}\n"
-  printf " 19. ${c}domq-expire${r} [TAGE] [--all] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
-  printf " 20. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set beispielname${r}\n"
-  printf " 21. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
+  printf " 20. ${c}domq-diff${r} [--watch|--reset] [name1 ...]\n     Beispiel: ${y}domq-diff --watch${r}\n"
+  printf " 21. ${c}domq-expire${r} [TAGE] [--all] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
+  printf " 22. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set beispielname${r}\n"
+  printf " 23. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
   printf "\n${m}⚙️  -> Verwaltung & System (10)${r}\n"
-  printf " 22. ${c}domq-help${r}\n     Beispiel: ${y}domq-help${r}\n"
-  printf " 23. ${c}domq-history${r} [suchbegriff|--free|--open]\n     Beispiel: ${y}domq-history --free${r}\n"
-  printf " 24. ${c}domq-release${r} <version> [nachricht]\n     Beispiel: ${y}domq-release v3.9.1 "Release-Notiz"${r}\n"
-  printf " 25. ${c}domq-rollback${r} [version]\n     Beispiel: ${y}domq-rollback v3.9.1${r}\n"
-  printf " 26. ${c}domq-stats${r} [--export|--reset]\n     Beispiel: ${y}domq-stats${r}\n"
-  printf " 27. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
-  printf " 28. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 33 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 33 Befehle nach 5 Kategorien gruppiert an.\n"
-  printf " 29. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
-  printf " 30. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
-  printf " 31. ${c}domq-version${r}\n     Beispiel: ${y}domq-version${r}\n"
+  printf " 24. ${c}domq-help${r}\n     Beispiel: ${y}domq-help${r}\n"
+  printf " 25. ${c}domq-history${r} [suchbegriff|--free|--open]\n     Beispiel: ${y}domq-history --free${r}\n"
+  printf " 26. ${c}domq-release${r} <version> [nachricht]\n     Beispiel: ${y}domq-release v3.9.1 "Release-Notiz"${r}\n"
+  printf " 27. ${c}domq-rollback${r} [version]\n     Beispiel: ${y}domq-rollback v3.9.1${r}\n"
+  printf " 28. ${c}domq-stats${r} [--export|--reset]\n     Beispiel: ${y}domq-stats${r}\n"
+  printf " 29. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
+  printf " 30. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 33 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 33 Befehle nach 5 Kategorien gruppiert an.\n"
+  printf " 31. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
+  printf " 32. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
+  printf " 33. ${c}domq-version${r}\n     Beispiel: ${y}domq-version${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne
 #   Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr).${r}\n"
@@ -2185,7 +2187,7 @@ _domq_live_test_core() {
   local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
   local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
-  local cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  local cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--list" || "$1" == "list" ]]; then
     echo "🎬 Verfügbare Live-Test-Szenarien (33 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
@@ -3092,7 +3094,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       zstyle ':completion:*:*:domq-*:*' group-name ''
       zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
       compdef _domq_zsh_commands -command- 2>/dev/null || true
-      compdef _domq_zsh_args domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
+      compdef _domq_zsh_args domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
     fi
   }
   _domq_register_zsh_comp
@@ -3113,7 +3115,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_cmd_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     if [[ "$cur" == domq-* ]]; then
-      local -a matches=($(compgen -W "domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
+      local -a matches=($(compgen -W "domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
       if (( ${#matches[@]} > 1 )); then
         _domq_bash_show_groups
         COMPREPLY=("${matches[@]}")
@@ -3129,7 +3131,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --watch --word --icao --real --check --github --purge" -- "$cur"))
   }
   complete -I -F _domq_bash_cmd_complete 2>/dev/null || true
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
 
 # ------------------------------------------------------------------------------
