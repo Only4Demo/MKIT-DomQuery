@@ -24,9 +24,11 @@ brew tap Only4Demo/mkit-domquery && brew install mkit-domquery && domquery-setup
 
 **macOS Intel (MacPorts Repository):**
 ```bash
-# Einmalig in /opt/local/etc/macports/sources.conf eintragen:
-# https://github.com/Only4Demo/macports-mkit-domquery.git [nosync]
-sudo port sync && sudo port install mkit-domquery && domquery-setup
+# Einmalig Repository klonen, PortIndex bauen und in /opt/local/etc/macports/sources.conf eintragen:
+PDIR="/opt/local/var/macports/sources/github.com/Only4Demo/macports-mkit-domquery"
+sudo mkdir -p "$(dirname "$PDIR")" && sudo git clone https://github.com/Only4Demo/macports-mkit-domquery.git "$PDIR" && (cd "$PDIR" && sudo portindex)
+sudo sed -i.bak "s|^rsync://|file://${PDIR} [nosync]\n&|" /opt/local/etc/macports/sources.conf
+sudo port install mkit-domquery && domquery-setup
 ```
 
 **macOS & Unix (Git):**
