@@ -1,10 +1,10 @@
 class MkitDomquery < Formula
   desc "Modular CLI toolkit for domain availability, RDAP/WHOIS, DNS security & SSL audits"
   homepage "https://domquery.de"
-  url "https://github.com/Only4Demo/MKIT-DomQuery/archive/refs/tags/vminor.tar.gz"
-  sha256 "sha256"
+  url "https://github.com/Only4Demo/MKIT-DomQuery/archive/refs/tags/v4.36.16.tar.gz"
+  sha256 "ce47158ad934098c4843473f2cde2b483302b3ac38de18a3c9a13151c515b2c9"
   license "MIT"
-  version "minor"
+  version "4.36.16"
 
   depends_on "python@3"
 
@@ -18,7 +18,7 @@ class MkitDomquery < Formula
 
   def caveats
     <<~EOS
-      Run once to register the 33 domq-* functions in your shell (~/.zshrc or ~/.bashrc):
+      Run once to register the 34 domq-* functions in your shell (~/.zshrc or ~/.bashrc):
         domquery-setup
     EOS
   end

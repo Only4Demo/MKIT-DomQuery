@@ -10,7 +10,7 @@
 ---
 
 ## Folie 2: Die Lösung — MKIT-DomQuery (`v4.20.0`)
-* **Ein Terminal-Toolkit für alles:** 28 spezialisierte Befehle für macOS (Zsh/Bash), Linux und Windows (PowerShell 5.1 & 7+).
+* **Ein Terminal-Toolkit für alles:** 34 spezialisierte Befehle für macOS (Zsh/Bash), Linux und Windows (PowerShell 5.1 & 7+).
 * **Echtzeit & offiziell:** Direkte Abfragen gegen offizielle RDAP-, WHOIS- und DNS-Server – voller Umlaut-/IDN-Support (`ä, ö, ü, ß`).
 * **Zero-Tracking:** 100 % lokale Ausführung, keinerlei Telemetrie oder Datenabfluss.
 
@@ -25,7 +25,7 @@
 
 ## Folie 4: Sicherheit, Integrität & Betrieb
 * **Kryptografisch verifiziert:** Jedes Release wird per `SHA256SUMS` signiert und beim Update (`domq-update`) automatisch geprüft.
-* **Selbsttest integriert:** `domq-test` prüft alle 25 Kernfunktionen vollautomatisch.
+* **Selbsttest integriert:** `domq-test` prüft alle 38 Kernfunktionen vollautomatisch.
 * **Nahtlose Updates:** Funktioniert sowohl aus GitHub als auch aus lokalen/NAS-Ordnern (inkl. Windows-UNC-Pfaden).
 
 ---

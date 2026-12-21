@@ -806,13 +806,13 @@ function Invoke-domqhelpCore {
     Write-Host ("  3. ") -NoNewline; Write-Host "domq-de" -ForegroundColor Cyan -NoNewline; Write-Host " <name1[.de]> [name2 ...]"
     Write-Host "     Beispiel: domq-de beispielname beispiel.de" -ForegroundColor Yellow
     Write-Host ("  4. ") -NoNewline; Write-Host "domq-expose" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1> [domain2] [domain3]"
-    Write-Host "     Beispiel: domq-expose novapulse.de novapulse.ai" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-expose beispielname.de beispielname.ai" -ForegroundColor Yellow
     Write-Host ("  5. ") -NoNewline; Write-Host "domq-file" -ForegroundColor Cyan -NoNewline; Write-Host " <datei.txt> [--all] [--delay <sek>]"
     Write-Host "     Beispiel: domq-file ~/Desktop/ideen.txt --all" -ForegroundColor Yellow
     Write-Host ("  6. ") -NoNewline; Write-Host "domq-market" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...] [-Open]"
     Write-Host "     Beispiel: domq-market beispielname.de" -ForegroundColor Yellow
     Write-Host ("  7. ") -NoNewline; Write-Host "domq-matrix" -ForegroundColor Cyan -NoNewline; Write-Host " <name1> <name2> [name3 ...] [--tlds de,com,eu,io,ai] [--social]"
-    Write-Host "     Beispiel: domq-matrix novapulse cloudwerk --social" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-matrix beispielname musterdomain --social" -ForegroundColor Yellow
     Write-Host ("  8. ") -NoNewline; Write-Host "domq-set" -ForegroundColor Cyan -NoNewline; Write-Host " [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]"
     Write-Host "     Beispiel: domq-set --dach beispielname" -ForegroundColor Yellow
     Write-Host "`n🛡️  -> Analyse & Sicherheit (8)" -ForegroundColor Magenta
@@ -1374,7 +1374,7 @@ function Get-DomQHeroSvg([string]$Dom, [string]$Ver, [string]$Status="", [string
         $res = (& $py.Source $hp $Dom $Ver $Status $Score 2>$null | Out-String).Trim()
         if ($res -match "<svg") { return $res }
     }
-    $d = if ($Dom) { $Dom.TrimStart("@").ToLower() } else { "novapulse.de" }
+    $d = if ($Dom) { $Dom.TrimStart("@").ToLower() } else { "beispielname.de" }
     if ($d -notmatch "\.") { $d = "$d.de" }
     $b = ($d -split "\.")[0]; $tl = ($d -split "\.",2)[1]; $m = ($b -replace "[^a-zA-Z0-9]","").PadRight(3,"X").Substring(0,3).ToUpper()
     $bg = if ($Status) { "STATUS: $Status · SCORE: $Score" } else { "SURPRISE BRAND STUDIO · OFFLINE CONCEPT" }
@@ -1384,7 +1384,7 @@ function Invoke-domqbsCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     $openIt = $ArgsList -match "^(-|--)?open$"
     $raw = ($ArgsList | Where-Object { $_ -and $_ -notmatch "^-" } | Select-Object -First 1)
-    if (-not $raw) { $raw = "novapulse.de" }
+    if (-not $raw) { $raw = "beispielname.de" }
     $dom = $raw.TrimStart("@").ToLower(); if ($dom -notmatch "\.") { $dom = "$dom.de" }
     $outDir = Join-Path (Join-Path $env:USERPROFILE "_") "DomQuery"; if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
     $tsF = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"; $ver = Get-DomQVersion; $sd = $dom -replace "[^a-z0-9.-]","_"
@@ -1422,7 +1422,7 @@ function Invoke-domqmatrixCore {
     if ($names.Count -gt 8) { Write-Host ("❌ Maximal 8 Namen gleichzeitig erlaubt (übergeben: {0})." -f $names.Count) -ForegroundColor Red; return }
     if ($names.Count -eq 0) {
         Write-Host "Verwendung: domq-matrix <name1> <name2> [name3 ...] [-Tlds de,com,eu,io,ai] [-Social]"
-        Write-Host "Beispiel:   domq-matrix novapulse cloudwerk nexora -Social"
+        Write-Host "Beispiel:   domq-matrix beispielname musterdomain nexora -Social"
         return
     }
     $tlds = @($tldsRaw -split "," | ForEach-Object { $_.Trim().ToLower().TrimStart(".") } | Where-Object { $_ })

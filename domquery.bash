@@ -993,10 +993,10 @@ _domq_help_core() {
   printf "  1. ${c}domq-all${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-all beispielname.com beispielname.eu beispielname.ai${r}\n"
   printf "  2. ${c}domq-check${r} <name> [--social] [--typo] [--full]\n     Beispiel: ${y}domq-check beispielname --full${r}\n"
   printf "  3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n     Beispiel: ${y}domq-de beispielname beispiel.de${r}\n"
-  printf "  4. ${c}domq-expose${r} <domain1> [domain2] [domain3]\n     Beispiel: ${y}domq-expose novapulse.de novapulse.ai${r}\n"
+  printf "  4. ${c}domq-expose${r} <domain1> [domain2] [domain3]\n     Beispiel: ${y}domq-expose beispielname.de beispielname.ai${r}\n"
   printf "  5. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n     Beispiel: ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
   printf "  6. ${c}domq-market${r} <domain1.tld> [domain2 ...] [--open]\n     Beispiel: ${y}domq-market beispielname.de${r}\n"
-  printf "  7. ${c}domq-matrix${r} <name1> [name2..8] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds ...] [--social]\n     Beispiel: ${y}domq-matrix --eu-countries novapulse cloudwerk --social${r}\n"
+  printf "  7. ${c}domq-matrix${r} <name1> [name2..8] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds ...] [--social]\n     Beispiel: ${y}domq-matrix --eu-countries beispielname musterdomain --social${r}\n"
   printf "  8. ${c}domq-set${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach beispielname${r}\n"
   printf "\n${m}🛡️  -> Analyse & Sicherheit (8)${r}\n"
   printf "  9. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-dns domquery.de${r}\n"
@@ -1389,7 +1389,7 @@ _domq_release_core() {
     local sz=$(wc -c < "$tb" | tr -d " ")
     rm -f "$tb"
     if [ -n "$sha" ]; then
-      python3 -c 'import re,sys; p,v,s,z=sys.argv[1:5]; t=open(p).read(); t=re.sub(r"tags/v[0-9.]+\.tar\.gz",f"tags/v{v}.tar.gz",t); t=re.sub(r"sha256 \"[0-9a-f]+\"",f"sha256 \"{s}\"",t); t=re.sub(r"version \"[0-9.]+\"",f"version \"{v}\"",t); open(p,"w").write(t)' "$proj/Formula/mkit-domquery.rb" "$vnum" "$sha" "$sz"
+      python3 -c 'import re,sys; p,v,s,z=sys.argv[1:5]; t=open(p).read(); t=re.sub(r"tags/v[^\"\\s]+\.tar\.gz",f"tags/v{v}.tar.gz",t); t=re.sub(r"sha256\s+\"[^\"]+\"",f"sha256 \"{s}\"",t); t=re.sub(r"version\s+\"[^\"]+\"",f"version \"{v}\"",t); open(p,"w").write(t)' "$proj/Formula/mkit-domquery.rb" "$vnum" "$sha" "$sz"
       python3 -c 'import re,sys; p,v,s,z=sys.argv[1:5]; t=open(p).read(); t=re.sub(r"MKIT-DomQuery\s+\S+\s+v",f"MKIT-DomQuery {v} v",re.sub(r"(?m)^version\s+\S+",f"version             {v}",t)); t=re.sub(r"sha256\s+[0-9a-f]+",f"sha256  {s}",t); t=re.sub(r"size\s+[0-9]+",f"size    {z}",t); open(p,"w").write(t)' "$proj/packaging/macports/sysutils/mkit-domquery/Portfile" "$vnum" "$sha" "$sz"
       if [ -d "$HOME/Developer/homebrew-mkit-domquery/.git" ]; then
         cp "$proj/Formula/mkit-domquery.rb" "$HOME/Developer/homebrew-mkit-domquery/Formula/"
@@ -2067,7 +2067,7 @@ _domq_matrix_core() {
   done
   if [ ${#names[@]} -eq 0 ]; then
     echo "Verwendung: domq-matrix <name1> <name2> [name3 ...] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds de,com,eu,io,ai] [--social]"
-    echo "Beispiel:   domq-matrix novapulse cloudwerk nexora --social"
+    echo "Beispiel:   domq-matrix beispielname musterdomain nexora --social"
     return 1
   fi
   if [ ${#names[@]} -gt 8 ]; then
