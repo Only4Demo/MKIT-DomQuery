@@ -727,7 +727,7 @@ domq-export() {
     mkdir -p "$outdir"
     local outfile="$outdir/export_$(date +%Y-%m-%d_%H-%M-%S).$fmt"
     local raw
-    raw=$("$@" | tee /dev/tty)
+    if [ "${_DOMQ_NESTED:-0}" = "1" ]; then raw=$("$@"); else if [ "${_DOMQ_NESTED:-0}" = "1" ]; then raw=$("$@"); else raw=$("$@" | tee /dev/tty); fi; fi
     python3 - "$fmt" "$outfile" "$raw" "$cmd_str" << 'PYEOF'
 import sys, json, csv, re, html
 from datetime import datetime
@@ -2330,6 +2330,7 @@ mkit-live-file99.li
   echo "🎬 Live-Test abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen."
   echo "📄 Live-Protokoll: $_livelog"
   if [ "$fail" -gt 0 ]; then local _fl="" _fi; for _fi in "${failed_live[@]}"; do _fl="${_fl:+$_fl, }$_fi"; done; echo "❌ Fehlgeschlagene Live-Szenarien (${fail}): ${_fl}"; fi
+  [ "$_test_had_mon" -eq 1 ] && set -m 2>/dev/null || true
   [ "$fail" -eq 0 ] && return 0 || return 1
 }
 
@@ -2355,6 +2356,7 @@ local outdir="$HOME/_/DomQuery"
   echo "🧪 Starte MKIT-DomQuery Selbsttest (${ts} · Basis: ${base_name})..." | tee -a "$testlog"
   local ok=0 fail=0
 
+  local _test_had_mon=0; [[ "$-" == *m* ]] && { _test_had_mon=1; set +m 2>/dev/null || true; }
   local _t_idx=0 _t_total=37 _t_summary=()
   _run_t() {
     local label="$1"; shift
@@ -2362,10 +2364,9 @@ local outdir="$HOME/_/DomQuery"
     printf "\n▶ TEST: %s\n" "$label" >> "$testlog"
     local _tout _t0=$SECONDS _rc=0
     if [ "$_t_compact" -eq 1 ]; then
-      local _had_mon=0; [[ "$-" == *m* ]] && { _had_mon=1; set +m 2>/dev/null || true; }
       setopt localoptions no_monitor 2>/dev/null || true
       local _tf_out=$(mktemp)
-      ( _DOMQ_NESTED=1 "$@" >"$_tf_out" 2>&1 ) &
+      { _DOMQ_NESTED=1 "$@" >"$_tf_out" 2>&1 & } 2>/dev/null
       local _pid=$! _sp='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏' _si=0
       local _pct=$(( _t_idx * 100 / _t_total ))
       local _fill=$(( _pct / 10 ))
@@ -2376,7 +2377,6 @@ local outdir="$HOME/_/DomQuery"
         ((_si++)); sleep 0.12
       done
       wait "$_pid" 2>/dev/null || _rc=$?
-      [ "$_had_mon" -eq 1 ] && set -m 2>/dev/null || true
       _tout=$(cat "$_tf_out" 2>/dev/null); rm -f "$_tf_out"
       printf "\r${_DOMQ_SUB_PAD:-   }\033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_t_idx" "$_t_total" "$_bar" "$label"
     else
