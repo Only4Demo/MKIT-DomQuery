@@ -1357,7 +1357,7 @@ _domq_release_core() {
     rm -f "$tb"
     if [ -n "$sha" ]; then
       python3 -c 'import re,sys; p,v,s,z=sys.argv[1:5]; t=open(p).read(); t=re.sub(r"tags/v[0-9.]+\.tar\.gz",f"tags/v{v}.tar.gz",t); t=re.sub(r"sha256 \"[0-9a-f]+\"",f"sha256 \"{s}\"",t); t=re.sub(r"version \"[0-9.]+\"",f"version \"{v}\"",t); open(p,"w").write(t)' "$proj/Formula/mkit-domquery.rb" "$vnum" "$sha" "$sz"
-      python3 -c 'import re,sys; p,v,s,z=sys.argv[1:5]; t=open(p).read(); t=re.sub(r"MKIT-DomQuery [0-9.]+ v",f"MKIT-DomQuery {v} v",t); t=re.sub(r"sha256\s+[0-9a-f]+",f"sha256  {s}",t); t=re.sub(r"size\s+[0-9]+",f"size    {z}",t); open(p,"w").write(t)' "$proj/packaging/macports/sysutils/mkit-domquery/Portfile" "$vnum" "$sha" "$sz"
+      python3 -c 'import re,sys; p,v,s,z=sys.argv[1:5]; t=open(p).read(); t=re.sub(r"MKIT-DomQuery\s+\S+\s+v",f"MKIT-DomQuery {v} v",re.sub(r"(?m)^version\s+\S+",f"version             {v}",t)); t=re.sub(r"sha256\s+[0-9a-f]+",f"sha256  {s}",t); t=re.sub(r"size\s+[0-9]+",f"size    {z}",t); open(p,"w").write(t)' "$proj/packaging/macports/sysutils/mkit-domquery/Portfile" "$vnum" "$sha" "$sz"
       if [ -d "$HOME/Developer/homebrew-mkit-domquery/.git" ]; then
         cp "$proj/Formula/mkit-domquery.rb" "$HOME/Developer/homebrew-mkit-domquery/Formula/"
         (cd "$HOME/Developer/homebrew-mkit-domquery" && git add -A && git commit -m "Update formula to $ver" && git push) >/dev/null 2>&1 && echo "🍺 Homebrew-Tap aktualisiert ($ver)"
