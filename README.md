@@ -179,3 +179,8 @@ Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE))
 - **100 % Offline (ohne Netzwerk):** Generatoren (`domq-combo`, `domq-gen`, `domq-th`, `domq-typo`), Logs & Auswertungen (`domq-fav`, `domq-history`, `domq-stats`, `domq-diff`, `domq-ui`, `domq-help`, `domq-rollback`) sowie `domq-test --offline`.
 - **15-Min-RDAP-Cache (`--cache` / `--cache-clear`):** Beschleunigt wiederholte Checks (`domq-check`, `domq-de`, `domq-all`, `domq-set`, `domq-file`, `domq-matrix`, `domq-expose`, `domq-info`) und schont Rate-Limits auf **macOS**, **Unix** & **Windows**.
 - **Live-Verbindung nötig:** Echtzeit-Protokolle & externe Abfragen (`domq-dns`, `domq-ssl`, `domq-whois`, `domq-market`, `domq-social`, `domq-dpma`, `domq-price`, `domq-expire`, `domq-update`).
+
+
+## Transparenz, Green IT & Security
+
+- 📊 **[TRANSPARENZ.md](TRANSPARENZ.md)** – Green IT & Energiebilanz, ehrlicher KI-Einsatz (EU AI Act Art. 50), Technologie-Stack & Security-by-Design
