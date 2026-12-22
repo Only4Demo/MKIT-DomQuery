@@ -2545,7 +2545,7 @@ local outdir="$HOME/_/DomQuery"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
   if [ "$fail" -gt 0 ]; then local _ft="" _fi; for _fi in "${failed_tests[@]}"; do _ft="${_ft:+$_ft, }$_fi"; done; echo "❌ Fehlgeschlagene Tests (${fail}): ${_ft}" | tee -a "$testlog"; fi
   local tv="v2.9.2"; [[ -f "$HOME/.domquery/VERSION" ]] && tv="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-  echo "🌐 MKIT-DomQuery ${tv} · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" >> "$testlog"
+  echo "🌐 MKIT-DomQuery ${tv} · Abfrageergebnisse unter Vorbehalt!\n   (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" >> "$testlog"
   echo "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" >> "$testlog"
   _DOMQ_LAST_LOG="$testlog"
 }
@@ -2591,10 +2591,10 @@ _domq_footer() {
         printf "\033[0;90m📋 Protokoll-Vorschau (max. 20 Zeilen):\033[0m\n"
         head -n 20 "$_DOMQ_LAST_LOG"
         [ $(wc -l < "$_DOMQ_LAST_LOG") -gt 20 ] && printf "\033[0;90m... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)\033[0m\n"
-        printf "\033[0;90m📄 Protokoll: %s\n🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)\033[0m\n" "$_DOMQ_LAST_LOG" "$v"
+        printf "\033[0;90m📄 Protokoll: %s\n🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt!\n   (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)\033[0m\n" "$_DOMQ_LAST_LOG" "$v"
         printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     else
-        printf "\033[0;90m🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)\033[0m\n" "$v"
+        printf "\033[0;90m🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt!\n   (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)\033[0m\n" "$v"
         printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     fi
 }
@@ -2696,7 +2696,7 @@ PYJ
     if [ "$no_log" = false ] && [ -s "$logfile" ]; then
         local v="v2.9.2"
         [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-        printf "🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)\n" "$v" >> "$logfile"
+        printf "🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt!\n   (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)\n" "$v" >> "$logfile"
         printf "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\n" >> "$logfile"
         _DOMQ_LAST_LOG="$logfile"
     fi

@@ -1674,7 +1674,7 @@ function Invoke-domqtestCore {
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     if ($script:TestFail -gt 0) { Write-TestLog "❌ Fehlgeschlagene Tests ($($script:TestFail)): $($script:TestFailedNames -join ', ')" }
-    Add-Content -Path $testLog -Value "🌐 MKIT-DomQuery $(Get-DomQVersion) · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" -Encoding UTF8
+    Add-Content -Path $testLog -Value "🌐 MKIT-DomQuery $(Get-DomQVersion) · Abfrageergebnisse unter Vorbehalt!`n   (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" -Encoding UTF8
     Add-Content -Path $testLog -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
     $script:DomQLastLog = $testLog
 }
@@ -1719,7 +1719,7 @@ function Show-DomQFooter {
         $allLines = Get-Content -Path $script:DomQLastLog -Encoding UTF8; $allLines | Select-Object -First 20 | ForEach-Object { Write-Host $_ }; if ($allLines.Count -gt 20) { Write-Host "... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)" -ForegroundColor DarkGray }
         Write-Host "📄 Protokoll: $($script:DomQLastLog)" -ForegroundColor DarkGray
     }
-    Write-Host "🌐 MKIT-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" -ForegroundColor DarkGray
+    Write-Host "🌐 MKIT-DomQuery $v · Abfrageergebnisse unter Vorbehalt!`n   (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" -ForegroundColor DarkGray
     Write-Host "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -ForegroundColor DarkGray
 }
 
@@ -1770,7 +1770,7 @@ function Invoke-DomQRun {
     }
     if ($wroteLog) {
         $v = Get-DomQVersion
-        Add-Content -Path $logFile -Value "🌐 MKIT-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" -Encoding UTF8
+        Add-Content -Path $logFile -Value "🌐 MKIT-DomQuery $v · Abfrageergebnisse unter Vorbehalt!`n   (AI-unterstützte Software gem. EU AI Act Art. 50 · Kein Support / Ohne Gewähr)" -Encoding UTF8
         Add-Content -Path $logFile -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
         $script:DomQLastLog = $logFile
     }
