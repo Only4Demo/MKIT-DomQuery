@@ -9,7 +9,7 @@ Zentrale Installation unter `~/.domquery/` (bzw. `%USERPROFILE%\.domquery\`) mit
 
 Kompatibel mit:
 * **macOS:** Zsh (`/bin/zsh`), Apple-Bash 3.2 (`/bin/bash`), Homebrew (`brew`) & MacPorts (`port`)
-* **Linux:** Ubuntu, Debian, Linux Mint, Mageia & Kali Linux *(für `.eu` ggf. `sudo apt install whois`)*
+* **Linux:** Ubuntu, Debian, Linux Mint, Mageia, Kali Linux & ChromeOS (Crostini Linux) *(für `.eu` ggf. `sudo apt install whois`)*
 * **Windows:** PowerShell 5.1 & PowerShell 7+ (nativ ohne Zusatztools)
 
 ---
@@ -76,10 +76,10 @@ domq-update
 - **Standalone (falls das Toolkit nicht geladen ist):** `bash uninstall.sh` (macOS/Linux) bzw. `powershell -ExecutionPolicy Bypass -File uninstall.ps1` (Windows).
 
 <a id="befehlsuebersicht"></a>
-## 🛠 Befehlsübersicht nach Kategorien (34 Befehle)
+## 🛠 Befehlsübersicht nach Kategorien (35 Befehle)
 
 > **Schnellnavigation:**  
-> [🌐 Domain-Checks (9)](#kat-checks) · [🛡️ Analyse & Sicherheit (8)](#kat-analyse) · [🧬 Generator & Serien (3)](#kat-generator) · [👁️ Watchlist & Automation (4)](#kat-watchlist) · [⚙️ Verwaltung & System (10)](#kat-system)
+> [🌐 Domain-Checks (9)](#kat-checks) · [🛡️ Analyse & Sicherheit (8)](#kat-analyse) · [🧬 Generator & Serien (3)](#kat-generator) · [👁️ Watchlist & Automation (4)](#kat-watchlist) · [⚙️ Verwaltung & System (11)](#kat-system)
 
 ---
 
@@ -140,7 +140,7 @@ domq-update
 ---
 
 <a id="kat-system"></a>
-### ⚙️ Verwaltung & System (10)
+### ⚙️ Verwaltung & System (11)
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
@@ -150,10 +150,11 @@ domq-update
 | **28** | **`domq-rollback`** `[version]` | Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v4.32.6` |
 | **29** | **`domq-stats`** `[--export|--reset]` | Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
 | **30** | **`domq-test`** `[basisname|--live [befehl1 ...|--all]|--log]` | Führt den automatischen Selbsttest (37 Prüfungen) & Live-Tests aus | `domq-test mysamplename` |
-| **31** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 34 Befehle in 5 Kategorien) | `domq-ui` |
+| **31** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 35 Befehle in 5 Kategorien) | `domq-ui` |
 | **32** | **`domq-uninstall`** `[-Purge|--purge]` | Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
 | **33** | **`domq-update`** `[/pfad|--github|-Github]` | Aktualisiert das Toolkit vom NAS/lokalen Ordner oder GitHub (inkl. SHA256-Check) | `domq-update` |
 | **34** | **`domq-version`** | Zeigt die installierte Toolkit-Version an | `domq-version` |
+| **35** | **`domq-relax`** `[--game]` | ANSI-Blockgrafik-Screensaver (`▀▄█░▒▓`), TLD-Catcher & Domain-Stacker Block-Puzzle | `domq-relax --game` |
 
 ---
 
@@ -164,7 +165,7 @@ domq-update
 - **`--live`:** Erzwingt die Live-Statuszeile auch in nicht-interaktiven Umgebungen oder bei umgeleiteter Ausgabe.
 - **`--belegt` / `-Belegt`:** Blendet `BELEGT`-Meldungen in der Protokolldatei aus (im Terminal bleiben alle Meldungen sichtbar).
 - **`--nolog` / `-NoLog`:** Deaktiviert die automatische Datei-Protokollierung unter `~/_/DomQuery/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log`.
-- **Tab-Completion:** `domq-` + `Tab` gruppiert alle 34 Befehle übersichtlich nach den 5 Kategorien.
+- **Tab-Completion:** `domq-` + `Tab` gruppiert alle 35 Befehle übersichtlich nach den 5 Kategorien.
 
 
 ## 📄 Lizenz
