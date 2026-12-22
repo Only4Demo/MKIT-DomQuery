@@ -1599,7 +1599,7 @@ function Invoke-domqtestCore {
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
     $testLog = Join-Path $outDir "testlauf_test_${ts}.log"
     $script:TestOk = 0; $script:TestFail = 0; $script:TestFailedNames = [System.Collections.Generic.List[string]]::new()
-    $script:TestIdx = 0; $script:TestTotal = 38
+    $script:TestIdx = 0; $script:TestTotal = 41
     function Write-TestLog([string]$msg) { Write-Host $msg; Add-Content -Path $testLog -Value $msg -Encoding UTF8 }
     function Invoke-SingleTest([string]$Label, [scriptblock]$Sb) {
         $script:TestIdx++
@@ -1638,12 +1638,15 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-dns (-Audit)" { Invoke-domqdnsCore -Audit "$baseName.de" }
     Invoke-SingleTest "domq-dpma (mysamplename)" { Invoke-domqdpmaCore "mysamplename" }
     Invoke-SingleTest "domq-export (html & md)" { $out = domq-export html { Invoke-domqdeCore "$baseName.de" } 6>&1 | Out-String; if ($out -match 'Export gespeichert:\s*(.+)$') { $ef = $Matches[1].Trim(); if (Test-Path $ef) { Remove-Item $ef -Force -ErrorAction SilentlyContinue } } }
+    Invoke-SingleTest "domq-export (pdf)" { $out = domq-export pdf { Invoke-domqdeCore "$baseName.de" } 6>&1 | Out-String; if ($out -match 'Export gespeichert:\s*(.+)$') { $ef = $Matches[1].Trim(); $okPdf = (Test-Path $ef) -and ((Get-Item $ef).Length -gt 0); Remove-Item $ef -Force -ErrorAction SilentlyContinue; if (-not $okPdf) { throw "PDF nicht erzeugt" } } else { throw "Export-Pfad fehlt" } }
+    Invoke-SingleTest "domq-cache (15-Min-RDAP-Cache)" { domq-de "$baseName.de" -Cache -NoLog | Out-Null; domq-de "$baseName.de" -Cache -NoLog | Out-Null; if ($global:DomQCacheHits -lt 1) { throw "Kein Cache-Hit" } }
     Invoke-SingleTest "domq-expose (max. 3 Domains Sperre)" { $r = Invoke-domqexposeCore "a.de" "b.de" "c.de" "d.de" 6>&1 | Out-String; if ($r -notmatch "Maximal 3 Domains") { throw "3-Domains-Sperre fehlt" } }
     Invoke-SingleTest "domq-fav (add/list/del)" { Invoke-domqfavCore "add" "test-selfcheck-xyz.li"; Invoke-domqfavCore "list"; Invoke-domqfavCore "del" "test-selfcheck-xyz.li" }
     Invoke-SingleTest "domq-fav (watch)" { Invoke-domqfavCore "watch" }
     Invoke-SingleTest "domq-file (Temp-Liste)" { $tf = [System.IO.Path]::GetTempFileName(); Set-Content -Path $tf -Value @("$baseName.de", "beispiel.li") -Encoding UTF8; try { domq-file $tf -NoLog } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue } }
     Invoke-SingleTest "domq-gen (-Icao 4 2)" { Invoke-domqgenCore -Length 4 -Count 2 -Icao -Check }
     Invoke-SingleTest "domq-gen (-Word dom 3)" { Invoke-domqgenCore -Word "dom" -Count 3 -Check:$false }
+    Invoke-SingleTest "domq-gen (-En 5 3)" { $r = Invoke-domqgenCore -Length 5 -Count 3 -En 6>&1 | Out-String; if ([string]::IsNullOrWhiteSpace($r)) { throw "Keine -En Ausgabe" } }
     Invoke-SingleTest "domq-help" { Invoke-domqhelpCore | Out-Null }
     Invoke-SingleTest "domq-history" { Invoke-domqhistoryCore 5 }
     Invoke-SingleTest "domq-info ($baseName.de)" { Invoke-domqinfoCore "$baseName.de" }

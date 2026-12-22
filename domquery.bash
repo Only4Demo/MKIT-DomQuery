@@ -2454,7 +2454,7 @@ local outdir="$HOME/_/DomQuery"
   local ok=0 fail=0 failed_tests=()
 
   local _test_had_mon=0; [[ "$-" == *m* ]] && { _test_had_mon=1; set +m 2>/dev/null || true; }
-  local _t_idx=0 _t_total=38 _t_summary=()
+  local _t_idx=0 _t_total=41 _t_summary=()
   _run_t() {
     local label="$1"; shift
     ((_t_idx++))
@@ -2511,12 +2511,16 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-dns (--audit)" _domq_dns_core ${base_name}.de
   _run_t "domq-dpma (mysamplename)" _domq_dpma_core mysamplename
   _run_t "domq-export (html, md & pdf)" bash -c 'source "$HOME/.domquery/domquery.bash" >/dev/null 2>&1 || true; out=$(domq-export html domq-de "${1:-mysamplename}.de" </dev/null 2>&1); f=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
+  _run_t "domq-export (pdf)" bash -c 'source "$HOME/.domquery/domquery.bash" >/dev/null 2>&1 || true; out=$(domq-export pdf domq-de "${1:-mysamplename}.de" </dev/null 2>&1); f=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -s "$f" ] && rm -f "$f"' _ "${base_name}"
+  _domq_t_cache() { ( unset _DOMQ_NESTED; _domq_run _domq_de_core "${1:-mysamplename}.de" --cache --nolog >/dev/null 2>&1 || true; local _co; _co=$(_domq_run _domq_de_core "${1:-mysamplename}.de" --cache --nolog 2>&1 || true); [[ "$_co" == *"RDAP-Cache: 1 Treffer"* ]] ); }
+  _run_t "domq-cache (15-Min-RDAP-Cache)" _domq_t_cache "${base_name}"
   _run_t "domq-expose (max. 3 Domains Sperre)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; out=$(_domq_expose_core a.de b.de c.de d.de 2>&1 || true); [[ "$out" == *"Maximal 3 Domains"* ]]'
   _run_t "domq-fav (add/list/del)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-fav add test-selfcheck-xyz.li --nolog && domq-fav list --nolog && domq-fav del test-selfcheck-xyz.li --nolog'
   _run_t "domq-fav (watch)" _domq_fav_core watch
   _run_t "domq-file (Temp-Liste)" bash -c 'tf=$(mktemp); printf "m1k3-selfcheck-xyz99.pl\n" > "$tf"; source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-file "$tf" --nolog; rc=$?; rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; exit $rc'
   _run_t "domq-gen (--icao 4 2)" _domq_gen_core --icao 4 2 < /dev/null
   _run_t "domq-gen (--word dom 3)" _domq_gen_core --word dom 3
+  _run_t "domq-gen (--en 5 3)" bash -c 'source "$HOME/.domquery/domquery.bash" >/dev/null 2>&1 || true; out=$(_domq_gen_core --en 5 3 </dev/null 2>&1); [ -n "$out" ]'
   _run_t "domq-help" _domq_help_core
   _run_t "domq-history" _domq_history_core 5
   _run_t "domq-info (${base_name}.de)" _domq_info_core ${base_name}.de

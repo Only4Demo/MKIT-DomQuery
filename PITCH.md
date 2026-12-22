@@ -25,7 +25,7 @@
 
 ## Folie 4: Sicherheit, Integrität & Betrieb
 * **Kryptografisch verifiziert:** Jedes Release wird per `SHA256SUMS` signiert und beim Update (`domq-update`) automatisch geprüft.
-* **Selbsttest integriert:** `domq-test` prüft alle 38 Kernfunktionen vollautomatisch.
+* **Selbsttest integriert:** `domq-test` prüft alle 41 Kernfunktionen vollautomatisch.
 * **Nahtlose Updates:** Funktioniert sowohl aus GitHub als auch aus lokalen/NAS-Ordnern (inkl. Windows-UNC-Pfaden).
 
 ---
