@@ -2502,7 +2502,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-bdio (Marken-Entwurf / Brand Draft)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; out=$(_domq_bdio_core mysamplename.de 2>&1); rm -f "$HOME/_/DomQuery/branddraft_mysamplename."* 2>/dev/null; [[ "$out" == *"Marken-Entwurf / Brand Draft (domq-bdio)"* ]]'
   _run_t "domq-check (${base_name})" domq-check "${base_name}"
   _run_t "domq-check (--audit)" domq-check ${base_name}.de
-  _run_t "domq-combo (m1k3,demo + test.li)" _domq_combo_core "m1k3,demo" "test" "li"
+  _run_t "domq-combo (m1k3,demo + test.pl)" _domq_combo_core "m1k3,demo" "test" "pl"
   _run_t "domq-completion (34 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery.bash" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery.bash") -ge 31 ]]' 
   _run_t "domq-de (${base_name}.de)" _domq_de_core ${base_name}.de
   _run_t "domq-diff (${base_name}.de)" _domq_diff_core ${base_name}.de --reset

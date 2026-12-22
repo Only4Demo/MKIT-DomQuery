@@ -980,6 +980,7 @@ function Invoke-domqfavCore {
     param([string]$Action = "list", [Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     $dir = Join-Path $env:USERPROFILE ".domquery"; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     $favFile = Join-Path $dir "favorites.txt"; if (-not (Test-Path $favFile)) { New-Item -ItemType File -Path $favFile -Force | Out-Null }
+    $Domains = @($Domains | Where-Object { $_ -and $_ -notmatch "^-" })
     $stateFile = Join-Path $dir "favorites_state.json"
     switch ($Action.ToLower()) {
         "add" { if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-fav add <domain.tld> [...]"; return }
@@ -1517,15 +1518,20 @@ function Invoke-domqlivetestCore {
         $cmds | ForEach-Object { Write-Host "   • $_" }
         return
     }
-    $liveDom = "$liveDom"; $liveName = "$liveName"
+    $liveDom = "domquery.de"; $liveName = "domquery"
     if ($customTarget) {
         $cl = $customTarget.TrimStart("@").ToLower()
         if ($cl -match "\.") { $liveDom = $cl; $liveName = ($cl -split "\.")[0] } else { $liveName = $cl; $liveDom = "$cl.de" }
     }
     Write-Host "🎯 Live-Test-Ziel: $liveDom (Basisname: $liveName)" -ForegroundColor Cyan
     $ok = 0; $fail = 0; $failedLive = [System.Collections.Generic.List[string]]::new()
+    $lIdx = 0; $lTot = $targets.Count
     foreach ($c in $targets) {
-        Write-Host ""; Write-Host "🎬 LIVE-SZENARIO: $c" -ForegroundColor Cyan
+        $lIdx++
+        $fill = [int][math]::Floor($lIdx * 10 / $lTot)
+        $bar = ("█" * $fill) + ("░" * (10 - $fill))
+        if ($Compact) { Write-Host ("`r   ⏳ [{0:D2}/{1:D2}] {2} {3,-30}" -f $lIdx, $lTot, $bar, $c) -NoNewline -ForegroundColor Yellow }
+        else { Write-Host ""; Write-Host "🎬 LIVE-SZENARIO: $c" -ForegroundColor Cyan }
         try {
             $out = switch ($c) {
                 "domq-bdio"      { $r = Invoke-domqbdioCore "$liveDom" 6>&1 | Out-String; Remove-Item (Join-Path $HOME "_\DomQuery\branddraft_$liveName.*") -Force -ErrorAction SilentlyContinue; if ($r -notlike "*Marken-Entwurf / Brand Draft (domq-bdio)*") { throw "Brand Draft fehlt" }; $r }
@@ -1623,7 +1629,7 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-bdio (Marken-Entwurf / Brand Draft)" { $r = Invoke-domqbdioCore "mysamplename.de" 6>&1 | Out-String; Remove-Item (Join-Path $HOME "_\DomQuery\branddraft_mysamplename.*") -Force -ErrorAction SilentlyContinue; if ($r -notlike "*Marken-Entwurf / Brand Draft (domq-bdio)*") { throw "Brand Draft fehlt" } }
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
     Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
-    Invoke-SingleTest "domq-combo (m1k3,demo + test.li)" { Invoke-domqcomboCore "m1k3,demo" "test" "li" }
+    Invoke-SingleTest "domq-combo (m1k3,demo + test.pl)" { Invoke-domqcomboCore "m1k3,demo" "test" "pl" }
     Invoke-SingleTest "domq-completion (34 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/34" } }
     Invoke-SingleTest "domq-de ($baseName.de)" { Invoke-domqdeCore "$baseName.de" }
     Invoke-SingleTest "domq-diff ($baseName.de)" { domq-diff "$baseName.de" -Reset }
