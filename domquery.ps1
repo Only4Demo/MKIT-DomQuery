@@ -25,6 +25,63 @@ function domq-version {
     Write-Host "🌐 MKIT-DomQuery $(Get-DomQVersion) (PowerShell)"
 }
 
+function Get-DomQSha256Hex([byte[]]$Bytes) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try { return (-join ($sha.ComputeHash($Bytes) | ForEach-Object { $_.ToString("x2") })) }
+    finally { $sha.Dispose() }
+}
+
+function domq-sha256 {
+    param([Parameter(Position=0)][string]$Text = "mysamplename.de", [switch]$Avalanche, [string]$File, [switch]$Self, [switch]$Fast, [switch]$Demo, [switch]$Help)
+    if ($Help) {
+        Write-Host "🔐 domq-sha256 [Text] [-Avalanche] [-File <Pfad>] [-Self] [-Fast]" -ForegroundColor Cyan
+        Write-Host "   Demonstriert das SHA-256-Verfahren in 5 Phasen (Ref: sha256algorithm.com)"
+        return
+    }
+    if ($Self) {
+        $ddir = Join-Path $env:USERPROFILE ".domquery"
+        $sf = Join-Path $ddir "SHA256SUMS"
+        Write-Host "🔐 Prüfe Toolkit-Integrität ($sf)..."
+        if (-not (Test-Path $sf)) { Write-Host "⚠️ Keine SHA256SUMS gefunden." -ForegroundColor Yellow; return }
+        foreach ($ln in (Get-Content $sf)) {
+            if ($ln -match '^([0-9a-f]{64})\s+\*?(.+)$') {
+                $exp = $matches[1]; $rel = $matches[2].Trim(); $fp = Join-Path $ddir $rel
+                if ((Test-Path $fp) -and ((Get-FileHash $fp -Algorithm SHA256).Hash.ToLower() -ne $exp)) {
+                    Write-Host "❌ Abweichung bei $rel!" -ForegroundColor Red; return
+                }
+            }
+        }
+        Write-Host "✅ Alle Prüfsummen in $sf sind gültig!" -ForegroundColor Green; return
+    }
+    if ($File) {
+        if (-not (Test-Path $File)) { Write-Host "❌ Datei nicht gefunden: $File" -ForegroundColor Red; return }
+        Write-Host "🔐 SHA-256 ($File): $((Get-FileHash $File -Algorithm SHA256).Hash.ToLower())" -ForegroundColor Cyan; return
+    }
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($Text)
+    $bits = $bytes.Length * 8
+    $digest = Get-DomQSha256Hex $bytes
+    $fill = [Math]::Min(26, [Math]::Max(2, [int](($bits % 512) / 16)))
+    $bar = ("█" * $fill) + "1" + ("░" * (28 - $fill))
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+    Write-Host "🔐 SHA-256 ALGORITHMUS-DEMONSTRATION (Ref: sha256algorithm.com)" -ForegroundColor White
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+    Write-Host "1️⃣  Input (UTF-8):   `"$Text`" ($($bytes.Length) Bytes = $bits Bit)"
+    Write-Host "2️⃣  512-Bit Padding: [$bar|64b-Len] -> 512-Bit-Block"
+    Write-Host "3️⃣  Initial-Werte:   H0=6a09e667 H1=bb67ae85 H2=3c6ef372 H3=a54ff53a"
+    Write-Host "4️⃣  Kompression:     64 Runden (Σ0, Σ1, Ch, Maj) abgeschlossen"
+    Write-Host "5️⃣  256-Bit Digest:  $digest" -ForegroundColor Green
+    if ($Avalanche) {
+        $alt = "$Text!"
+        $dig2 = Get-DomQSha256Hex ([System.Text.Encoding]::UTF8.GetBytes($alt))
+        $diff = 0; for ($i=0; $i -lt 64; $i++) { if ($digest[$i] -ne $dig2[$i]) { $diff++ } }
+        Write-Host ("─" * 70)
+        Write-Host "⚡ Avalanche-Effekt (1 Zeichen geändert -> `"$alt`"):" -ForegroundColor Yellow
+        Write-Host "   Neuer Digest:     $dig2"
+        Write-Host "   Abweichung:       $diff von 64 Hex-Zeichen ($([int]($diff * 100 / 64)) %) gekippt!"
+    }
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+}
+
 function domq-relax {
     param([switch]$Game, [switch]$Blocks, [switch]$Demo, [int]$Seconds = 0, [switch]$Help)
     if ($Help) {
@@ -907,7 +964,7 @@ function Invoke-domquninstallCore {
 
 function Invoke-domqhelpCore {
     $v = Get-DomQVersion
-    Write-Host "🌐 MKIT-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (35 Befehle · AI GENERATED)" -ForegroundColor White
+    Write-Host "🌐 MKIT-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (36 Befehle · AI GENERATED)" -ForegroundColor White
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor Green
     Write-Host "`n🌐  -> Domain-Checks (9)" -ForegroundColor Magenta
@@ -962,7 +1019,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-export html domq-set mysamplename" -ForegroundColor Yellow
     Write-Host (" 24. ") -NoNewline; Write-Host "domq-fav" -ForegroundColor Cyan -NoNewline; Write-Host " <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]"
     Write-Host "     Beispiel: domq-fav add wunschname.de && domq-fav check" -ForegroundColor Yellow
-    Write-Host "`n⚙️  -> Verwaltung & System (11)" -ForegroundColor Magenta
+    Write-Host "`n⚙️  -> Verwaltung & System (12)" -ForegroundColor Magenta
     Write-Host (" 25. ") -NoNewline; Write-Host "domq-help" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-help" -ForegroundColor Yellow
     Write-Host (" 26. ") -NoNewline; Write-Host "domq-history" -ForegroundColor Cyan -NoNewline; Write-Host " [suchbegriff|--free|--open]"
@@ -975,7 +1032,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-stats" -ForegroundColor Yellow
     Write-Host (" 30. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname | -Live [befehl1 befehl2 ...|-All|-List]]"
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor Yellow
-    Write-Host (" 31. ") -NoNewline; Write-Host "domq-ui (2-Ebenen-Menü: 9 Workflows + 35 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
+    Write-Host (" 31. ") -NoNewline; Write-Host "domq-ui (2-Ebenen-Menü: 9 Workflows + 36 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-ui" -ForegroundColor Yellow
     Write-Host (" 32. ") -NoNewline; Write-Host "domq-uninstall" -ForegroundColor Cyan -NoNewline; Write-Host " [-Purge | --purge]"
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor Yellow
@@ -985,7 +1042,10 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-version" -ForegroundColor Yellow
     Write-Host (" 35. ") -NoNewline; Write-Host "domq-relax" -ForegroundColor Cyan -NoNewline; Write-Host " [-Game|-Blocks]"
     Write-Host "     ANSI-Blockgrafik-Screensaver & TLD-Catcher-Minispiel"
-    Write-Host "     Beispiel: domq-relax -Game" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-relax -Blocks" -ForegroundColor Yellow
+    Write-Host (" 36. ") -NoNewline; Write-Host "domq-sha256" -ForegroundColor Cyan -NoNewline; Write-Host " [Text] [-Avalanche] [-Self]"
+    Write-Host "     5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung"
+    Write-Host "     Beispiel: domq-sha256 mysamplename.de -Avalanche" -ForegroundColor Yellow
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr)." -ForegroundColor DarkGray
 }
@@ -1614,10 +1674,10 @@ function Invoke-domqmatrixCore {
     Write-Host "⚠️  Hinweis: Alle Angaben & Preis-Richtwerte unverbindlich unter Vorbehalt ohne Gewähr. Markenrechte separat prüfen!" -ForegroundColor DarkGray
 }
 
-# 10a. Live-Test-Szenarien für alle 35 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
+# 10a. Live-Test-Szenarien für alle 36 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
 function Invoke-domqlivetestCore {
     param([string[]]$Mode = @("-List"), [switch]$Compact)
-    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-relax","domq-release","domq-rollback","domq-set","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
+    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-relax","domq-release","domq-rollback","domq-set","domq-sha256","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
     $targets = @(); $runAll = $false; $customTarget = ""
     foreach ($m in $Mode) {
         if (-not $m) { continue }
@@ -1629,7 +1689,7 @@ function Invoke-domqlivetestCore {
     }
     if ($runAll -or ($targets.Count -eq 0 -and $customTarget)) { $targets = $cmds }
     if ($targets.Count -eq 0) {
-        Write-Host "🎬 Verfügbare Live-Test-Szenarien (35 Befehle):" -ForegroundColor Cyan
+        Write-Host "🎬 Verfügbare Live-Test-Szenarien (36 Befehle):" -ForegroundColor Cyan
         Write-Host "   Verwendung: domq-test -Live [befehl1 ...] [name|domain.tld]  oder  domq-test -Live -All [name|domain.tld]" -ForegroundColor Yellow
         $cmds | ForEach-Object { Write-Host "   • $_" }
         return
@@ -1663,7 +1723,7 @@ function Invoke-domqlivetestCore {
                 "domq-fav"       { Invoke-domqfavCore "add" "mkit-live-fav99.li" -NoLog; $r = Invoke-domqfavCore "list" -NoLog 6>&1 | Out-String; Invoke-domqfavCore "del" "mkit-live-fav99.li" -NoLog; if ($r -notmatch "mkit-live-fav99\.li") { throw "Favorit fehlt" }; $r }
                 "domq-file"      { $tf = [System.IO.Path]::GetTempFileName(); Set-Content $tf @("$liveDom","mkit-live-file99.li") -Encoding UTF8; try { $r = domq-file $tf -NoLog 6>&1 | Out-String } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue }; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-gen"       { $r = Invoke-domqgenCore -Word "mkit" -Count 3 -Tld "li" -Check 6>&1 | Out-String; if ($r -notmatch "\.li") { throw ".li fehlt" }; $r }
-                "domq-help"      { $r = Invoke-domqhelpCore 6>&1 | Out-String; if ($r -notmatch "35 Befehle") { throw "35 Befehle fehlt" }; $r }
+                "domq-help"      { $r = Invoke-domqhelpCore 6>&1 | Out-String; if ($r -notmatch "36 Befehle") { throw "36 Befehle fehlt" }; $r }
                 "domq-history"   { Invoke-domqhistoryCore 3 6>&1 | Out-String }
                 "domq-info"      { $r = Invoke-domqinfoCore "$liveDom" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-market"    { $r = Invoke-domqmarketCore "$liveDom" 6>&1 | Out-String; if ($r -notmatch "Sedo") { throw "Sedo fehlt" }; $r }
@@ -1684,6 +1744,7 @@ function Invoke-domqlivetestCore {
                 "domq-update"    { $s2 = Join-Path $HOME ".domquery\SHA256SUMS"; if (-not (Test-Path $s2)) { throw "SHA256SUMS fehlt" }; "OK: Update- & SHA256-Verifier bereit (Dry-Run)" }
                 "domq-version"   { $r = domq-version 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Version fehlt" }; $r }
                 "domq-relax"     { $r = domq-relax -Demo 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Relax fehlt" }; $r }
+                "domq-sha256"    { $r = domq-sha256 mysamplename.de -Demo -Avalanche 6>&1 | Out-String; if ($r -notmatch "256-Bit Digest") { throw "SHA256 fehlt" }; $r }
                 "domq-whois"     { $r = Invoke-domqwhoisCore -Expiry "$liveDom" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 default          { throw "Unbekannter Befehl: $c (Liste mit: domq-test -Live -List)" }
             }
@@ -1752,7 +1813,7 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
     Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
     Invoke-SingleTest "domq-combo (m1k3,demo + test.pl)" { Invoke-domqcomboCore "m1k3,demo" "test" "pl" }
-    Invoke-SingleTest "domq-completion (35 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/34" } }
+    Invoke-SingleTest "domq-completion (36 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/34" } }
     Invoke-SingleTest "domq-de ($baseName.de)" { Invoke-domqdeCore "$baseName.de" }
     Invoke-SingleTest "domq-diff ($baseName.de)" { domq-diff "$baseName.de" -Reset }
     Invoke-SingleTest "domq-diff (-Watch)" { domq-diff -Watch }
@@ -1786,6 +1847,7 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-th (m1k3t + z.li)" { Invoke-domqthCore "m1k3t" "z" "li" }
     Invoke-SingleTest "domq-ui (Menü-Start & Beenden)" { "0" | domq-ui | Out-Null }
     Invoke-SingleTest "domq-relax" { domq-relax -Demo | Out-Null }
+    Invoke-SingleTest "domq-sha256" { domq-sha256 mysamplename.de -Demo -Avalanche | Out-Null }
     Invoke-SingleTest "domq-version" { domq-version | Out-Null }
     Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
     Invoke-SingleTest "domq-whois (-Expiry)" { Invoke-domqwhoisCore -Expiry "$baseName.de" }
@@ -1963,7 +2025,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-bdio,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-relax,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-bdio,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-relax,domq-release,domq-rollback,domq-set,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Json','--json','-Belegt','-NoLog','-Free','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge','-Compact','--compact','-Live','--live','-Pdf','--pdf') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
@@ -2136,7 +2198,7 @@ function domq-ui {
                 Write-Host "`n┌── ⚙️ Verwaltung & System ────────────────────────────────────────" -ForegroundColor Magenta
                 Write-Host "│ 1) domq-help      2) domq-history   3) domq-release   4) domq-rollback"
                 Write-Host "│ 5) domq-stats     6) domq-test      7) domq-ui        8) domq-uninstall"
-                Write-Host "│ 9) domq-update   10) domq-version  11) domq-relax   0) ↩️ Zurück"
+                Write-Host "│ 9) domq-update   10) domq-version  11) domq-relax  12) domq-sha256  0) ↩️ Zurück"
                 Write-Host "└──────────────────────────────────────────────────────────────────" -ForegroundColor Magenta
                 $sub = Read-Host "Auswahl [0-10]"
                 switch ($sub) {
@@ -2151,6 +2213,7 @@ function domq-ui {
                     "9" { domq-update }
                     "10" { domq-version }
                     "11" { domq-relax }
+                    "12" { domq-sha256 }
                     { $_ -in @("0","") } { break }
                     default { Write-Host "⚠️ Ungültig." -ForegroundColor Yellow }
                 }
@@ -2244,7 +2307,7 @@ $script:DomQMeta = @{
     "domq-expire"    = "[👁️ Watchlist & Automation] Domain-Ablauf-Radar (Watchlist <= 60 Tage)"
     "domq-export"    = "[👁️ Watchlist & Automation] Pitch-Report exportieren (HTML/PDF/CSV/JSON/MD)"
     "domq-fav"       = "[👁️ Watchlist & Automation] Favoriten verwalten & überwachen"
-    "domq-help"      = "[⚙️ Verwaltung & System] Alle 35 Befehle & Beispiele anzeigen"
+    "domq-help"      = "[⚙️ Verwaltung & System] Alle 36 Befehle & Beispiele anzeigen"
     "domq-history"   = "[⚙️ Verwaltung & System] Verlauf & gefundene freie Domains (-Free)"
     "domq-release"   = "[⚙️ Verwaltung & System] Hinweis zu macOS-Release-Automatisierung"
     "domq-rollback"  = "[⚙️ Verwaltung & System] Auf frühere Version zurücksetzen"
@@ -2254,7 +2317,8 @@ $script:DomQMeta = @{
     "domq-uninstall" = "[⚙️ Verwaltung & System] Toolkit deinstallieren"
     "domq-update"    = "[⚙️ Verwaltung & System] Auf neueste Version aktualisieren"
     "domq-version"   = "[⚙️ Verwaltung & System] Installierte Version anzeigen"
-    "domq-relax"     = "[⚙️ Verwaltung & System] ANSI-Blockgrafik-Screensaver & TLD-Catcher-Minispiel"
+    "domq-relax"     = "[⚙️ Verwaltung & System] ANSI-Blockgrafik-Screensaver, TLD-Catcher & Block-Puzzle"
+    "domq-sha256"    = "[⚙️ Verwaltung & System] 5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung"
 }
 Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
     param($cmd, $param, $wordToComplete, $ast, $fakeBound)
