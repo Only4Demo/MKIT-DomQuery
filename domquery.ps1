@@ -1501,7 +1501,7 @@ function Invoke-domqmatrixCore {
 # 10a. Live-Test-Szenarien für alle 34 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
 function Invoke-domqlivetestCore {
     param([string[]]$Mode = @("-List"), [switch]$Compact)
-    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-release","domq-rollback","domq-set","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
+    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-release","domq-rollback","domq-set","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
     $targets = @(); $runAll = $false; $customTarget = ""
     foreach ($m in $Mode) {
         if (-not $m) { continue }
@@ -1560,8 +1560,8 @@ function Invoke-domqlivetestCore {
                 "domq-social"    { $r = Invoke-domqsocialCore "$liveName" 6>&1 | Out-String; if ($r -notmatch "GitHub") { throw "GitHub fehlt" }; $r }
                 "domq-ssl"       { $r = Invoke-domqsslCore -Audit "$liveDom" 6>&1 | Out-String; if ($r -notmatch "TLS|SSL") { throw "SSL fehlt" }; $r }
                 "domq-stats"     { Invoke-domqstatsCore 6>&1 | Out-String }
-                "domq-test"      { $r = Invoke-domqdeCore "$liveDom" 6>&1 | Out-String; "$r`nOK: Selbsttest-Engine aktiv (34 Checks)" }
-                "domq-th"        { $r = Invoke-domqthCore "$liveName" "9" "li" -All 6>&1 | Out-String; if ($r -notmatch "mkitx9\.li") { throw "${liveName}9.li fehlt" }; $r }
+                "domq-test"      { $r = Invoke-domqdeCore "$liveDom" 6>&1 | Out-String; "$r`nOK: Selbsttest-Engine aktiv (41 Checks)" }
+                "domq-th"        { $r = Invoke-domqthCore "$liveName" "9" "pl" -All 6>&1 | Out-String; if ($r -notmatch "${liveName}9\.pl") { throw "${liveName}9.pl fehlt" }; $r }
                 "domq-typo"      { $r = Invoke-domqtypoCore "$liveDom" -Limit 3 6>&1 | Out-String; if ($r -notmatch "$liveName") { throw "domquery fehlt" }; $r }
                 "domq-ui"        { $r = ("0" | domq-ui) 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "UI-Header fehlt" }; $r }
                 "domq-uninstall" { if (-not (Get-Command domq-uninstall -ErrorAction SilentlyContinue)) { throw "domq-uninstall fehlt" }; "OK: Uninstall-Skript geprüft (Dry-Run)" }
