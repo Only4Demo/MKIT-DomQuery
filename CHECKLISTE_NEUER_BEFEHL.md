@@ -2,6 +2,19 @@
 
 Diese Checkliste stellt sicher, dass jeder neue öffentliche CLI-Befehl vollständig über alle Shells, Selbsttests, Dokumentationen und Web-Showcases hinweg integriert wird (ausgenommen ausdrücklich interne/versteckte Spezialbefehle).
 
+## Visueller Integrations-Pfad (auf einen Blick)
+
+```text
+  [1. Core-Code]           [2. UI & Tab-Completion]       [3. Qualitätssicherung]
+  domquery.zsh       ──►   domq-help & domq-ui      ──►   domq-test (41/41 Offline)
+  build.py (Bash)          _domq_zsh_args / compdef       domq-test --live (34/34)
+  domquery.ps1             Register-ArgumentCompleter            │
+                                                                 ▼
+  [6. Deployment]          [5. Web-Showcase]              [4. Doku & Build]
+  git push & Release ◄──   index.html / konfigurator ◄──  build.py (SHA256SUMS)
+  ./deploy.sh domquery     domq.html (34 Live-Demos)      README.md & SHOWCASE.md
+```
+
 ## 1. Core-Implementierung (alle 3 Shells)
 - [ ] `domquery.zsh`: Kernfunktion `_domq_<befehl>_core` und Wrapper `domq-<befehl>()` implementiert
 - [ ] `build.py`: Generierung von `domquery.bash` und `domquery_linux.bash` geprüft (`zsh -n` / `bash -n`)
