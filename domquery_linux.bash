@@ -505,6 +505,178 @@ domq-version() {
     echo "🌐 MKIT-DomQuery $v"
 }
 
+domq-relax() {
+  local mode="saver" max_sec=0
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --game|-g) mode="game"; shift ;;
+      --blocks|-b) mode="blocks"; shift ;;
+      --demo) max_sec=1; shift ;;
+      --seconds|-s) max_sec="${2:-5}"; shift 2 ;;
+      --help|-h)
+        echo "🎮 domq-relax [--game] [--blocks] [--demo] [--seconds <n>]"
+        echo "   Standard:  ANSI-Blockgrafik-Screensaver (▀▄█░▒▓) · Beenden mit 'q'"
+        echo "   --game:    TLD-Catcher (←/→ oder a/d, entspanntes Tempo)"
+        echo "   --blocks:  Domain-Stacker Block-Puzzle (←/→ bewegen, ↑/w drehen, ↓/s fallen)"
+        return 0 ;;
+      *) shift ;;
+    esac
+  done
+  local _prev_trap="$(trap -p INT TERM)" _prev_stty="$(stty -g 2>/dev/null || true)"
+  printf '\033[?25l'; [[ -t 0 ]] && stty -echo 2>/dev/null || true
+  trap '[[ -n "$_prev_stty" ]] && stty "$_prev_stty" 2>/dev/null || true; printf "\033[?25h\033[0m\n"; eval "${_prev_trap:-trap - INT TERM}"; return 0' INT TERM
+  local cols=${COLUMNS:-$(tput cols 2>/dev/null || echo 76)}
+  (( cols > 84 )) && cols=84; (( cols < 44 )) && cols=44
+  local w=$((cols - 4))
+  local blocks=(" " "▁" "▂" "▃" "▄" "▅" "▆" "▇" "█")
+  local tlds=(".de" ".ai" ".io" ".com" ".eu" ".dev" ".app" ".tech")
+  local frame=0 start_ts=$SECONDS score=0 lives=3 ship=$((w / 2)) tick=0
+  local tx=$(( (RANDOM % (w - 10)) + 2 )) ty=1 tkind=0 tlbl=".de FREI"
+  local bw=12 bh=14 board=() r c
+  for ((r=0; r<bh; r++)); do board+=("............"); done
+  local shapes=("0000111100000000" "0110011000000000" "0100111000000000" "1000111000000000" "0010111000000000" "0110110000000000" "1100011000000000")
+  local cur_s="${shapes[$(( (RANDOM % 7) + 1 ))]}" px=4 py=0
+  [[ $max_sec -eq 0 ]] && printf '\033[2J'
+
+  _b_ok() {
+    local nx=$1 ny=$2 sh=$3 rr cc gx gy row
+    for ((rr=0; rr<4; rr++)); do
+      for ((cc=0; cc<4; cc++)); do
+        [[ "${sh:$((rr*4+cc)):1}" != "1" ]] && continue
+        gx=$((nx + cc)); gy=$((ny + rr))
+        (( gx < 0 || gx >= bw || gy >= bh )) && return 1
+        if (( gy >= 0 )); then
+          row="${board[$((gy+1))]}"
+          [[ "${row:$gx:1}" == "#" ]] && return 1
+        fi
+      done
+    done
+    return 0
+  }
+
+  _b_rot() {
+    local sh=$1 out="" rr cc
+    for ((cc=0; cc<4; cc++)); do
+      for ((rr=3; rr>=0; rr--)); do
+        out+="${sh:$((rr*4+cc)):1}"
+      done
+    done
+    echo "$out"
+  }
+
+  while true; do
+    ((frame++)); ((tick++))
+    if [[ "$mode" == "saver" ]]; then
+      local line="" i idx col_code
+      for ((i=0; i<w; i++)); do
+        idx=$(( ( (i * 3 + frame * 2) % 16 ) )); (( idx > 8 )) && idx=$((16 - idx))
+        col_code=$(( 32 + ((i + frame) % 5) ))
+        line+=$'\033[1;'"${col_code}m${blocks[$((idx+1))]}"
+      done
+      local badge="${tlds[$(( ((frame / 4) % ${#tlds[@]}) + 1 ))]}"
+      local top_bar="$(printf '═%.0s' $(seq 1 $((w+2))))"
+      local h_txt="MKIT-DomQuery Relax | ANSI-Pulse [Fokus: ${badge}] (q = Ende)"
+      local f_txt="Blockgrafik Frame #${frame} | Zero-Runtime | EU AI Act Art. 50"
+      [[ $max_sec -eq 0 ]] && printf '\033[H'
+      printf '\033[1;36m╔%s╗\033[0m\n' "$top_bar"
+      printf '\033[1;36m║\033[0m \033[1;37m%-*s\033[0m \033[1;36m║\033[0m\n' "$w" "$h_txt"
+      printf '\033[1;36m║\033[0m %b\033[0m \033[1;36m║\033[0m\n' "$line"
+      printf '\033[1;36m║\033[0m \033[0;90m%-*s\033[0m \033[1;36m║\033[0m\n' "$w" "$f_txt"
+      printf '\033[1;36m╚%s╝\033[0m\n' "$top_bar"
+    elif [[ "$mode" == "game" ]]; then
+      if (( tick % 5 == 0 )); then
+        ((ty++))
+        if (( ty >= 9 )); then
+          if (( tx >= ship - 5 && tx <= ship + 5 )); then
+            if (( tkind == 0 )); then ((score+=10)); else ((lives--)); fi
+          fi
+          ty=1; tx=$(( (RANDOM % (w - 10)) + 2 )); tkind=$((RANDOM % 3))
+          if (( tkind == 0 )); then tlbl="${tlds[$(( (RANDOM % ${#tlds[@]}) + 1 ))]} FREI"; else tlbl="BELEGT"; fi
+        fi
+      fi
+      printf '\033[H\033[1;35m🎮 TLD-CATCHER\033[0m · Punkte: \033[1;32m%d\033[0m · Leben: \033[1;31m%d\033[0m · [←/→ oder a/d, q = Ende]   \n' "$score" "$lives"
+      for ((r=1; r<=9; r++)); do
+        if (( r == ty )); then
+          local c_obj='\033[1;32m'; (( tkind != 0 )) && c_obj='\033[1;31m'
+          printf '│%*s%b%s\033[0m%*s│\n' "$tx" "" "$c_obj" "$tlbl" "$((w - tx - ${#tlbl}))" ""
+        elif (( r == 9 )); then
+          printf '│%*s\033[1;36m▀███▀\033[0m%*s│\n' "$((ship-2))" "" "$((w - ship - 3))" ""
+        else
+          printf '│%*s│\n' "$w" ""
+        fi
+      done
+      (( lives <= 0 )) && { printf '\n🏁 Game Over! Endstand: %d Punkte\n' "$score"; break; }
+    else
+      if (( tick % 6 == 0 )); then
+        if _b_ok "$px" "$((py+1))" "$cur_s"; then
+          ((py++))
+        else
+          for ((rr=0; rr<4; rr++)); do
+            for ((cc=0; cc<4; cc++)); do
+              [[ "${cur_s:$((rr*4+cc)):1}" != "1" ]] && continue
+              local gy=$((py+rr)) gx=$((px+cc))
+              if (( gy >= 0 && gy < bh )); then
+                local row="${board[$((gy+1))]}"
+                board[$((gy+1))]="${row:0:$gx}#${row:$((gx+1))}"
+              fi
+            done
+          done
+          local nb=()
+          for ((r=1; r<=bh; r++)); do
+            if [[ "${board[$r]}" == "############" ]]; then ((score+=100)); else nb+=("${board[$r]}"); fi
+          done
+          while (( ${#nb[@]} < bh )); do nb=("............" "${nb[@]}"); done
+          board=("${nb[@]}")
+          cur_s="${shapes[$(( (RANDOM % 7) + 1 ))]}"; px=4; py=0
+          if ! _b_ok "$px" "$py" "$cur_s"; then printf '\n🏁 Stack voll! Endstand: %d Punkte\n' "$score"; break; fi
+        fi
+      fi
+      printf '\033[H\033[1;36m[::] DOMAIN-STACKER BLOCK-PUZZLE\033[0m · Punkte: \033[1;32m%d\033[0m · [←/→/↑/↓ oder WASD, q = Ende]   \n' "$score"
+      printf '╔════════════════════════╗\n'
+      for ((r=0; r<bh; r++)); do
+        local row="${board[$((r+1))]}" out_r="║"
+        for ((c=0; c<bw; c++)); do
+          local cell="${row:$c:1}" pr=$((r-py)) pc=$((c-px))
+          if (( pr >= 0 && pr < 4 && pc >= 0 && pc < 4 )) && [[ "${cur_s:$((pr*4+pc)):1}" == "1" ]]; then
+            out_r+=$'\033[1;33m██\033[0m'
+          elif [[ "$cell" == "#" ]]; then
+            out_r+=$'\033[1;36m██\033[0m'
+          else
+            out_r+=" ·"
+          fi
+        done
+        printf '%b║\n' "$out_r"
+      done
+      printf '╚════════════════════════╝\n'
+    fi
+    if (( max_sec > 0 && (SECONDS - start_ts) >= max_sec )); then break; fi
+    local key="" seq=""
+    if [[ -n "$ZSH_VERSION" ]]; then
+      read -r -k 1 -t 0.07 key 2>/dev/null || true
+      if [[ "$key" == $'\e' ]]; then read -r -k 2 -t 0.02 seq 2>/dev/null || true; key+="$seq"; fi
+    else
+      read -r -n 1 -t 0.07 key 2>/dev/null || true
+      if [[ "$key" == $'\e' ]]; then read -r -n 2 -t 0.02 seq 2>/dev/null || true; key+="$seq"; fi
+    fi
+    case "$key" in
+      q|Q) break ;;
+      a|A|$'\e[D')
+        if [[ "$mode" == "game" ]]; then (( ship > 3 )) && ((ship-=4))
+        elif [[ "$mode" == "blocks" ]] && _b_ok "$((px-1))" "$py" "$cur_s"; then ((px--)); fi ;;
+      d|D|$'\e[C')
+        if [[ "$mode" == "game" ]]; then (( ship < w - 5 )) && ((ship+=4))
+        elif [[ "$mode" == "blocks" ]] && _b_ok "$((px+1))" "$py" "$cur_s"; then ((px++)); fi ;;
+      w|W|$'\e[A')
+        if [[ "$mode" == "blocks" ]]; then local rot="$(_b_rot "$cur_s")"; _b_ok "$px" "$py" "$rot" && cur_s="$rot"; fi ;;
+      s|S|$'\e[B')
+        if [[ "$mode" == "blocks" ]] && _b_ok "$px" "$((py+1))" "$cur_s"; then ((py++)); fi ;;
+    esac
+  done
+  [[ -n "$_prev_stty" ]] && stty "$_prev_stty" 2>/dev/null || true
+  printf '\033[?25h\033[0m\n'
+  eval "${_prev_trap:-trap - INT TERM}"
+}
+
 
 
 
@@ -983,7 +1155,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ MKIT-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-bdio domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-bdio domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-relax domq-release domq-rollback domq-set domq-test domq-th domq-relax domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -992,7 +1164,7 @@ _domq_help_core() {
   local c="\033[1;36m" y="\033[0;33m" g="\033[1;32m" b="\033[1;34m" m="\033[1;35m" r="\033[0m"
   local v="v4.23.0"
   [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-  printf "${b}🌐 MKIT-DomQuery (${v}) – BEFEHLE NACH KATEGORIEN (34 Befehle · AI GENERATED)${r}\n"
+  printf "${b}🌐 MKIT-DomQuery (${v}) – BEFEHLE NACH KATEGORIEN (35 Befehle · AI GENERATED)${r}\n"
   echo "======================================================================"
   printf "Globale Flags: ${g}--belegt${r} · ${g}--nolog${r} · ${g}--json${r} · ${g}--compact${r} (einzeiliger Fortschritt) · ${g}--live${r}\n"
   printf "\n${m}🌐  -> Domain-Checks (9)${r}\n"
@@ -1030,10 +1202,11 @@ _domq_help_core() {
   printf " 28. ${c}domq-rollback${r} [version]\n     Beispiel: ${y}domq-rollback v3.9.1${r}\n"
   printf " 29. ${c}domq-stats${r} [--export|--reset]\n     Beispiel: ${y}domq-stats${r}\n"
   printf " 30. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
-  printf " 31. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 34 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 34 Befehle nach 5 Kategorien gruppiert an.\n"
+  printf " 31. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 35 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 35 Befehle nach 5 Kategorien gruppiert an.\n"
   printf " 32. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
   printf " 33. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
   printf " 34. ${c}domq-version${r}\n     Beispiel: ${y}domq-version${r}\n"
+  printf " 35. ${c}domq-relax${r} [--game|--blocks]\n     ANSI-Blockgrafik-Screensaver & TLD-Catcher-Minispiel\n     Beispiel: ${y}domq-relax --game${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr).${r}\n"
 }
@@ -2264,7 +2437,7 @@ PYMATRIX
   [ "$any_free" -eq 1 ] && return 0 || return 1
 }
 
-# 10a. Live-Test-Szenarien für alle 34 Befehle (domq-test --live [befehl1 befehl2 ...|--all|--list])
+# 10a. Live-Test-Szenarien für alle 35 Befehle (domq-test --live [befehl1 befehl2 ...|--all|--list])
 _domq_live_test_core() {
   local live_compact="${_DOMQ_LIVE_COMPACT:-0}" _lt_clean=() _lta
   for _lta in "$@"; do
@@ -2274,9 +2447,9 @@ _domq_live_test_core() {
   local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
   local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
-  local cmds=(domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  local cmds=(domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-relax domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--help" || "$1" == "-h" || "$1" == "--list" || "$1" == "list" ]]; then
-    echo "🎬 Verfügbare Live-Test-Szenarien (34 Befehle):"
+    echo "🎬 Verfügbare Live-Test-Szenarien (35 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
     printf "   • %s
 " "${cmds[@]}"
@@ -2304,7 +2477,7 @@ _domq_live_test_core() {
     targets=("${cmds[@]}")
   fi
   if [ ${#targets[@]} -eq 0 ]; then
-    echo "🎬 Verfügbare Live-Test-Szenarien (34 Befehle):"
+    echo "🎬 Verfügbare Live-Test-Szenarien (35 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
     printf "   • %s
 " "${cmds[@]}"
@@ -2369,7 +2542,7 @@ _domq_live_test_core() {
 mkit-live-file99.li
 " "$live_dom" > "$tf"; out=$(_domq_file_core "$tf" --nolog 2>&1); rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; [[ "$out" == *"$live_dom"* ]] ;;
       domq-gen)       out=$(_domq_gen_core --word "$live_name" 3 li --check 2>&1) && [[ "$out" == *".li"* ]] ;;
-      domq-help)      out=$(_domq_help_core 2>&1) && [[ "$out" == *"34 Befehle"* ]] ;;
+      domq-help)      out=$(_domq_help_core 2>&1) && [[ "$out" == *"35 Befehle"* ]] ;;
       domq-history)   out=$(_domq_history_core 3 2>&1); [ $? -eq 0 ] ;;
       domq-info)      out=$(_domq_info_core "$live_dom" 2>&1) && [[ "$out" == *"RDAP"* || "$out" == *"$live_dom"* ]] ;;
       domq-market)    out=$(_domq_market_core "$live_dom" 2>&1) && [[ "$out" == *"Sedo"* && "$out" == *"Nicsell"* ]] ;;
@@ -2389,6 +2562,7 @@ mkit-live-file99.li
       domq-uninstall) out=$(declare -f domq-uninstall >/dev/null && echo "OK: Uninstall-Skript geprüft (Dry-Run)") ;;
       domq-update)    out=$([ -s "$HOME/.domquery/SHA256SUMS" ] && echo "OK: Update- & SHA256-Verifier bereit (Dry-Run)") ;;
       domq-version)   out=$(domq-version 2>&1) && [[ "$out" == *"MKIT-DomQuery"* ]] ;;
+      domq-relax)     out=$(domq-relax --demo 2>&1) && [[ "$out" == *"MKIT-DomQuery"* ]] ;;
       domq-whois)     out=$(_domq_whois_core --expiry domquery.de 2>&1) && [[ "$out" == *"domquery.de"* ]] ;;
       *)              [ -n "$_spin_pid" ] && kill "$_spin_pid" 2>/dev/null; echo "   ❌ Unbekannter Befehl: $c (Liste mit: domq-test --live --list)"; return 2 ;;
     esac
@@ -2503,7 +2677,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-check (${base_name})" domq-check "${base_name}"
   _run_t "domq-check (--audit)" domq-check ${base_name}.de
   _run_t "domq-combo (m1k3,demo + test.pl)" _domq_combo_core "m1k3,demo" "test" "pl"
-  _run_t "domq-completion (34 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery_linux.bash" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery_linux.bash") -ge 31 ]]' 
+  _run_t "domq-completion (35 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery_linux.bash" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery_linux.bash") -ge 31 ]]' 
   _run_t "domq-de (${base_name}.de)" _domq_de_core ${base_name}.de
   _run_t "domq-diff (${base_name}.de)" _domq_diff_core ${base_name}.de --reset
   _run_t "domq-diff (--watch)" _domq_diff_core --watch
@@ -2537,6 +2711,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-stats" _domq_stats_core
   _run_t "domq-th (m1k3t + z.li)" _domq_th_core "m1k3t" "z" "li"
   _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
+  _run_t "domq-relax (ANSI-Blockgrafik & --blocks)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-relax --demo >/dev/null && domq-relax --blocks --demo >/dev/null'
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
   _run_t "domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
@@ -3123,7 +3298,7 @@ domq-ui() {
            echo ""; printf "\033[35m┌── ⚙️ Verwaltung & System ────────────────────────────────────────\033[0m\n"
            echo "│ 1) domq-help      2) domq-history   3) domq-release   4) domq-rollback"
            echo "│ 5) domq-stats     6) domq-test      7) domq-ui        8) domq-uninstall"
-           echo "│ 9) domq-update   10) domq-version   0) ↩️ Zurück"
+           echo "│ 9) domq-update   10) domq-version  11) domq-relax   0) ↩️ Zurück"
            printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
            printf "Auswahl [0-10]: "; read -r sub
            case "$sub" in
@@ -3137,6 +3312,7 @@ domq-ui() {
              8) domq-uninstall; return 0 ;;
              9) domq-update ;;
              10) domq-version ;;
+             11) domq-relax ;;
              0|"") break ;; *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
            esac
          done ;;
@@ -3211,7 +3387,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-fav:Favoriten verwalten & überwachen'
       )
       g_sys=(
-        'domq-help:Alle 34 Befehle & Beispiele anzeigen'
+        'domq-help:Alle 35 Befehle & Beispiele anzeigen'
         'domq-history:Verlauf & gefundene freie Domains (--free)'
         'domq-release:Neues Release bauen & auf GitHub/NAS pushen'
         'domq-rollback:Auf frühere Version zurücksetzen'
@@ -3221,6 +3397,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-uninstall:Toolkit deinstallieren'
         'domq-update:Auf neueste Version aktualisieren'
         'domq-version:Installierte Version anzeigen'
+        'domq-relax:ANSI-Blockgrafik-Screensaver & TLD-Catcher-Minispiel'
       )
       _describe -t domq-1-check '🌐 Domain-Checks (9)' g_check
       _describe -t domq-2-sec   '🛡️  Analyse & Sicherheit (8)' g_sec
@@ -3242,7 +3419,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       zstyle ':completion:*:*:domq-*:*' group-name ''
       zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
       compdef _domq_zsh_commands -command- 2>/dev/null || true
-      compdef _domq_zsh_args domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
+      compdef _domq_zsh_args domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-relax domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
     fi
   }
   _domq_register_zsh_comp
@@ -3258,12 +3435,12 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
     printf "\033[36m── 👁️  Watchlist & Automation (4) ──\033[0m\n"
     printf "  domq-diff     domq-expire   domq-export   domq-fav\n"
     printf "\033[36m── ⚙️  Verwaltung & System (10) ──\033[0m\n"
-    printf "  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-ui       domq-uninstall domq-update   domq-version\n"
+    printf "  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-relax    domq-ui       domq-uninstall domq-update   domq-version\n"
   }
   _domq_bash_cmd_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     if [[ "$cur" == domq-* ]]; then
-      local -a matches=($(compgen -W "domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
+      local -a matches=($(compgen -W "domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-relax domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
       if (( ${#matches[@]} > 1 )); then
         _domq_bash_show_groups
         COMPREPLY=("${matches[@]}")
@@ -3279,7 +3456,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --watch --word --icao --real --check --github --purge" -- "$cur"))
   }
   complete -I -F _domq_bash_cmd_complete 2>/dev/null || true
-  complete -F _domq_bash_complete domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-relax domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
 
 # ------------------------------------------------------------------------------

@@ -1,3 +1,14 @@
+## Schnellstart: Frisch aufgesetzter Rechner (Must-Haves vs. Nice-to-Haves)
+
+Wer einen Mac, Linux-PC oder Windows-Rechner komplett neu aufgesetzt hat, braucht für **MKIT-DomQuery** kaum Vorarbeit:
+
+| Plattform | Must-Haves (Sofort-Start) | Nice-to-Haves (Komfort & PDF/IDN-Extras) |
+| :--- | :--- | :--- |
+| **macOS** | Keine Zusatzinstallation nötig (`zsh`, `curl`, `openssl` sind vorinstalliert) | Homebrew oder MacPorts: `brew install whois jq libidn2` + Chrome/Edge (für PDF-Export) |
+| **ChromeOS / ChromeOS Flex (Crostini)** | Linux-Entwicklungsumgebung aktivieren + `sudo apt install -y curl dnsutils openssl` | `sudo apt install -y whois jq idn2 python3` |
+| **Linux (Ubuntu/Debian/Mint)** | `sudo apt update && sudo apt install -y curl dnsutils openssl` | `sudo apt install -y whois jq idn2 python3 chromium` |
+| **Windows 10 / 11** | Keine Zusatzinstallation nötig (PowerShell 5.1/7+ & `curl.exe` integriert) | Windows Terminal (`winget install Microsoft.WindowsTerminal`), PowerShell 7, Edge/Chrome |
+
 # 📋 Systemvoraussetzungen – MKIT-DomQuery (Alle Plattformen)
 
 Diese Checkliste beschreibt alle Voraussetzungen für den regulären Betrieb von **MKIT-DomQuery** (inklusive `domq-expose` und `domq-bdio` – Marken-Entwurf / Brand Draft) auf **macOS**, **Linux/Unix** und **Windows**.
