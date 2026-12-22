@@ -984,7 +984,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ MKIT-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-bdio domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -1962,9 +1962,9 @@ _domq_step() {
   cat "$tmpf"; rm -f "$tmpf"
 }
 _domq_expose_core() {
-  local domains=()
-  while [ $# -gt 0 ]; do case "$1" in -*) ;; *) domains+=("$1") ;; esac; shift; done
-  if [ ${#domains[@]} -eq 0 ]; then echo "Verwendung: domq-expose <domain1> [domain2] [domain3]"; return 1; fi
+  local domains=() do_open_pdf=0
+  while [ $# -gt 0 ]; do case "$1" in --open) do_open_pdf=1 ;; -*) ;; *) domains+=("$1") ;; esac; shift; done
+  if [ ${#domains[@]} -eq 0 ]; then echo "Verwendung: domq-expose [--open] <domain1> [domain2] [domain3]"; return 1; fi
   if [ ${#domains[@]} -gt 3 ]; then echo "❌ Maximal 3 Domains pro Exposé-Abfrage erlaubt (übergeben: ${#domains[@]})."; return 1; fi
   local outdir="$HOME/_/DomQuery"; mkdir -p "$outdir"
   local ver="v4.29.0"; [[ -f "$HOME/.domquery/VERSION" ]] && ver="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
@@ -2006,10 +2006,17 @@ bscore = _calc_bscore(base, tld)
 a = cl(r1)
 st, sc = ("FREI / TECHNISCH VERFÜGBAR", "free") if "ist FREI" in a else (("BELEGT / REGISTRIERT", "used") if "ist BELEGT" in a else ("MANUELLE PRÜFUNG ERFORDERLICH", "warn"))
 sys.path.insert(0, os.path.expanduser("~/.domquery"))
-from domq_hero import build_hero_svg, build_surprise_art_svg, try_ai_image_bridge
+from domq_hero import build_hero_svg, build_surprise_art_svg, try_ai_image_bridge, wrap_ai_scene_svg
 h_svg = build_hero_svg(dom, ver, st, bscore)
 ai_png = try_ai_image_bridge(dom)
-s_src = f'data:image/png;base64,{ai_png}' if ai_png else f'data:image/svg+xml;base64,{base64.b64encode(build_surprise_art_svg(dom, ver).encode()).decode()}'
+if ai_png:
+    ns = "http:" + chr(47)*2 + "www.w3.org" + chr(47) + "2000" + chr(47) + "svg"
+    fsz = 46 if len(dom) <= 13 else (38 if len(dom) <= 18 else 30)
+    tld_o = "<tspan fill='#0f172a' stroke='#e2e8f0' stroke-width='0.9'>.</tspan><tspan fill='#ef4444'>d</tspan><tspan fill='#facc15'>e</tspan>" if tld == "de" else f"<tspan fill='#38bdf8'>.{html.escape(tld)}</tspan>"
+    ov_svg = f"<svg xmlns='{ns}' xmlns:xlink='http://w3.org' viewBox='0 0 920 260' width='920' height='260' style='display:block;border-radius:14px'><defs><linearGradient id='m3d' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#ffffff'/><stop offset='48%' stop-color='#e2e8f0'/><stop offset='54%' stop-color='#94a3b8'/><stop offset='100%' stop-color='#f8fafc'/></linearGradient></defs><image href='data:image/png;base64,{ai_png}' x='0' y='0' width='920' height='260' preserveAspectRatio='xMidYMid slice'/><rect width='920' height='260' rx='14' fill='#020617' opacity='.28'/><text x='463' y='146' text-anchor='middle' fill='#020617' opacity='.82' font-family='-apple-system,Segoe UI,sans-serif' font-size='{fsz}' font-weight='900' letter-spacing='1.5'>{html.escape(base.upper())}.{html.escape(tld)}</text><text x='460' y='142' text-anchor='middle' fill='url(#m3d)' font-family='-apple-system,Segoe UI,sans-serif' font-size='{fsz}' font-weight='900' letter-spacing='1.5'>{html.escape(base.upper())}{tld_o}</text><rect x='16' y='226' width='360' height='20' rx='6' fill='#020617' opacity='.72'/><text x='25' y='240' fill='#f8fafc' font-family='monospace' font-size='9.5' font-weight='700'>✨ AI SCENE + 3D BRAND · {html.escape(dom)}</text><text x='904' y='240' text-anchor='end' fill='#e2e8f0' font-family='monospace' font-size='9' font-weight='700'>EU AI ACT · AI GENERATED</text></svg>"
+    s_src = f"data:image/svg+xml;base64,{base64.b64encode(ov_svg.encode()).decode()}"
+else:
+    s_src = f"data:image/svg+xml;base64,{base64.b64encode(build_surprise_art_svg(dom, ver).encode()).decode()}"
 secs = [("1. Registry-Verfügbarkeit & Preis-Richtwert", a+chr(10)*2), ("2. Kern-TLD-Abdeckung (Standard-Set)", cl(r3)), ("3. DNS- & E-Mail-Security-Audit", cl(r4)), ("4. SSL/TLS- & Header-Audit", cl(r5)), ("5. Marken-Vorab-Recherche (DPMA/EUIPO/WIPO)", cl(r6)), ("6. Handelsplätze & Aftermarket", cl(r7)), ("7. Social-Media-Handles", cl(r8)), ("8. Typosquatting- & Phishing-Schutz (Top 5)", cl(r9))]
 cards = "".join("<div class='c'><h2>" + html.escape(t) + "</h2><pre>" + re.sub(r'(https?://[^\s<]+)', r'<a href="\1" target="_blank">\1</a>', html.escape(b)) + "</pre></div>" for t, b in secs)
 legal = "<div class='leg'><h3>⚖️ Rechtliche Hinweise, Haftungsausschluss &amp; Prüfpflichten</h3><ul><li><b>Unverbindliche technische Momentaufnahme (ohne Gewähr):</b> Automatisierte Abfrage öffentlicher Schnittstellen (RDAP, WHOIS, DNS, TLS) zum Zeitpunkt <i>"+html.escape(ts_h)+"</i>.</li><li><b>Keine Rechtsberatung (§ 2 RDG) &amp; kein Reservierungsanspruch:</b> Stellt weder Rechtsberatung noch verbindliche Registrierungszusage dar.</li><li><b>Marken-, Unternehmens- &amp; Namensrechte:</b> Technische Verfügbarkeit ersetzt keine Prüfung älterer Markenrechte (MarkenG, UMV), geschäftlicher Bezeichnungen (§ 5 MarkenG), Namensrechte (§ 12 BGB) oder Handelsregistereinträge (DPMA, EUIPO, WIPO TMview).</li><li><b>EU AI Act (Art. 50) &amp; Datenschutz:</b> Erstellt mit KI-unterstützt entwickelter lokaler Software (MKIT-DomQuery "+html.escape(ver)+", MIT-Lizenz, ohne Telemetrie).</li></ul></div>"
@@ -2023,8 +2030,35 @@ else:
     if os.path.exists(pf) and os.path.getsize(pf) > 500: print(f"✅ Exposé PDF gespeichert:  {pf}")
 PYE
     }
+    local _prev_ai_url="${DOMQ_AI_IMG_URL:-}" _sd_pid=""
+    rm -f "/tmp/domq_ai_${safe_dom}.b64"
+    if [[ "${_DOMQ_AIMG_MODE:-0}" -eq 1 ]]; then
+      [[ -z "$_prev_ai_url" ]] && export DOMQ_AI_IMG_URL="http://localhost:7860/sdapi/v1/txt2img"
+      if ! curl -fsS --max-time 1 "http://localhost:7860/" >/dev/null 2>&1 && [[ -x "$HOME/.domquery/ai/sd-server" && -f "$HOME/.domquery/ai/sdxl_turbo.safetensors" ]]; then
+        echo "   🎨 Starte lokalen KI-Bildgenerator (sd-server) ..."
+        "$HOME/.domquery/ai/sd-server" --listen-ip 127.0.0.1 --listen-port 7860 -m "$HOME/.domquery/ai/sdxl_turbo.safetensors" >/tmp/domq_sd_server.log 2>&1 &
+        _sd_pid=$!
+        local _w=0
+        while [ $_w -lt 60 ]; do
+          curl -s --max-time 1 "http://localhost:7860/" >/dev/null 2>&1 && break
+          sleep 0.5; _w=$((_w + 1))
+        done
+      fi
+    else
+      unset DOMQ_AI_IMG_URL
+    fi
     _domq_step 9 10 "HTML-Exposé & Hero-Cover generieren" "_domq_exp_py html"
     _domq_step 10 10 "PDF-Exposé rendern (Print/Archive)" "_domq_exp_py pdf"
+    rm -f "/tmp/domq_ai_${safe_dom}.b64"
+    if [[ -n "$_sd_pid" ]]; then
+      kill "$_sd_pid" >/dev/null 2>&1 || true
+      wait "$_sd_pid" >/dev/null 2>&1 || true
+      echo "   🛑 Lokaler KI-Bildgenerator (sd-server) kontrolliert gestoppt."
+    fi
+    [[ -n "$_prev_ai_url" ]] && export DOMQ_AI_IMG_URL="$_prev_ai_url" || unset DOMQ_AI_IMG_URL
+    if [[ $do_open_pdf -eq 1 && -f "$pf" ]]; then
+      command -v open >/dev/null 2>&1 && open "$pf" || (command -v xdg-open >/dev/null 2>&1 && xdg-open "$pf" >/dev/null 2>&1 &)
+    fi
   done
 }
 
@@ -2045,11 +2079,11 @@ svg = build_hero_svg(raw, ver)
 m = re.search(r"https://([^<]+)", svg)
 dom = m.group(1) if m else (raw or "surprise.de")
 safe = re.sub(r"[^a-z0-9.-]", "_", dom.lower())
-sf = Path(outdir) / f"surprise_{safe}_{ts_f}.svg"
-hf = Path(outdir) / f"surprise_{safe}_{ts_f}.html"
+sf = Path(outdir) / f"branddraft_{safe}_{ts_f}.svg"
+hf = Path(outdir) / f"branddraft_{safe}_{ts_f}.html"
 sf.write_text(svg, encoding="utf-8")
-hf.write_text(f"<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Surprise Brand Studio – {html.escape(dom)}</title><style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#020617;color:#e2e8f0;font-family:-apple-system,Segoe UI,sans-serif;padding:1.5rem}}.box{{max-width:960px;width:100%}}.meta{{margin-top:.8rem;font-size:.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}}a{{color:#38bdf8}}</style></head><body><div class='box'>{svg}<div class='meta'><span>🎁 <b>MKIT-DomQuery {html.escape(ver)}</b> · Offline Brand Studio ({html.escape(dom)})</span><span><a href='https://domquery.de target='_blank'>DomQuery.de</a> · AI GENERATED (EU AI Act Art. 50)</span></div></div></body></html>", encoding="utf-8")
-print(f"🎁 Brand-Studio (domq-bs) für: {dom}")
+hf.write_text(f"<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Marken-Entwurf (Brand Draft) – {html.escape(dom)}</title><style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#020617;color:#e2e8f0;font-family:-apple-system,Segoe UI,sans-serif;padding:1.5rem}}.box{{max-width:960px;width:100%}}.meta{{margin-top:.8rem;font-size:.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}}a{{color:#38bdf8}}</style></head><body><div class='box'>{svg}<div class='meta'><span>🎁 <b>MKIT-DomQuery {html.escape(ver)}</b> · Offline Brand Draft (domq-bdio) ({html.escape(dom)})</span><span><a href='https://domquery.de target='_blank'>DomQuery.de</a> · AI GENERATED (EU AI Act Art. 50)</span></div></div></body></html>", encoding="utf-8")
+print(f"🎁 Marken-Entwurf / Brand Draft (domq-bdio) für: {dom}")
 print(f"   🖼  SVG:  {sf}")
 print(f"   🌐 HTML: {hf}")
 if open_it:
@@ -2242,7 +2276,7 @@ _domq_live_test_core() {
   local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
   local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
-  local cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  local cmds=(domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--list" || "$1" == "list" ]]; then
     echo "🎬 Verfügbare Live-Test-Szenarien (33 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
@@ -2500,7 +2534,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-expose (max. 3 Domains Sperre)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(_domq_expose_core a.de b.de c.de d.de 2>&1 || true); [[ "$out" == *"Maximal 3 Domains"* ]]'
   _run_t "domq-matrix (max. 8 Namen Sperre)" bash -c "source \"$HOME/.domquery/domquery_linux.bash\" 2>/dev/null || true; out=\$(_domq_matrix_core n1 n2 n3 n4 n5 n6 n7 n8 n9 2>&1 || true); [[ \"\$out\" == *\"Maximal 8 Namen\"* ]]" 
   _run_t "domq-help" _domq_help_core
-  _run_t "domq-expose (Hero-Cover & Offline-Studio)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(_domq_surprise_core beispielname.de 2>&1); [[ "$out" == *"Brand-Studio (domq-bs)"* ]]'
+  _run_t "domq-expose (Hero-Cover & Offline-Studio)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(_domq_surprise_core beispielname.de 2>&1); [[ "$out" == *"Marken-Entwurf / Brand Draft (domq-bdio)"* ]]'
   _run_t "domq-completion (33 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery_linux.bash" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery_linux.bash") -ge 31 ]]' 
 
   echo "" | tee -a "$testlog"
@@ -2905,7 +2939,26 @@ domq-history() { local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _d
 domq-matrix()  { _domq_run _domq_matrix_core "$@"; }
 domq-market()  { _domq_run _domq_market_core "$@"; }
 domq-expose()  { _domq_run _domq_expose_core "$@"; }
-domq-bs()  {
+
+# Interner, nicht dokumentierter Spezialbefehl: domq-aimg (alle Apple Silicon Systeme arm64 + Homebrew)
+_domq_aimg_core() {
+  if [[ "$(uname -s)" != "Darwin" || "$(uname -m)" != "arm64" ]]; then
+    echo "❌ domq-aimg ist ausschließlich für macOS auf Apple Silicon (arm64) vorgesehen."
+    return 1
+  fi
+  if ! command -v brew >/dev/null 2>&1; then
+    echo "❌ Homebrew (brew) nicht gefunden – Voraussetzung für domq-aimg auf Apple Silicon."
+    return 1
+  fi
+  if [[ ! -x "$HOME/.domquery/ai/sd-server" || ! -f "$HOME/.domquery/ai/sdxl_turbo.safetensors" ]]; then
+    echo "⚠️  Lokale Bild-Engine (~/.domquery/ai/sd-server + Modell) fehlt – siehe interne Checkliste."
+    return 1
+  fi
+  _DOMQ_AIMG_MODE=1 _domq_expose_core "$@"
+}
+domq-aimg() { _domq_run _domq_aimg_core "$@"; }
+
+domq-bdio()  {
     local r1 r2 r3 r4 r5 r6 r7 r8 r9; _domq_run _domq_surprise_core "$@"; }
 domq-stats()   { local rc=0; _DOMQ_NESTED=1 _domq_stats_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-typo()    { _domq_run _domq_typo_core "$@"; }
@@ -3010,7 +3063,7 @@ domq-ui() {
          done ;;
       3) while true; do
            echo ""; printf "\033[35m┌── 🛡️ Analyse & Sicherheit ───────────────────────────────────────\033[0m\n"
-           echo "│ 1) domq-dns    2) domq-dpma   3) domq-expose 4) domq-info"
+           echo "│ 1) domq-dns    2) domq-dpma   3) domq-expose 4) domq-bdio"
            echo "│ 5) domq-market 6) domq-price  7) domq-social 8) domq-ssl"
            echo "│ 9) domq-typo  10) domq-whois  0) ↩️ Zurück"
            printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
@@ -3019,7 +3072,7 @@ domq-ui() {
              1) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-dns "$arg" ;;
              2) printf "Markenname: "; read -r arg; [[ -n "$arg" ]] && domq-dpma "$arg" --all ;;
              3) printf "Domain(s) (max. 3): "; read -r arg; [[ -n "$arg" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-expose ${=arg} --pdf || domq-expose $arg --pdf; } ;;
-             4) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-info "$arg" ;;
+             4) printf "Wunschname / Domain (leer = Zufall): "; read -r arg; domq-bdio "$arg" ;;
              5) printf "Domain oder Name: "; read -r arg; [[ -n "$arg" ]] && domq-market "$arg" ;;
              6) printf "TLDs (z.B. de com --dach): "; read -r arg; [[ -n "$arg" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-price ${=arg} || domq-price $arg; } ;;
              7) printf "Name/@Handle: "; read -r arg; [[ -n "$arg" ]] && domq-social "$arg" ;;
@@ -3117,6 +3170,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-all:Universal-Check (.com, .eu, .ai, ...)'
         'domq-check:All-in-One Schnell-Check (--full)'
         'domq-de:DENIC .de Schnell-Check'
+        'domq-bdio:Marken-Entwurf / Brand Draft I/O (SVG & HTML-Vorschau offline)'
         'domq-expose:Full-Service-Exposé (HTML & PDF + QR, max. 3 Domains)'
         'domq-file:Domains aus Textdatei prüfen'
         'domq-market:Domain-Handelsplätze & Aftermarket-Check (Sedo/Dan/Afternic/Nicsell)'
@@ -3176,7 +3230,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       zstyle ':completion:*:*:domq-*:*' group-name ''
       zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
       compdef _domq_zsh_commands -command- 2>/dev/null || true
-      compdef _domq_zsh_args domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
+      compdef _domq_zsh_args domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
     fi
   }
   _domq_register_zsh_comp
@@ -3184,7 +3238,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_show_groups() {
     printf "\n\033[36m── 🌐 Domain-Checks (8) ──\033[0m\n"
-    printf "  domq-all      domq-check    domq-de       domq-expose   domq-file     domq-market   domq-matrix   domq-set\n"
+    printf "  domq-all      domq-bdio     domq-check    domq-de       domq-expose   domq-file     domq-market   domq-matrix   domq-set\n"
     printf "\033[36m── 🛡️  Analyse & Sicherheit (8) ──\033[0m\n"
     printf "  domq-dns      domq-dpma     domq-info     domq-price    domq-social   domq-ssl      domq-typo     domq-whois\n"
     printf "\033[36m── 🧬 Generator & Serien (3) ──\033[0m\n"
@@ -3197,7 +3251,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_cmd_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     if [[ "$cur" == domq-* ]]; then
-      local -a matches=($(compgen -W "domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
+      local -a matches=($(compgen -W "domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
       if (( ${#matches[@]} > 1 )); then
         _domq_bash_show_groups
         COMPREPLY=("${matches[@]}")
@@ -3213,7 +3267,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --watch --word --icao --real --check --github --purge" -- "$cur"))
   }
   complete -I -F _domq_bash_cmd_complete 2>/dev/null || true
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-expose domq-market domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
 
 # ------------------------------------------------------------------------------

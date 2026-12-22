@@ -1,0 +1,24 @@
+# 📋 Systemvoraussetzungen – MKIT-DomQuery (Alle Plattformen)
+
+Diese Checkliste beschreibt alle Voraussetzungen für den regulären Betrieb von **MKIT-DomQuery** (inklusive `domq-expose` und `domq-bdio` – Marken-Entwurf / Brand Draft) auf **macOS**, **Linux/Unix** und **Windows**.
+
+## 1. Gemeinsame Basis (alle Betriebssysteme)
+- [ ] **Internetverbindung** für Live-RDAP-, DNS-, WHOIS-, TLS- und Marktplatz-Abfragen (Ports `43`, `53`, `80`, `443`).
+- [ ] **Python 3.9+** (`python3`) für Exposé-Generator, Matrix-Bewertung, Marken-Entwurf (`domq-bdio`), QR-Code- und SVG-Engine (keine externen `pip`-Pakete nötig).
+- [ ] **Optional für PDF-Rendering (`domq-expose`, `domq-export`):** Eine installierte Chromium-basierte Browser-Engine (`Google Chrome`, `Microsoft Edge` oder `Chromium`) für den automatischen Headless-PDF-Export.
+
+## 2. macOS (Intel x86_64 & Apple Silicon arm64)
+- [ ] **macOS 12 Monterey oder neuer** (getestet unter macOS Sonoma / Sequoia / Tahoe).
+- [ ] **Zsh** (`/bin/zsh`, Standard-Shell unter macOS) oder **Bash 4+**.
+- [ ] **Standard-CLI-Werkzeuge:** `curl`, `dig` / `host`, `whois`, `openssl` (in macOS / Xcode Command Line Tools enthalten).
+- [ ] **Optionaler Paketmanager:** [Homebrew](https://brew.sh) oder [MacPorts](https://macports.org).
+
+## 3. Linux / Unix (Debian, Ubuntu, Fedora, Arch, Alpine)
+- [ ] **Bash 4+** oder **Zsh 5+**.
+- [ ] **Netzwerk-Pakete:** `curl`, `dnsutils` / `bind-tools` (`dig`), `whois`, `openssl`, `python3`.
+- [ ] **Optional für Zwischenablage & PDF:** `xclip` oder `wl-clipboard`, sowie `chromium` / `google-chrome`.
+
+## 4. Windows (Windows 10 / 11)
+- [ ] **PowerShell 5.1** (vorinstalliert) oder **PowerShell 7+** (`pwsh`).
+- [ ] **Python 3.9+** im `PATH` (optional für erweiterte Exposé- und Entwurfs-Funktionen).
+- [ ] **Microsoft Edge** oder **Google Chrome** (vorinstalliert für den automatischen PDF-Export).

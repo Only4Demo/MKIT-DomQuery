@@ -1370,7 +1370,7 @@ function Invoke-domqexposeCore {
         $br = @("$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
         if ($br) { Start-Process -FilePath $br -ArgumentList "--headless","--disable-gpu","--no-pdf-header-footer","--print-to-pdf=`"$pf`"","`"file:///$($hf -replace '\','/')`"" -Wait -NoNewWindow }
         Write-Host "✅ Exposé HTML gespeichert: $hf" -ForegroundColor Green
-        if (Test-Path $pf) { Write-Host "✅ Exposé PDF gespeichert:  $pf" -ForegroundColor Green }
+        if (Test-Path $pf) { Write-Host "✅ Exposé PDF gespeichert:  $pf" -ForegroundColor Green; if ($Open) { Start-Process $pf } }
     }
 }
 Set-Alias -Name domq-expose -Value Invoke-domqexposeCore -Scope Global
@@ -1389,7 +1389,7 @@ function Get-DomQHeroSvg([string]$Dom, [string]$Ver, [string]$Status="", [string
     $bg = if ($Status) { "STATUS: $Status · SCORE: $Score" } else { "SURPRISE BRAND STUDIO · OFFLINE CONCEPT" }
     return "<svg xmlns='http://www.org/2000/svg' viewBox='0 0 920 330' width='920' height='330' style='display:block;border-radius:14px'><rect width='920' height='330' rx='14' fill='#090d16'/><rect x='34' y='30' width='64' height='64' rx='16' fill='#1e293b' stroke='#38bdf8'/><text x='66' y='70' text-anchor='middle' fill='#f8fafc' font-family='Consolas,monospace' font-size='22' font-weight='800'>$m</text><text x='114' y='54' fill='#38bdf8' font-family='Consolas,monospace' font-size='11' font-weight='700'>EXECUTIVE BRAND IDENTITY</text><text x='114' y='86' fill='#ffffff' font-family='Segoe UI,sans-serif' font-size='29' font-weight='800'>$($b.Substring(0,1).ToUpper()+$b.Substring(1)).$tl</text><text x='36' y='132' fill='#34d399' font-family='Consolas,monospace' font-size='11' font-weight='700'>$bg</text><text x='36' y='172' fill='#e2e8f0' font-family='Segoe UI,sans-serif' font-size='14'>Unverwechselbare digitale Markenidentität &amp; Domain-Asset ($d)</text><text x='36' y='304' fill='#64748b' font-family='Consolas,monospace' font-size='10'>MKIT-DomQuery $Ver · DomQuery.de · AI GENERATED (EU AI Act Art. 50)</text></svg>"
 }
-function Invoke-domqbsCore {
+function Invoke-domqbdioCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     $openIt = $ArgsList -match "^(-|--)?open$"
     $raw = ($ArgsList | Where-Object { $_ -and $_ -notmatch "^-" } | Select-Object -First 1)
@@ -1401,10 +1401,10 @@ function Invoke-domqbsCore {
     $sf = Join-Path $outDir "surprise_${sd}_${tsF}.svg"; $hf = Join-Path $outDir "surprise_${sd}_${tsF}.html"
     Set-Content -Path $sf -Value $svg -Encoding UTF8
     Set-Content -Path $hf -Value "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Surprise – $dom</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#020617;color:#e2e8f0;font-family:Segoe UI,sans-serif;padding:1.5rem}.box{max-width:960px;width:100%}</style></head><body><div class='box'>$svg</div></body></html>" -Encoding UTF8
-    Write-Host "🎁 Brand-Studio (domq-bs) für: $dom`n   🖼  SVG:  $sf`n   🌐 HTML: $hf" -ForegroundColor Cyan
+    Write-Host "🎁 Marken-Entwurf / Brand Draft (domq-bdio) für: $dom`n   🖼  SVG:  $sf`n   🌐 HTML: $hf" -ForegroundColor Cyan
     if ($openIt) { Start-Process $hf }
 }
-Set-Alias -Name domq-bs -Value Invoke-domqbsCore -Scope Global
+Set-Alias -Name domq-bdio -Value Invoke-domqbdioCore -Scope Global
 
 # 11g. Namens- & Wettbewerbs-Matrix (domq-matrix)
 function Invoke-domqmatrixCore {
@@ -1500,7 +1500,7 @@ function Invoke-domqmatrixCore {
 # 10a. Live-Test-Szenarien für alle 33 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
 function Invoke-domqlivetestCore {
     param([string[]]$Mode = @("-List"))
-    $cmds = @("domq-all","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-expose","domq-market","domq-matrix","domq-price","domq-release","domq-rollback","domq-set","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
+    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-expose","domq-market","domq-matrix","domq-price","domq-release","domq-rollback","domq-set","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
     $targets = @(); $runAll = $false; $customTarget = ""
     foreach ($m in $Mode) {
         if (-not $m) { continue }
@@ -1648,7 +1648,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-market ($baseName.de)" { Invoke-domqmarketCore "$baseName.de" }
     Invoke-SingleTest "domq-expose (max. 3 Domains Sperre)" { $r = Invoke-domqexposeCore "a.de" "b.de" "c.de" "d.de" 6>&1 | Out-String; if ($r -notmatch "Maximal 3 Domains") { throw "3-Domains-Sperre fehlt" } }
     Invoke-SingleTest "domq-matrix (max. 8 Namen Sperre)" { $r = Invoke-domqmatrixCore "n1" "n2" "n3" "n4" "n5" "n6" "n7" "n8" "n9" 6>&1 | Out-String; if ($r -notmatch "Maximal 8 Namen") { throw "8-Namen-Sperre fehlt" } }
-    Invoke-SingleTest "domq-expose (Hero-Cover & Offline-Studio)" { $r = Invoke-domqbsCore "beispielname.de" 6>&1 | Out-String; if ($r -notmatch "Brand-Studio (domq-bs)") { throw "Hero-Studio fehlt" } }
+    Invoke-SingleTest "domq-expose (Hero-Cover & Offline-Studio)" { $r = Invoke-domqbdioCore "beispielname.de" 6>&1 | Out-String; if ($r -notmatch "Marken-Entwurf / Brand Draft (domq-bdio)") { throw "Hero-Studio fehlt" } }
     Invoke-SingleTest "domq-completion (33 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/33" } }
     Invoke-SingleTest "domq-help" { Invoke-domqhelpCore
     if ($script:DomQMeta.Count -lt 31) { throw "DomQMeta unvollstaendig ($($script:DomQMeta.Count)/33)" } }
@@ -1826,7 +1826,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-bdio,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Json','--json','-Belegt','-NoLog','-Free','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge','-Compact','--compact','-Live','--live','-Pdf','--pdf') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
@@ -2086,6 +2086,7 @@ $script:DomQMeta = @{
     "domq-check"     = "[🌐 Domain-Checks] All-in-One Schnell-Check (-Full)"
     "domq-de"        = "[🌐 Domain-Checks] DENIC .de Schnell-Check"
     "domq-file"      = "[🌐 Domain-Checks] Domains aus Textdatei prüfen"
+    "domq-bdio"      = "[✨ Domain-Tools] Marken-Entwurf / Brand Draft I/O (SVG & HTML-Vorschau)"
     "domq-expose"    = "[🌐 Domain-Checks] Full-Service-Exposé (HTML & PDF, max. 3 Domains)"
     "domq-market"    = "[🌐 Domain-Checks] Handelsplätze & Aftermarket (Sedo, Dan, Afternic, Nicsell)"
     "domq-matrix"    = "[🌐 Domain-Checks] Namens- & Wettbewerbs-Matrix"
