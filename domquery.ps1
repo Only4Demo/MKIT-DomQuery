@@ -1570,8 +1570,13 @@ function Invoke-domqlivetestCore {
                 "domq-whois"     { $r = Invoke-domqwhoisCore -Expiry "$liveDom" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 default          { throw "Unbekannter Befehl: $c (Liste mit: domq-test -Live -List)" }
             }
-            ($out.TrimEnd() -split "`r?`n" | Select-Object -Last 6) | ForEach-Object { Write-Host "   │ $_" }
-            Write-Host "   🟢 LIVE-OK: $c" -ForegroundColor Green; $ok++
+            if ($Compact) {
+                Write-Host ("`r   ✔ [{0:D2}/{1:D2}] {2} {3,-30}" -f $lIdx, $lTot, $bar, $c) -ForegroundColor Green
+            } else {
+                ($out.TrimEnd() -split "`r?`n" | Select-Object -Last 6) | ForEach-Object { Write-Host "   │ $_" }
+                Write-Host "   🟢 LIVE-OK: $c" -ForegroundColor Green
+            }
+            $ok++
         } catch {
             Write-Host "      │ $_" -ForegroundColor Red
             Write-Host "   🔴 LIVE-FEHLER: $c" -ForegroundColor Red; $failedLive.Add($c); $fail++
