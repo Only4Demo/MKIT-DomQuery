@@ -597,7 +597,7 @@ function domq-export {
     $fmt = if ($Format) { $Format.ToLower().Trim() } else { "" }
     if (($fmt -notin @("csv","json","md","html","pdf")) -or -not $Command) {
         Write-Host "Verwendung: domq-export <csv|json|md|html|pdf> { <domq-befehl> }"
-        Write-Host "Beispiel:   domq-export html { domq-set -Dach beispielname }"
+        Write-Host "Beispiel:   domq-export html { domq-set -Dach mysamplename }"
         return
     }
     $outDir = Get-DomCheckOutDir
@@ -800,32 +800,32 @@ function Invoke-domqhelpCore {
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor Green
     Write-Host "`n🌐  -> Domain-Checks (8)" -ForegroundColor Magenta
     Write-Host ("  1. ") -NoNewline; Write-Host "domq-all" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
-    Write-Host "     Beispiel: domq-all beispielname.com beispielname.eu beispielname.ai" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-all mysamplename.com mysamplename.eu mysamplename.ai" -ForegroundColor Yellow
     Write-Host ("  2. ") -NoNewline; Write-Host "domq-check" -ForegroundColor Cyan -NoNewline; Write-Host " <name> [--social] [--typo] [--full]"
-    Write-Host "     Beispiel: domq-check beispielname --full" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-check mysamplename --full" -ForegroundColor Yellow
     Write-Host ("  3. ") -NoNewline; Write-Host "domq-de" -ForegroundColor Cyan -NoNewline; Write-Host " <name1[.de]> [name2 ...]"
-    Write-Host "     Beispiel: domq-de beispielname beispiel.de" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-de mysamplename beispiel.de" -ForegroundColor Yellow
     Write-Host ("  4. ") -NoNewline; Write-Host "domq-expose" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1> [domain2] [domain3]"
-    Write-Host "     Beispiel: domq-expose beispielname.de beispielname.ai" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-expose mysamplename.de mysamplename.ai" -ForegroundColor Yellow
     Write-Host ("  5. ") -NoNewline; Write-Host "domq-file" -ForegroundColor Cyan -NoNewline; Write-Host " <datei.txt> [--all] [--delay <sek>]"
     Write-Host "     Beispiel: domq-file ~/Desktop/ideen.txt --all" -ForegroundColor Yellow
     Write-Host ("  6. ") -NoNewline; Write-Host "domq-market" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...] [-Open]"
-    Write-Host "     Beispiel: domq-market beispielname.de" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-market mysamplename.de" -ForegroundColor Yellow
     Write-Host ("  7. ") -NoNewline; Write-Host "domq-matrix" -ForegroundColor Cyan -NoNewline; Write-Host " <name1> <name2> [name3 ...] [--tlds de,com,eu,io,ai] [--social]"
-    Write-Host "     Beispiel: domq-matrix beispielname musterdomain --social" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-matrix mysamplename musterdomain --social" -ForegroundColor Yellow
     Write-Host ("  8. ") -NoNewline; Write-Host "domq-set" -ForegroundColor Cyan -NoNewline; Write-Host " [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]"
-    Write-Host "     Beispiel: domq-set --dach beispielname" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-set --dach mysamplename" -ForegroundColor Yellow
     Write-Host "`n🛡️  -> Analyse & Sicherheit (8)" -ForegroundColor Magenta
     Write-Host ("  9. ") -NoNewline; Write-Host "domq-dns" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-dns domquery.de" -ForegroundColor Yellow
     Write-Host (" 10. ") -NoNewline; Write-Host "domq-dpma" -ForegroundColor Cyan -NoNewline; Write-Host " <marke1> [marke2 ...] [--open]"
-    Write-Host "     Beispiel: domq-dpma beispielname --all --open" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-dpma mysamplename --all --open" -ForegroundColor Yellow
     Write-Host (" 11. ") -NoNewline; Write-Host "domq-info" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1[.de|.tld]> [domain2 ...]"
     Write-Host "     Beispiel: domq-info domquery.de denic.de" -ForegroundColor Yellow
     Write-Host (" 12. ") -NoNewline; Write-Host "domq-price" -ForegroundColor Cyan -NoNewline; Write-Host " [--dach|--tech|--biz|--short|--all] <tld|domain>"
     Write-Host "     Beispiel: domq-price de com eu io ai" -ForegroundColor Yellow
     Write-Host (" 13. ") -NoNewline; Write-Host "domq-social" -ForegroundColor Cyan -NoNewline; Write-Host " <name1|@handle> [name2 ...]"
-    Write-Host "     Beispiel: domq-social domquery @beispielname" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-social domquery @mysamplename" -ForegroundColor Yellow
     Write-Host (" 14. ") -NoNewline; Write-Host "domq-ssl" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-ssl domquery.de github.com" -ForegroundColor Yellow
     Write-Host (" 15. ") -NoNewline; Write-Host "domq-typo" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...] [--limit <n>]"
@@ -845,7 +845,7 @@ function Invoke-domqhelpCore {
     Write-Host (" 21. ") -NoNewline; Write-Host "domq-expire" -ForegroundColor Cyan -NoNewline; Write-Host " [TAGE] [--all] [--json]"
     Write-Host "     Beispiel: domq-expire 30 --all" -ForegroundColor Yellow
     Write-Host (" 22. ") -NoNewline; Write-Host "domq-export" -ForegroundColor Cyan -NoNewline; Write-Host " <csv|json|md|html|pdf> <domq-befehl ...>"
-    Write-Host "     Beispiel: domq-export html domq-set beispielname" -ForegroundColor Yellow
+    Write-Host "     Beispiel: domq-export html domq-set mysamplename" -ForegroundColor Yellow
     Write-Host (" 23. ") -NoNewline; Write-Host "domq-fav" -ForegroundColor Cyan -NoNewline; Write-Host " <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]"
     Write-Host "     Beispiel: domq-fav add wunschname.de && domq-fav check" -ForegroundColor Yellow
     Write-Host "`n⚙️  -> Verwaltung & System (10)" -ForegroundColor Magenta
@@ -1383,7 +1383,7 @@ function Get-DomQHeroSvg([string]$Dom, [string]$Ver, [string]$Status="", [string
         $res = (& $py.Source $hp $Dom $Ver $Status $Score 2>$null | Out-String).Trim()
         if ($res -match "<svg") { return $res }
     }
-    $d = if ($Dom) { $Dom.TrimStart("@").ToLower() } else { "beispielname.de" }
+    $d = if ($Dom) { $Dom.TrimStart("@").ToLower() } else { "mysamplename.de" }
     if ($d -notmatch "\.") { $d = "$d.de" }
     $b = ($d -split "\.")[0]; $tl = ($d -split "\.",2)[1]; $m = ($b -replace "[^a-zA-Z0-9]","").PadRight(3,"X").Substring(0,3).ToUpper()
     $bg = if ($Status) { "STATUS: $Status · SCORE: $Score" } else { "SURPRISE BRAND STUDIO · OFFLINE CONCEPT" }
@@ -1393,14 +1393,14 @@ function Invoke-domqbdioCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     $openIt = $ArgsList -match "^(-|--)?open$"
     $raw = ($ArgsList | Where-Object { $_ -and $_ -notmatch "^-" } | Select-Object -First 1)
-    if (-not $raw) { $raw = "beispielname.de" }
+    if (-not $raw) { $raw = "mysamplename.de" }
     $dom = $raw.TrimStart("@").ToLower(); if ($dom -notmatch "\.") { $dom = "$dom.de" }
     $outDir = Join-Path (Join-Path $env:USERPROFILE "_") "DomQuery"; if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
     $tsF = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"; $ver = Get-DomQVersion; $sd = $dom -replace "[^a-z0-9.-]","_"
     $svg = Get-DomQHeroSvg -Dom $dom -Ver $ver
-    $sf = Join-Path $outDir "surprise_${sd}_${tsF}.svg"; $hf = Join-Path $outDir "surprise_${sd}_${tsF}.html"
+    $sf = Join-Path $outDir "branddraft_${sd}_${tsF}.svg"; $hf = Join-Path $outDir "branddraft_${sd}_${tsF}.html"
     Set-Content -Path $sf -Value $svg -Encoding UTF8
-    Set-Content -Path $hf -Value "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Surprise – $dom</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#020617;color:#e2e8f0;font-family:Segoe UI,sans-serif;padding:1.5rem}.box{max-width:960px;width:100%}</style></head><body><div class='box'>$svg</div></body></html>" -Encoding UTF8
+    Set-Content -Path $hf -Value "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Marken-Entwurf (Brand Draft) – $dom</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#020617;color:#e2e8f0;font-family:Segoe UI,sans-serif;padding:1.5rem}.box{max-width:960px;width:100%}</style></head><body><div class='box'>$svg</div></body></html>" -Encoding UTF8
     Write-Host "🎁 Marken-Entwurf / Brand Draft (domq-bdio) für: $dom`n   🖼  SVG:  $sf`n   🌐 HTML: $hf" -ForegroundColor Cyan
     if ($openIt) { Start-Process $hf }
 }
@@ -1431,7 +1431,7 @@ function Invoke-domqmatrixCore {
     if ($names.Count -gt 8) { Write-Host ("❌ Maximal 8 Namen gleichzeitig erlaubt (übergeben: {0})." -f $names.Count) -ForegroundColor Red; return }
     if ($names.Count -eq 0) {
         Write-Host "Verwendung: domq-matrix <name1> <name2> [name3 ...] [-Tlds de,com,eu,io,ai] [-Social]"
-        Write-Host "Beispiel:   domq-matrix beispielname musterdomain nexora -Social"
+        Write-Host "Beispiel:   domq-matrix mysamplename musterdomain nexora -Social"
         return
     }
     $tlds = @($tldsRaw -split "," | ForEach-Object { $_.Trim().ToLower().TrimStart(".") } | Where-Object { $_ })
@@ -1499,12 +1499,13 @@ function Invoke-domqmatrixCore {
 
 # 10a. Live-Test-Szenarien für alle 33 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
 function Invoke-domqlivetestCore {
-    param([string[]]$Mode = @("-List"))
-    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-expose","domq-market","domq-matrix","domq-price","domq-release","domq-rollback","domq-set","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
+    param([string[]]$Mode = @("-List"), [switch]$Compact)
+    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-release","domq-rollback","domq-set","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
     $targets = @(); $runAll = $false; $customTarget = ""
     foreach ($m in $Mode) {
         if (-not $m) { continue }
-        if ($m -in @("-List","--list","list")) { $targets = @(); $runAll = $false; break }
+        if ($m -in @("-List","--list","list","-Help","--help","-h")) { $targets = @(); $runAll = $false; break }
+        if ($m -in @("-Compact","--compact","-compact")) { $Compact = $true; continue }
         if ($m -in @("-All","--all","all")) { $runAll = $true; continue }
         $cand = if ($m -notlike "domq-*") { "domq-$m" } else { $m }
         if ($cmds -contains $cand) { $targets += $cand } elseif (-not $customTarget) { $customTarget = $m }
@@ -1527,6 +1528,7 @@ function Invoke-domqlivetestCore {
         Write-Host ""; Write-Host "🎬 LIVE-SZENARIO: $c" -ForegroundColor Cyan
         try {
             $out = switch ($c) {
+                "domq-bdio"      { $r = Invoke-domqbdioCore "$liveDom" 6>&1 | Out-String; Remove-Item (Join-Path $HOME "_\DomQuery\branddraft_$liveName.*") -Force -ErrorAction SilentlyContinue; if ($r -notlike "*Marken-Entwurf / Brand Draft (domq-bdio)*") { throw "Brand Draft fehlt" }; $r }
                 "domq-all"       { $r = Invoke-domqallCore @("$liveDom","mkit-live-demo99.li") 6>&1 | Out-String; if ($r -notmatch "BELEGT" -or $r -notmatch "FREI") { throw "Unerwartetes Ergebnis" }; $r }
                 "domq-check"     { $r = domq-check domquery -Audit 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-combo"     { $r = Invoke-domqcomboCore "mkit,demo" "cloud" "li" 6>&1 | Out-String; if ($r -notmatch "mkitcloud\.li") { throw "mkitcloud.li fehlt" }; $r }
@@ -1575,83 +1577,86 @@ function Invoke-domqlivetestCore {
 
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
 function Invoke-domqtestCore {
-    param([string]$TestDomain = "beispielname")
-    if ($TestDomain -in @('--live','-live','-Live')) { Invoke-domqlivetestCore $args; return }
-    $baseName = ($TestDomain -split "\.")[0]
-    if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "beispielname" }
-$outDir = Join-Path $env:USERPROFILE "_\DomQuery"
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $isCompact = $false; $isLive = $false; $liveArgs = @(); $targetArg = ""
+    foreach ($a in $ArgsList) {
+        if ($a -in @("--help","-help","-h")) { Write-Host "Verwendung: domq-test [basisname] [-Compact]  |  domq-test -Live [-Compact] [befehl1 ...|-All|-List] [ziel]" -ForegroundColor Yellow; return }
+        elseif ($a -in @("--compact","-compact","-Compact")) { $isCompact = $true }
+        elseif ($a -in @("--live","-live","-Live")) { $isLive = $true }
+        else { $liveArgs += $a; if (-not $targetArg) { $targetArg = $a } }
+    }
+    if ($isLive) { Invoke-domqlivetestCore -Mode $liveArgs -Compact:$isCompact; return }
+    $baseName = if ($targetArg) { ($targetArg -split "\.")[0] } else { "mysamplename" }
+    if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "mysamplename" }
+    $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
     $testLog = Join-Path $outDir "testlauf_test_${ts}.log"
     $script:TestOk = 0; $script:TestFail = 0; $script:TestFailedNames = [System.Collections.Generic.List[string]]::new()
-
+    $script:TestIdx = 0; $script:TestTotal = 38
     function Write-TestLog([string]$msg) { Write-Host $msg; Add-Content -Path $testLog -Value $msg -Encoding UTF8 }
     function Invoke-SingleTest([string]$Label, [scriptblock]$Sb) {
-        Write-TestLog ""; Write-TestLog "▶ TEST: $Label"
+        $script:TestIdx++
+        Add-Content -Path $testLog -Value "`n▶ TEST: $Label" -Encoding UTF8
+        $fill = [int][math]::Floor($script:TestIdx * 10 / $script:TestTotal)
+        $bar = ("█" * $fill) + ("░" * (10 - $fill))
+        if ($isCompact) { Write-Host ("`r   ⏳ [{0:D2}/{1:D2}] {2} {3,-44}" -f $script:TestIdx, $script:TestTotal, $bar, $Label) -NoNewline -ForegroundColor Yellow }
+        else { Write-Host ""; Write-Host "▶ TEST: $Label" -ForegroundColor Cyan }
         try {
             $out = & $Sb 6>&1 | Out-String
             if ($out.Trim()) { Add-Content -Path $testLog -Value $out.TrimEnd() -Encoding UTF8 }
-            Write-TestLog "   🟢 OK: $Label"; $script:TestOk++
+            Add-Content -Path $testLog -Value "   🟢 OK: $Label" -Encoding UTF8
+            if ($isCompact) { Write-Host ("`r   ✔ [{0:D2}/{1:D2}] {2} {3,-44}" -f $script:TestIdx, $script:TestTotal, $bar, $Label) -ForegroundColor Green }
+            else { Write-Host "   🟢 OK: $Label" -ForegroundColor Green }
+            $script:TestOk++
         } catch {
             $errMsg = $_.ToString()
-            Add-Content -Path $testLog -Value $errMsg
-            Write-TestLog "   🔴 FEHLER: $Label"
+            Add-Content -Path $testLog -Value "$errMsg`n   🔴 FEHLER: $Label" -Encoding UTF8
+            if ($isCompact) { Write-Host ("`r   ✖ [{0:D2}/{1:D2}] {2} {3,-44}" -f $script:TestIdx, $script:TestTotal, $bar, $Label) -ForegroundColor Red }
+            else { Write-Host "   🔴 FEHLER: $Label" -ForegroundColor Red }
             ($errMsg -split "`r?`n") | ForEach-Object { Write-Host "      │ $_" -ForegroundColor Red }
-            $script:TestFailedNames.Add($Label)
-            $script:TestFail++
+            $script:TestFailedNames.Add($Label); $script:TestFail++
         }
     }
-
     Write-TestLog "🧪 Starte MKIT-DomQuery Selbsttest ($ts · Basis: $baseName)..."
-    Invoke-SingleTest "domq-de ($baseName.de)" { Invoke-domqdeCore "$baseName.de" }
     Invoke-SingleTest "domq-all ($baseName.pl & mike.ag)" { Invoke-domqallCore @("$baseName.pl", "mike.ag") }
-    Invoke-SingleTest "domq-set (Standard-Set: $baseName)" { Invoke-domqsetCore $baseName }
-    Invoke-SingleTest "domq-info ($baseName.de)" { Invoke-domqinfoCore "$baseName.de" }
-    Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
-    Invoke-SingleTest "domq-social ($baseName)" { Invoke-domqsocialCore $baseName }
-    Invoke-SingleTest "domq-ssl ($baseName.de)" { Invoke-domqsslCore "$baseName.de" }
-    Invoke-SingleTest "domq-price (de com ag)" { Invoke-domqpriceCore "de" "com" "ag" }
-    Invoke-SingleTest "domq-dns ($baseName.de)" { Invoke-domqdnsCore "$baseName.de" }
-    Invoke-SingleTest "domq-combo (m1k3,demo + test.li)" { Invoke-domqcomboCore "m1k3,demo" "test" "li" }
-    Invoke-SingleTest "domq-th (m1k3t + z.li)" { Invoke-domqthCore "m1k3t" "z" "li" }
-    Invoke-SingleTest "domq-gen (-Icao 4 2)" { Invoke-domqgenCore -Length 4 -Count 2 -Icao -Check }
-    Invoke-SingleTest "domq-fav (add/list/del)" { Invoke-domqfavCore "add" "test-selfcheck-xyz.li"; Invoke-domqfavCore "list"; Invoke-domqfavCore "del" "test-selfcheck-xyz.li" }
-    Invoke-SingleTest "domq-dpma (beispielname)" { Invoke-domqdpmaCore "beispielname" }
-    Invoke-SingleTest "domq-gen (-Word dom 3)" { Invoke-domqgenCore -Word "dom" -Count 3 -Check:$false }
+    Invoke-SingleTest "domq-bdio (Marken-Entwurf / Brand Draft)" { $r = Invoke-domqbdioCore "mysamplename.de" 6>&1 | Out-String; Remove-Item (Join-Path $HOME "_\DomQuery\branddraft_mysamplename.*") -Force -ErrorAction SilentlyContinue; if ($r -notlike "*Marken-Entwurf / Brand Draft (domq-bdio)*") { throw "Brand Draft fehlt" } }
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
-    Invoke-SingleTest "domq-file (Temp-Liste)" {
-        $tf = [System.IO.Path]::GetTempFileName()
-        Set-Content -Path $tf -Value @("$liveDom", "beispiel.li") -Encoding UTF8
-        try { domq-file $tf -NoLog } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue }
-    }
-    Invoke-SingleTest "domq-export (html & md)" {
-        $out = domq-export html { Invoke-domqdeCore "$baseName.de" } 6>&1 | Out-String
-        if ($out -match 'Export gespeichert:\s*(.+)$') {
-            $ef = $Matches[1].Trim()
-            if (Test-Path $ef) { Remove-Item $ef -Force -ErrorAction SilentlyContinue }
-        }
-    }
-    Invoke-SingleTest "domq-fav (watch)" { Invoke-domqfavCore "watch" }
-    Invoke-SingleTest "domq-ui (Menü-Start & Beenden)" { "0" | domq-ui | Out-Null }
-    Invoke-SingleTest "domq-version" { domq-version | Out-Null }
-    Invoke-SingleTest "domq-history" { Invoke-domqhistoryCore 5 }
-    Invoke-SingleTest "domq-matrix ($baseName & demo)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de,com" }
-    Invoke-SingleTest "domq-stats" { Invoke-domqstatsCore }
-    Invoke-SingleTest "domq-dns (-Audit)" { Invoke-domqdnsCore -Audit "$baseName.de" }
-    Invoke-SingleTest "domq-ssl (-Audit)" { Invoke-domqsslCore -Audit "$baseName.de" }
+    Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
+    Invoke-SingleTest "domq-combo (m1k3,demo + test.li)" { Invoke-domqcomboCore "m1k3,demo" "test" "li" }
+    Invoke-SingleTest "domq-completion (33 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/33" } }
+    Invoke-SingleTest "domq-de ($baseName.de)" { Invoke-domqdeCore "$baseName.de" }
     Invoke-SingleTest "domq-diff ($baseName.de)" { domq-diff "$baseName.de" -Reset }
     Invoke-SingleTest "domq-diff (-Watch)" { domq-diff -Watch }
-    Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
-    Invoke-SingleTest "domq-whois (-Expiry)" { Invoke-domqwhoisCore -Expiry "$baseName.de" }
-    Invoke-SingleTest "domq-matrix (-Sort score)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de" -Sort "score" }
-    Invoke-SingleTest "domq-matrix (-Dach vertikale TLDs)" { $r = Invoke-domqmatrixCore "-Dach" $baseName "m1k3domqdemo99" 6>&1 | Out-String; if ($r -notmatch "TLD" -or $r -notmatch "Paket/1\.J\.") { throw "Vertikale Matrix fehlt" } }
-    Invoke-SingleTest "domq-market ($baseName.de)" { Invoke-domqmarketCore "$baseName.de" }
+    Invoke-SingleTest "domq-dns ($baseName.de)" { Invoke-domqdnsCore "$baseName.de" }
+    Invoke-SingleTest "domq-dns (-Audit)" { Invoke-domqdnsCore -Audit "$baseName.de" }
+    Invoke-SingleTest "domq-dpma (mysamplename)" { Invoke-domqdpmaCore "mysamplename" }
+    Invoke-SingleTest "domq-export (html & md)" { $out = domq-export html { Invoke-domqdeCore "$baseName.de" } 6>&1 | Out-String; if ($out -match 'Export gespeichert:\s*(.+)$') { $ef = $Matches[1].Trim(); if (Test-Path $ef) { Remove-Item $ef -Force -ErrorAction SilentlyContinue } } }
     Invoke-SingleTest "domq-expose (max. 3 Domains Sperre)" { $r = Invoke-domqexposeCore "a.de" "b.de" "c.de" "d.de" 6>&1 | Out-String; if ($r -notmatch "Maximal 3 Domains") { throw "3-Domains-Sperre fehlt" } }
+    Invoke-SingleTest "domq-fav (add/list/del)" { Invoke-domqfavCore "add" "test-selfcheck-xyz.li"; Invoke-domqfavCore "list"; Invoke-domqfavCore "del" "test-selfcheck-xyz.li" }
+    Invoke-SingleTest "domq-fav (watch)" { Invoke-domqfavCore "watch" }
+    Invoke-SingleTest "domq-file (Temp-Liste)" { $tf = [System.IO.Path]::GetTempFileName(); Set-Content -Path $tf -Value @("$baseName.de", "beispiel.li") -Encoding UTF8; try { domq-file $tf -NoLog } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue } }
+    Invoke-SingleTest "domq-gen (-Icao 4 2)" { Invoke-domqgenCore -Length 4 -Count 2 -Icao -Check }
+    Invoke-SingleTest "domq-gen (-Word dom 3)" { Invoke-domqgenCore -Word "dom" -Count 3 -Check:$false }
+    Invoke-SingleTest "domq-help" { Invoke-domqhelpCore | Out-Null }
+    Invoke-SingleTest "domq-history" { Invoke-domqhistoryCore 5 }
+    Invoke-SingleTest "domq-info ($baseName.de)" { Invoke-domqinfoCore "$baseName.de" }
+    Invoke-SingleTest "domq-market ($baseName.de)" { Invoke-domqmarketCore "$baseName.de" }
+    Invoke-SingleTest "domq-matrix ($baseName & demo)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de,com" }
+    Invoke-SingleTest "domq-matrix (-Dach vertikale TLDs)" { $r = Invoke-domqmatrixCore "-Dach" $baseName "m1k3domqdemo99" 6>&1 | Out-String; if ($r -notmatch "TLD" -or $r -notmatch "Paket/1\.J\.") { throw "Vertikale Matrix fehlt" } }
+    Invoke-SingleTest "domq-matrix (-Sort score)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de" -Sort "score" }
     Invoke-SingleTest "domq-matrix (max. 8 Namen Sperre)" { $r = Invoke-domqmatrixCore "n1" "n2" "n3" "n4" "n5" "n6" "n7" "n8" "n9" 6>&1 | Out-String; if ($r -notmatch "Maximal 8 Namen") { throw "8-Namen-Sperre fehlt" } }
-    Invoke-SingleTest "domq-expose (Hero-Cover & Offline-Studio)" { $r = Invoke-domqbdioCore "beispielname.de" 6>&1 | Out-String; if ($r -notmatch "Marken-Entwurf / Brand Draft (domq-bdio)") { throw "Hero-Studio fehlt" } }
-    Invoke-SingleTest "domq-completion (33 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/33" } }
-    Invoke-SingleTest "domq-help" { Invoke-domqhelpCore
-    if ($script:DomQMeta.Count -lt 31) { throw "DomQMeta unvollstaendig ($($script:DomQMeta.Count)/33)" } }
+    Invoke-SingleTest "domq-price (de com ag)" { Invoke-domqpriceCore "de" "com" "ag" }
+    Invoke-SingleTest "domq-set (Standard-Set: $baseName)" { Invoke-domqsetCore $baseName }
+    Invoke-SingleTest "domq-social ($baseName)" { Invoke-domqsocialCore $baseName }
+    Invoke-SingleTest "domq-ssl ($baseName.de)" { Invoke-domqsslCore "$baseName.de" }
+    Invoke-SingleTest "domq-ssl (-Audit)" { Invoke-domqsslCore -Audit "$baseName.de" }
+    Invoke-SingleTest "domq-stats" { Invoke-domqstatsCore }
+    Invoke-SingleTest "domq-th (m1k3t + z.li)" { Invoke-domqthCore "m1k3t" "z" "li" }
+    Invoke-SingleTest "domq-ui (Menü-Start & Beenden)" { "0" | domq-ui | Out-Null }
+    Invoke-SingleTest "domq-version" { domq-version | Out-Null }
+    Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
+    Invoke-SingleTest "domq-whois (-Expiry)" { Invoke-domqwhoisCore -Expiry "$baseName.de" }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     if ($script:TestFail -gt 0) { Write-TestLog "❌ Fehlgeschlagene Tests ($($script:TestFail)): $($script:TestFailedNames -join ', ')" }
@@ -2008,7 +2013,7 @@ function domq-ui {
                     "3" { domq-release }
                     "4" { $q = Read-Host "Version (Enter=Liste)"; if ($q) { domq-rollback $q } else { domq-rollback } }
                     "5" { domq-stats }
-                    "6" { $q = Read-Host "Basisname [beispielname]"; if (-not $q) { $q = "beispielname" }; domq-test $q }
+                    "6" { $q = Read-Host "Basisname [mysamplename]"; if (-not $q) { $q = "mysamplename" }; domq-test $q }
                     "7" { break }
                     "8" { domq-uninstall; return }
                     "9" { domq-update }

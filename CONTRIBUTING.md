@@ -21,3 +21,6 @@ Vor jedem Pull Request müssen alle lokalen Prüfungen erfolgreich durchlaufen:
 
 ## 4. Recht & Rate-Limiting
 * Bestehende Rate-Limits zum Schutz der WHOIS-/RDAP-Registries sowie die rechtlichen Hinweise (Markenrecht, Registry-Limits, Datenschutz & Lizenz) dürfen nicht entfernt oder umgangen werden.
+
+## Neue Befehle einbetten
+Bitte nutze vor jedem Pull Request mit neuen CLI-Befehlen die [CHECKLISTE_NEUER_BEFEHL.md](CHECKLISTE_NEUER_BEFEHL.md).

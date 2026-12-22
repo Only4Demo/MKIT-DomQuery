@@ -1,0 +1,40 @@
+# Checkliste: Neuen Befehl in MKIT-DomQuery einbetten
+
+Diese Checkliste stellt sicher, dass jeder neue öffentliche CLI-Befehl vollständig über alle Shells, Selbsttests, Dokumentationen und Web-Showcases hinweg integriert wird (ausgenommen ausdrücklich interne/versteckte Spezialbefehle).
+
+## 1. Core-Implementierung (alle 3 Shells)
+- [ ] `domquery.zsh`: Kernfunktion `_domq_<befehl>_core` und Wrapper `domq-<befehl>()` implementiert
+- [ ] `build.py`: Generierung von `domquery.bash` und `domquery_linux.bash` geprüft (`zsh -n` / `bash -n`)
+- [ ] `domquery.ps1`: PowerShell-Funktion `Invoke-domq<befehl>Core` und Alias `Set-Alias -Name domq-<befehl>` ergänzt
+
+## 2. Interaktive Hilfe & Menü (`domq-help` & `domq-ui`)
+- [ ] `domquery.zsh`: `_domq_help_core` (Kategorie, Nummerierung, Gesamt-Befehlszähler) & `domq-ui` Menüpunkt aktualisiert
+- [ ] `domquery.ps1`: `Invoke-domqhelpCore`, `$script:DomQMeta` & `domq-ui` Menüpunkt aktualisiert
+
+## 3. Tab-Completion & Parameter-Vorschläge
+- [ ] `domquery.zsh`: `_domq_zsh_args` (Beschreibungstext), `compdef`, `compgen -W` (Bash) und `complete -F` gepflegt
+- [ ] `domquery.ps1`: `Register-ArgumentCompleter` / `$script:DomQMeta` gepflegt
+
+## 4. Automatisierte Tests (`domq-test` & `domq-test --live`)
+- [ ] `domquery.zsh`: Testfall in `_domq_test_core` alphabetisch (A–Z) einsortiert (inkl. Cleanup erzeugter Temp-Dateien)
+- [ ] `domquery.zsh`: Eintrag in `cmds` und `case "$c"` von `_domq_live_test_core` (`domq-test --live`) ergänzt
+- [ ] `domquery.ps1`: Testfall in `Invoke-domqtestCore` alphabetisch (A–Z) einsortiert
+- [ ] `domquery.ps1`: Eintrag in `$cmds` und `switch ($c)` von `Invoke-domqlivetestCore` (`domq-test -Live`) ergänzt
+
+## 5. Build-, Install- & Uninstall-Pipeline
+- [ ] `build.py`: Befehlszähler (u. a. `PROMPT_FORTSETZUNG.md`-Generator) und `SHA256SUMS` geprüft
+- [ ] `uninstall.sh` / `uninstall.ps1`: Bereinigung eventueller neuer Dateien/Verzeichnisse geprüft
+
+## 6. Repository-Dokumentation
+- [ ] `README.md`: Befehlsübersicht, Beispiele und Gesamt-Befehlszähler aktualisiert
+- [ ] `SHOWCASE.md` & `SYSTEMVORAUSSETZUNGEN.md`: Beispiele und ggf. neue Systemabhängigkeiten ergänzt
+
+## 7. Web-Showcase (`landingpage_domquery/` & `DomQuery.de`)
+- [ ] `landingpage_domquery/index.html` & `konfigurator.html`: Interaktiver Befehls-Konfigurator erweitert
+- [ ] `landingpage_domquery/demo.html` & `domq.html`: Interaktive Live-Demo aller Befehle inkl. `--json`-Vorschau ergänzt
+- [ ] `landingpage_domquery/architektur.html` & `assets/`: Architektur-Übersicht und Befehlszähler abgeglichen
+
+## 8. Plattformübergreifende Abnahme (vor `domq-release`)
+- [ ] **macOS (Apple Silicon & Intel):** `python3 build.py && bash install.sh && source ~/.zshrc && domq-test --compact && domq-test --live --compact`
+- [ ] **Linux / Unix (Bash):** `domq-test --compact`
+- [ ] **Windows PowerShell (5.1 / 7+):** `.\install.ps1` & `domq-test -Compact`
