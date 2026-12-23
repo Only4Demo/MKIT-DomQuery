@@ -198,7 +198,7 @@ function domq-relax {
     if ($Demo) { $Seconds = 1 }
     $dqBlocks = @(" ","▁","▂","▃","▄","▅","▆","▇","█")
     $tlds = @(".de",".ai",".io",".com",".eu",".dev",".app",".tech")
-    $w = 64; $frame = 0; $tick = 0; $score = 0; $lives = 3; $ship = 32
+    $w = 70; $frame = 0; $tick = 0; $score = 0; $lives = 3; $ship = 32
     $tx = Get-Random -Minimum 2 -Maximum ($w - 10); $ty = 1; $tkind = 0; $tlbl = ".de FREI"
     $bw = 12; $bh = 14; $board = 0..($bh-1) | ForEach-Object { "." * $bw }
     $shapes = @("0000111100000000","0110011000000000","0100111000000000","1000111000000000","0010111000000000","0110110000000000","1100011000000000")
@@ -227,8 +227,8 @@ function domq-relax {
             if (-not $Game -and -not $Blocks) {
                 $pal = @("Cyan","Green","Yellow","Magenta","Blue","DarkCyan")
                 $badge = $tlds[[int]($frame / 4) % $tlds.Count]
-                $topTxt = ("🌌 MKIT-DomQuery Relax · ANSI-Blockgrafik [Fokus: " + $badge.PadRight(5) + "] (Q=Ende)").PadRight($w - 2)
-                $botTxt = ("▀▄█░▒▓ Frame #" + "$frame".PadRight(5) + "· PowerShell Terminal-Grafik · EU AI Act Art. 50").PadRight($w - 1)
+                $topTxt = ("🌌 MKIT-DomQuery Relax · ANSI-Blockgrafik [Fokus: " + $badge.PadRight(5) + "] (Q=Ende)").PadRight($w)
+                $botTxt = ("▀▄█░▒▓ Frame #" + "$frame".PadRight(5) + "· PowerShell Terminal-Grafik · EU AI Act Art. 50").PadRight($w)
                 Write-Host ("╔" + ("═" * ($w + 2)) + "╗") -ForegroundColor Cyan
                 Write-Host ("║ " + $topTxt + " ║") -ForegroundColor White
                 Write-Host "║ " -ForegroundColor Cyan -NoNewline
