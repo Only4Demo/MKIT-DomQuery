@@ -1474,7 +1474,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ MKIT-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-bdio domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-relax domq-release domq-rollback domq-score domq-set domq-test domq-th domq-trace domq-relax domq-sha256 domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-bdio domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-test domq-th domq-trace domq-relax domq-sha256 domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -2769,7 +2769,7 @@ _domq_live_test_core() {
   local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
   local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
-  local cmds=(domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  local cmds=(domq-aimg domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--help" || "$1" == "-h" || "$1" == "--list" || "$1" == "list" ]]; then
     echo "🎬 Verfügbare Live-Test-Szenarien (40 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
