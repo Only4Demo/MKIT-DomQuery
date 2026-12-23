@@ -1,3 +1,5 @@
+![MKIT-DomQuery Mascot](./assets/domq-mascot.svg)
+
 # 🌐 MKIT-DomQuery (`DomQuery.de`)
 
 > **🤖 Transparenzhinweis gemäß EU AI Act (Verordnung (EU) 2024/1689, Art. 50):**  
@@ -185,3 +187,6 @@ Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE))
 ## Transparenz, Green IT & Security
 
 - 📊 **[TRANSPARENZ.md](TRANSPARENZ.md)** – Green IT & Energiebilanz, ehrlicher KI-Einsatz (EU AI Act Art. 50), Technologie-Stack & Security-by-Design
+
+## 🖨️ Community-Merch & 3D-Druck-Vorlagen (`3d-print/`)
+- Kostenlose STL-Vorlagen (`domq-laptop-badge.stl`, `domq-keychain.stl`, `domq-desk-plate.stl`) zum Selbstdrucken (2-Farben-Layer-Swap ab 1,2 mm).
