@@ -231,10 +231,12 @@ function domq-relax {
                     [void]$sb.Append($dqBlocks[$idx])
                 }
                 $badge = $tlds[[int]($frame / 4) % $tlds.Count]
+                $topTxt = ("🌌 MKIT-DomQuery Relax · ANSI-Blockgrafik [Fokus: " + $badge.PadRight(5) + "] (Q=Ende)").PadRight($w - 1)
+                $botTxt = ("▀▄█░▒▓ Frame #" + "$frame".PadRight(5) + "· PowerShell Terminal-Grafik · EU AI Act Art. 50").PadRight($w)
                 Write-Host ("╔" + ("═" * ($w + 2)) + "╗") -ForegroundColor Cyan
-                Write-Host ("║ 🌌 MKIT-DomQuery Relax · ANSI-Blockgrafik [Fokus: $badge] (Q = Ende) ║") -ForegroundColor White
+                Write-Host ("║ " + $topTxt + " ║") -ForegroundColor White
                 Write-Host ("║ " + $sb.ToString() + " ║") -ForegroundColor Green
-                Write-Host ("║ ▀▄█░▒▓ Frame #$("$frame".PadRight(4)) · PowerShell Terminal-Grafik · EU AI Act Art. 50   ║") -ForegroundColor DarkGray
+                Write-Host ("║ " + $botTxt + " ║") -ForegroundColor DarkGray
                 Write-Host ("╚" + ("═" * ($w + 2)) + "╝") -ForegroundColor Cyan
             } elseif ($Game) {
                 if ($tick % 5 -eq 0) {
