@@ -225,17 +225,19 @@ function domq-relax {
             $frame++; $tick++
             [Console]::SetCursorPosition(0, 0)
             if (-not $Game -and -not $Blocks) {
-                $sb = [System.Text.StringBuilder]::new()
-                for ($i = 0; $i -lt $w; $i++) {
-                    $idx = (($i * 3 + $frame * 2) % 16); if ($idx -gt 8) { $idx = 16 - $idx }
-                    [void]$sb.Append($dqBlocks[$idx])
-                }
+                $pal = @("Cyan","Green","Yellow","Magenta","Blue","DarkCyan")
                 $badge = $tlds[[int]($frame / 4) % $tlds.Count]
                 $topTxt = ("🌌 MKIT-DomQuery Relax · ANSI-Blockgrafik [Fokus: " + $badge.PadRight(5) + "] (Q=Ende)").PadRight($w - 1)
                 $botTxt = ("▀▄█░▒▓ Frame #" + "$frame".PadRight(5) + "· PowerShell Terminal-Grafik · EU AI Act Art. 50").PadRight($w)
                 Write-Host ("╔" + ("═" * ($w + 2)) + "╗") -ForegroundColor Cyan
                 Write-Host ("║ " + $topTxt + " ║") -ForegroundColor White
-                Write-Host ("║ " + $sb.ToString() + " ║") -ForegroundColor Green
+                Write-Host "║ " -ForegroundColor Cyan -NoNewline
+                for ($i = 0; $i -lt $w; $i++) {
+                    $idx = (($i * 3 + $frame * 2) % 16); if ($idx -gt 8) { $idx = 16 - $idx }
+                    $col = $pal[[int](($i + $frame) / 4) % $pal.Count]
+                    Write-Host $dqBlocks[$idx] -ForegroundColor $col -NoNewline
+                }
+                Write-Host " ║" -ForegroundColor Cyan
                 Write-Host ("║ " + $botTxt + " ║") -ForegroundColor DarkGray
                 Write-Host ("╚" + ("═" * ($w + 2)) + "╝") -ForegroundColor Cyan
             } elseif ($Game) {
