@@ -76,7 +76,7 @@ domq-update
 - **Standalone (falls das Toolkit nicht geladen ist):** `bash uninstall.sh` (macOS/Linux) bzw. `powershell -ExecutionPolicy Bypass -File uninstall.ps1` (Windows).
 
 <a id="befehlsuebersicht"></a>
-## 🛠 Befehlsübersicht nach Kategorien (40 Befehle)
+## 🛠 Befehlsübersicht nach Kategorien (41 Befehle)
 
 > **Schnellnavigation:**  
 > [🌐 Domain-Checks (11) · 🛡️ Analyse & Sicherheit (11) · 🧬 Generator & Serien (3) · 👁️ Watchlist & Automation (4) · ⚙️ Verwaltung & System (10)](#kat-system)
@@ -150,7 +150,7 @@ domq-update
 | **28** | **`domq-rollback`** `[version]` | Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v4.32.6` |
 | **29** | **`domq-stats`** `[--export|--reset]` | Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
 | **30** | **`domq-test`** `[basisname|--live [befehl1 ...|--all]|--log]` | Führt den automatischen Selbsttest (37 Prüfungen) & Live-Tests aus | `domq-test mysamplename` |
-| **31** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 40 Befehle in 5 Kategorien) | `domq-ui` |
+| **31** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 41 Befehle in 5 Kategorien) | `domq-ui` |
 | **32** | **`domq-uninstall`** `[-Purge|--purge]` | Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
 | **33** | **`domq-update`** `[/pfad|--github|-Github]` | Aktualisiert das Toolkit vom NAS/lokalen Ordner oder GitHub (inkl. SHA256-Check) | `domq-update` |
 | **34** | **`domq-version`** | Zeigt die installierte Toolkit-Version an | `domq-version` |
@@ -165,7 +165,7 @@ domq-update
 - **`--live`:** Erzwingt die Live-Statuszeile auch in nicht-interaktiven Umgebungen oder bei umgeleiteter Ausgabe.
 - **`--belegt` / `-Belegt`:** Blendet `BELEGT`-Meldungen in der Protokolldatei aus (im Terminal bleiben alle Meldungen sichtbar).
 - **`--nolog` / `-NoLog`:** Deaktiviert die automatische Datei-Protokollierung unter `~/_/DomQuery/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log`.
-- **Tab-Completion:** `domq-` + `Tab` gruppiert alle 40 Befehle übersichtlich nach den 5 Kategorien.
+- **Tab-Completion:** `domq-` + `Tab` gruppiert alle 41 Befehle übersichtlich nach den 5 Kategorien.
 
 
 ## 📄 Lizenz
