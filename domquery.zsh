@@ -2900,9 +2900,9 @@ mkit-live-file99.li
       if [ $_rc -eq 0 ]; then
         printf "\r${_DOMQ_SUB_PAD:-   }\033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_lt_idx" "$_lt_total" "$_bar" "$c ($live_dom)"
         if [[ "$c" == "domq-expose" ]]; then
-          printf "%s\n" "$out" | tr '\r' '\n' | command grep -E "\[(0[1-9]|10)/10\]" | awk '!seen[$0]++' | sed 's/^   /     /'
+          printf "%s\n" "$out" | tr '\r' '\n' | command grep -E "\[(0[1-9]|10)/10\]" | awk '!seen[$0]++' | sed 's/^   /   /'
         elif [[ "$c" == "domq-matrix" || "$c" == "domq-set" ]]; then
-          printf "%s\n" "$out" | tr '\r' '\n' | command grep -E "\[[0-9]{2}/[0-9]{2}\].*\((FREI|BELEGT|PRÜFEN)\)" | sed 's/^   /     /'
+          printf "%s\n" "$out" | tr '\r' '\n' | command grep -E "\[[0-9]{2}/[0-9]{2}\].*\((FREI|BELEGT|PRÜFEN)\)" | sed 's/^   /   /'
         fi
         ((ok++))
       else
