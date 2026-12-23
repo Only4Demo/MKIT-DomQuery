@@ -35,7 +35,7 @@
 * **GitHub Repository:** [https://github.com/Only4Demo/MKIT-DomQuery](https://github.com/Only4Demo/MKIT-DomQuery)
 * **Installation (macOS / Linux):**
   ```bash
-  git clone https://github.com /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery
+  git clone https://github.com/Only4Demo/MKIT-DomQuery.git /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery
   ```
 
 * **Installation (Windows PowerShell):**
@@ -53,4 +53,4 @@
 - **Kontakt & Austausch:** Interesse an Zusammenarbeit, Projekten oder technischem Austausch? Alle Kontaktdaten finden sich auf [DomQuery.de](https://domquery.de).
 
 ## 📈 Engineering- & Release-Evolution
-![MKIT-DomQuery Engineering & Release Evolution (AI GENERATED)](./landingpage_domquery/assets/evolution.svg)
+![MKIT-DomQuery Engineering & Release Evolution (AI GENERATED)](https://domquery.de)
