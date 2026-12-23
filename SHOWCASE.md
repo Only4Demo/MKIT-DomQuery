@@ -12,10 +12,10 @@
 
 ---
 
-## 🖥️ Verifizierte Test- & Zielplattformen (9+ Umgebungen)
+## 🖥️ Verifizierte Test- & Zielplattformen (10 Umgebungen)
 - **macOS (Apple Silicon & Intel):** Zsh (`/bin/zsh`), Apple-Bash 3.2 (`/bin/bash`), eigene Paketquellen für **Homebrew Tap** & **MacPorts Repository**.
 - **Windows:** Natives PowerShell-Modul für **PowerShell 5.1 & PowerShell 7+** ohne Drittanbieter-Abhängigkeiten (inkl. UNC-Pfad-Support).
-- **Linux / Unix:** Getestet auf **Debian**, **Ubuntu**, **Kali Linux**, **Linux Mint**, **Raspberry Pi OS (ARM)** und **Mageia**.
+- **Linux / Unix:** Getestet auf **Debian**, **Ubuntu**, **Kali Linux**, **ChromeOS (Crostini Linux)**, **Linux Mint**, **Raspberry Pi OS (ARM)** und **Mageia**.
 
 ---
 
