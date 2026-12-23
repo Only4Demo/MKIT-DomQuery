@@ -12,7 +12,7 @@ Diese Checkliste stellt sicher, dass jeder neue öffentliche CLI-Befehl vollstä
                                                                  ▼
   [6. Deployment]          [5. Web-Showcase]              [4. Doku & Build]
   git push & Release ◄──   index.html / konfigurator ◄──  build.py (SHA256SUMS)
-  ./deploy.sh domquery     domq.html (34 Live-Demos)      README.md & SHOWCASE.md
+  ./deploy.sh domquery     demo-domq.html (34 Live-Demos)      README.md & SHOWCASE.md
 ```
 
 ## 1. Core-Implementierung (alle 3 Shells)
@@ -44,7 +44,7 @@ Diese Checkliste stellt sicher, dass jeder neue öffentliche CLI-Befehl vollstä
 
 ## 7. Web-Showcase (`landingpage_domquery/` & `DomQuery.de`)
 - [ ] `landingpage_domquery/index.html` & `konfigurator.html`: Interaktiver Befehls-Konfigurator erweitert
-- [ ] `landingpage_domquery/demo.html` & `domq.html`: Interaktive Live-Demo aller Befehle inkl. `--json`-Vorschau ergänzt
+- [ ] `landingpage_domquery/demo.html` & `demo-domq.html`: Interaktive Live-Demo aller Befehle inkl. `--json`-Vorschau ergänzt
 - [ ] `landingpage_domquery/architektur.html` & `assets/`: Architektur-Übersicht und Befehlszähler abgeglichen
 
 ## 8. Plattformübergreifende Abnahme (vor `domq-release`)
@@ -53,3 +53,9 @@ Diese Checkliste stellt sicher, dass jeder neue öffentliche CLI-Befehl vollstä
 - [ ] **Windows PowerShell (5.1 / 7+):** `.\install.ps1` & `domq-test -Compact`
 
 - [ ] **Lokaler Webserver-Test:** `landingpage_domquery/` (`python3 -m http.server 8080 -d landingpage_domquery`) und `web_live/` (`php -S 127.0.0.1:8081 -t web_live`) vor jedem `./deploy.sh` lokal im Browser getestet
+
+## 🖥️ Checkliste bei Änderungen an Systemplattformen / Testgeräten / OS
+- [ ] **Plattform-Anzahl & OS-Liste synchron halten** (aktuell: 10 Umgebungen inkl. macOS Apple Silicon/Intel, Windows PS 5.1/7+, Debian, Ubuntu, Kali Linux, ChromeOS/Crostini, Linux Mint, Raspberry Pi OS & Mageia) in:
+  - `README.md` & `SYSTEMVORAUSSETZUNGEN.md`
+  - `SHOWCASE.md` & `PITCH.md`
+  - `landingpage_domquery/index.html` & `landingpage_domquery/architektur.html`

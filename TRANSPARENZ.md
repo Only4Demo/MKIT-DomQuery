@@ -22,7 +22,7 @@ Software verbraucht nicht nur beim Entwickeln, sondern vor allem im täglichen B
 Im Sinne von **EU AI Act Art. 50** legen wir offen, wo Künstliche Intelligenz eingesetzt wurde – und wo bewusst nicht:
 
 * **KI als Entwicklungs- & QA-Co-Pilot:** Große Sprachmodelle (LLMs) wurden während der iterativen Entwicklungs-Sessions eingesetzt für Architektur-Reviews, Cross-Shell-Portierungen (`Zsh` ↔ `Bash` ↔ `PowerShell`), Regex-Härtung (IDN/Punycode, DENIC-RDAP), Testfall-Generierung und Dokumentation.
-* **0 % KI-Token-Verbrauch im laufenden Betrieb:** Sobald MKIT-DomQuery installiert ist (oder im Browser läuft), verbraucht **kein einziger der 34 Befehle** KI-Rechenzeit oder externe LLM-APIs. Alle Analysen, Bewertungen, Wortgeneratoren (`de_words.txt` / `en_words.txt`), Typo-Varianten und Brand-Draft-SVGs laufen **100 % deterministisch und lokal**.
+* **0 % KI-Token-Verbrauch im laufenden Betrieb:** Sobald MKIT-DomQuery installiert ist (oder im Browser läuft), verbraucht **kein einziger der 40 Befehle** KI-Rechenzeit oder externe LLM-APIs. Alle Analysen, Bewertungen, Wortgeneratoren (`de_words.txt` / `en_words.txt`), Typo-Varianten und Brand-Draft-SVGs laufen **100 % deterministisch und lokal**.
 * **Menschliche Endabnahme:** Jede Code-Änderung, Sicherheitsregel und Release-Freigabe wird durch den Projektleiter geprüft, in lokalen und Live-Testsuites verifiziert und erst danach freigegeben.
 
 ---

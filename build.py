@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 # ==============================================================================
 # MKIT-DomQuery · build.py (https://domquery.de)
@@ -46,7 +47,7 @@ def write_prompt_fortsetzung(ver, cmds):
 
 ## 🗺️ Aktuelle Projekt-Roadmap & Offene Punkte (ab v4.30.0)
 - ✅ **Abgeschlossen (v4.32.5):** `domq-expose` & `domq-market` in `domq-ui` sowie Zsh/Bash/PowerShell Tab-Completion integriert; `--compact`/`--live` ergänzt; PDF-Fußzeile & `target="_blank"` optimiert; 33 Befehle im Web-Konfigurator aktiv.
-- **Landingpage & Befehls-Konfigurator (`landingpage_domquery/domq.html` & `index.html`):** Alle 33 Befehle im interaktiven Konfigurator, Showcase-Modal (`COMMANDS`-Array) und Beispiel-Exposé-Vorschau einpflegen.
+- **Landingpage & Befehls-Konfigurator (`landingpage_domquery/demo-domq.html` & `index.html`):** Alle 33 Befehle im interaktiven Konfigurator, Showcase-Modal (`COMMANDS`-Array) und Beispiel-Exposé-Vorschau einpflegen.
 - **Strukturierter `--json`-Support:** Native `--json`-Ausgabe auch für `domq-market` und `domq-expose` ergänzen.
 - **CI/CD & Windows-Pester-Tests:** Automatisierte GitHub-Actions-Pipeline für Linux Bash + Windows PowerShell Syntax- & Unit-Checks.
 """
@@ -112,20 +113,20 @@ def sync_landingpage():
             lp.write_text(new_html, encoding="utf-8")
             print(f"🌐 Landingpage index.html auf {ver} aktualisiert.")
 
-    domq = ROOT / "landingpage_domquery" / "domq.html"
+    domq = ROOT / "landingpage_domquery" / "demo-domq.html"
     if domq.is_file():
         d_html = domq.read_text(encoding="utf-8")
         new_d = re.sub(r"MKIT-DomQuery v\d+\.\d+\.\d+", f"MKIT-DomQuery {ver}", d_html)
         if new_d != d_html:
             domq.write_text(new_d, encoding="utf-8")
-            print(f"🌐 Landingpage domq.html auf {ver} aktualisiert.")
+            print(f"🌐 Landingpage demo-domq.html auf {ver} aktualisiert.")
         m = re.search(r"<script>(.*?)</script>", new_d, flags=re.DOTALL)
         if m and shutil.which("node"):
             res = subprocess.run(["node", "--check"], input=m.group(1), capture_output=True, text=True)
             if res.returncode != 0:
-                print(f"❌ JS-Syntaxfehler in domq.html:\n{res.stderr}", file=sys.stderr)
+                print(f"❌ JS-Syntaxfehler in demo-domq.html:\n{res.stderr}", file=sys.stderr)
                 sys.exit(1)
-            print("✅ JS-Syntax-Check für landingpage_domquery/domq.html erfolgreich.")
+            print("✅ JS-Syntax-Check für landingpage_domquery/demo-domq.html erfolgreich.")
 
 
 def sync_prompt_fortsetzung():
@@ -181,7 +182,7 @@ try:
     <text x="264" y="84" fill="#34d399" font-size="22" font-weight="700">{rel_count}</text>
     <text x="264" y="108" fill="#94a3b8" font-size="12">Veröffentlichte Releases</text>
     <rect x="468" y="56" width="202" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
-    <text x="484" y="84" fill="#a78bfa" font-size="22" font-weight="700">33 / 38</text>
+    <text x="484" y="84" fill="#a78bfa" font-size="22" font-weight="700">{len(re.findall(r"^domq-[a-z0-9-]+\(\)", Path("domquery.zsh").read_text(encoding="utf-8"), re.M))} / 46</text>
     <text x="484" y="108" fill="#94a3b8" font-size="12">Befehle &amp; Selbsttests</text>
     <rect x="688" y="56" width="204" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
     <text x="704" y="84" fill="#fbbf24" font-size="22" font-weight="700">3 OS · CI ✓</text>
