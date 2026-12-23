@@ -591,7 +591,7 @@ cell = 115.0/(sz+2); qrs = ['<rect x="330" y="55" width="115" height="115" rx="8
 for r in range(sz):
     for c in range(sz):
         if m[r][c]: qrs.append(f'<rect x="{330+(c+1)*cell:.2f}" y="{55+(r+1)*cell:.2f}" width="{cell:.2f}" height="{cell:.2f}" fill="#060913"/>')
-bdg = '' if clean else '<rect x="115" y="458" width="250" height="26" rx="13" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/><text x="240" y="475" fill="#10b981" font-family="ui-monospace,Menlo,monospace" font-size="10.5" font-weight="700" text-anchor="middle">Ja, ich hab’s mit DomQ gemacht ;o)</text>'
+bdg = '' if clean else '<rect x="92" y="458" width="296" height="26" rx="13" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/><text x="240" y="475" fill="#10b981" font-family="ui-monospace,Menlo,monospace" font-size="10.5" font-weight="700" text-anchor="middle">Ja, ich hab’s mit DomQ gemacht ;o)</text>'
 svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 540" width="480" height="540"><rect width="480" height="540" rx="16" fill="#020617"/><text x="24" y="24" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">VORDERSEITE (85 x 55 mm)</text><rect x="20" y="32" width="440" height="220" rx="14" fill="#0b1220" stroke="#38bdf8" stroke-width="2"/><text x="42" y="88" fill="#38bdf8" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="800">{html.escape(dom)}</text><text x="42" y="122" fill="#f8fafc" font-family="-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="700">{html.escape(name or "Wunschdomain gesichert")}</text><text x="42" y="144" fill="#94a3b8" font-family="-apple-system,Segoe UI,sans-serif" font-size="12">{html.escape(role or "Digital Presence & Web Identity")}</text><line x1="42" y1="168" x2="300" y2="168" stroke="#1e293b" stroke-width="1.5"/><text x="42" y="192" fill="#cbd5e1" font-family="ui-monospace,Menlo,monospace" font-size="11.5">{html.escape(mail)}</text><text x="42" y="212" fill="#10b981" font-family="ui-monospace,Menlo,monospace" font-size="11">{html.escape(url)}</text>{"".join(qrs)}<text x="387.5" y="184" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">Scan für Website</text><text x="24" y="278" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">RÜCKSEITE (85 x 55 mm)</text><rect x="20" y="286" width="440" height="220" rx="14" fill="#060913" stroke="#1e293b" stroke-width="2"/><rect x="204" y="314" width="72" height="68" rx="16" fill="#0b1220" stroke="#38bdf8" stroke-width="3"/><path d="M216 332h8.5c6.5 0 10.5 4.2 10.5 10.8s-4 10.8-10.5 10.8H216V332zm5 4.6v12.4h3.5c3.5 0 5.4-2.1 5.4-6.2s-1.9-6.2-5.4-6.2H221z" fill="#38bdf8"/><circle cx="225" cy="342.8" r="2.4" fill="#f8fafc"/><circle cx="254" cy="342.8" r="10.2" fill="none" stroke="#38bdf8" stroke-width="4.5"/><circle cx="254" cy="342.8" r="2.6" fill="#f8fafc"/><path d="M259 349l6 6" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round"/><path d="M223 364Q240 373 257 364" fill="none" stroke="#10b981" stroke-width="4.2" stroke-linecap="round"/><text x="240" y="408" fill="#f8fafc" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="800" text-anchor="middle">MKIT-<tspan fill="#38bdf8">DomQuery</tspan></text><text x="240" y="428" fill="#94a3b8" font-family="-apple-system,Segoe UI,sans-serif" font-size="11.5" text-anchor="middle">CLI Domain, RDAP &amp; DNS Toolkit · DomQuery.de</text>{bdg}<text x="240" y="528" fill="#475569" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">AI GENERATED (EU AI Act Art. 50) · Rein technischer Entwurf ohne Gewähr</text></svg>'
 open(out_f,"w",encoding="utf-8").write(svg)
 CPY
@@ -626,22 +626,27 @@ domq-card() {
   [[ $clean -eq 0 ]] && echo "  Signet: ✅ 'Ja, ich hab’s mit DomQ gemacht ;o)' aktiv" || echo "  Signet: ℹ️ Deaktiviert (--clean)"
   if [[ $sheet_f -eq 1 ]]; then
     local sheet_file="${card_dir}/domq-card-${dom//[^a-z0-9.-]/_}-a4.svg"
-    python3 - "$out_file" "$sheet_file" <<'CPY2'
+    local sheet_back="${card_dir}/domq-card-${dom//[^a-z0-9.-]/_}-a4-back.svg"
+    python3 - "$out_file" "$sheet_file" "$sheet_back" <<'CPY2'
 import sys, re
 src = open(sys.argv[1], encoding="utf-8").read()
-m = re.search(r'<rect x="20" y="32" width="440" height="220".*?</text>(?=<text x="24" y="278")', src, re.S)
-card = m.group(0) if m else ""
+mf = re.search(r'<rect x="20" y="32" width="440" height="220".*?</text>(?=<text x="24" y="278")', src, re.S)
+mb = re.search(r'<rect x="20" y="286" width="440" height="220".*?</text>(?=<text x="240" y="528")', src, re.S)
 ns = "http" + "://www." + "w3.org/2000/svg"
-parts = [f'<svg xmlns="{ns}" viewBox="0 0 210 297" width="210mm" height="297mm"><rect width="210" height="297" fill="#ffffff"/>']
-for row in range(4):
-    for col in range(2):
-        x, y = 15 + col * 95, 22 + row * 63
-        parts.append(f'<g stroke="#64748b" stroke-width="0.25"><line x1="{x-3}" y1="{y}" x2="{x-0.5}" y2="{y}"/><line x1="{x}" y1="{y-3}" x2="{x}" y2="{y-0.5}"/><line x1="{x+85.5}" y1="{y}" x2="{x+88}" y2="{y}"/><line x1="{x+85}" y1="{y-3}" x2="{x+85}" y2="{y-0.5}"/><line x1="{x-3}" y1="{y+55}" x2="{x-0.5}" y2="{y+55}"/><line x1="{x}" y1="{y+55.5}" x2="{x}" y2="{y+58}"/><line x1="{x+85.5}" y1="{y+55}" x2="{x+88}" y2="{y+55}"/><line x1="{x+85}" y1="{y+55.5}" x2="{x+85}" y2="{y+58}"/></g>')
-        parts.append(f'<g transform="translate({x - 20*(85/440):.3f},{y - 32*(55/220):.3f}) scale({85/440:.5f},{55/220:.5f})">{card}</g>')
-parts.append('<text x="105" y="287" fill="#475569" font-family="sans-serif" font-size="3" text-anchor="middle">MKIT-DomQuery DIN-A4 Schnittbogen (8x 85x55 mm + Beschnittmarken) · AI GENERATED · Ohne Gewähr</text></svg>')
-open(sys.argv[2], "w", encoding="utf-8").write("".join(parts))
+def build_page(inner, y_off, label):
+    parts = [f'<svg xmlns="{ns}" viewBox="0 0 210 297" width="210mm" height="297mm"><rect width="210" height="297" fill="#ffffff"/>']
+    for row in range(4):
+        for col in range(2):
+            x, y = 15 + col * 95, 22 + row * 63
+            parts.append(f'<g stroke="#64748b" stroke-width="0.25"><line x1="{x-3}" y1="{y}" x2="{x-0.5}" y2="{y}"/><line x1="{x}" y1="{y-3}" x2="{x}" y2="{y-0.5}"/><line x1="{x+85.5}" y1="{y}" x2="{x+88}" y2="{y}"/><line x1="{x+85}" y1="{y-3}" x2="{x+85}" y2="{y-0.5}"/><line x1="{x-3}" y1="{y+55}" x2="{x-0.5}" y2="{y+55}"/><line x1="{x}" y1="{y+55.5}" x2="{x}" y2="{y+58}"/><line x1="{x+85.5}" y1="{y+55}" x2="{x+88}" y2="{y+55}"/><line x1="{x+85}" y1="{y+55.5}" x2="{x+85}" y2="{y+58}"/></g>')
+            parts.append(f'<g transform="translate({x - 20*(85/440):.3f},{y - y_off*(55/220):.3f}) scale({85/440:.5f},{55/220:.5f})">{inner}</g>')
+    parts.append(f'<text x="105" y="287" fill="#475569" font-family="sans-serif" font-size="3" text-anchor="middle">MKIT-DomQuery DIN-A4 Schnittbogen · {label} (8x 85x55 mm + Beschnittmarken) · AI GENERATED</text></svg>')
+    return "".join(parts)
+open(sys.argv[2], "w", encoding="utf-8").write(build_page(mf.group(0) if mf else "", 32, "Seite 1: Vorderseite"))
+open(sys.argv[3], "w", encoding="utf-8").write(build_page(mb.group(0) if mb else "", 286, "Seite 2: Rückseite"))
 CPY2
-    echo "  A4-Bogen:   🖨️  $sheet_file (8x 85x55 mm + Beschnittmarken)"
+    echo "  A4-Vorderseite: 🖨️  $sheet_file"
+    echo "  A4-Rückseite:   🖨️  $sheet_back"
   fi
   if [[ $png_f -eq 1 ]]; then
     local png_file="${out_file%.*}.png"
@@ -650,13 +655,17 @@ CPY2
     [[ -f "$png_file" ]] && echo "  PNG-Export: 🖼️  $png_file (1200 px)"
   fi
   if [[ $pdf_f -eq 1 ]]; then
-    local src_pdf="$out_file"; [[ $sheet_f -eq 1 ]] && src_pdf="$sheet_file"; local pdf_file="$(printf '%s' "$src_pdf" | sed 's/\.svg$/.pdf/')"
-    if command -v rsvg-convert >/dev/null 2>&1; then rsvg-convert -f pdf "$src_pdf" -o "$pdf_file"
-    elif command -v inkscape >/dev/null 2>&1; then inkscape "$src_pdf" --export-filename="$pdf_file" >/dev/null 2>&1; fi
-    [[ -f "$pdf_file" ]] && echo "  PDF-Export: 📄 $pdf_file"
+    local src_pdf="$out_file"; [[ $sheet_f -eq 1 ]] && src_pdf="$sheet_file"
+    local pdf_file="$(printf '%s' "$src_pdf" | sed 's/\.svg$/.pdf/')"
+    if command -v rsvg-convert >/dev/null 2>&1; then
+      if [[ $sheet_f -eq 1 && -f "$sheet_back" ]]; then
+        rsvg-convert -f pdf "$sheet_file" "$sheet_back" -o "$pdf_file"
+      else
+        rsvg-convert -f pdf "$src_pdf" -o "$pdf_file"
+      fi
+    fi
+    [[ -f "$pdf_file" ]] && echo "  PDF-Export: 📄 $pdf_file (2 Seiten: Vorder- & Rückseite)"
   fi
-
-  echo "══════════════════════════════════════════════════════════════════════"
   [[ $open_f -eq 1 ]] && command -v open >/dev/null 2>&1 && open "$out_file"
   return 0
 }
