@@ -227,8 +227,8 @@ function domq-relax {
             if (-not $Game -and -not $Blocks) {
                 $pal = @("Cyan","Green","Yellow","Magenta","Blue","DarkCyan")
                 $badge = $tlds[[int]($frame / 4) % $tlds.Count]
-                $topTxt = ("🌌 MKIT-DomQuery Relax · ANSI-Blockgrafik [Fokus: " + $badge.PadRight(5) + "] (Q=Ende)").PadRight($w - 1)
-                $botTxt = ("▀▄█░▒▓ Frame #" + "$frame".PadRight(5) + "· PowerShell Terminal-Grafik · EU AI Act Art. 50").PadRight($w)
+                $topTxt = ("🌌 MKIT-DomQuery Relax · ANSI-Blockgrafik [Fokus: " + $badge.PadRight(5) + "] (Q=Ende)").PadRight($w - 2)
+                $botTxt = ("▀▄█░▒▓ Frame #" + "$frame".PadRight(5) + "· PowerShell Terminal-Grafik · EU AI Act Art. 50").PadRight($w - 1)
                 Write-Host ("╔" + ("═" * ($w + 2)) + "╗") -ForegroundColor Cyan
                 Write-Host ("║ " + $topTxt + " ║") -ForegroundColor White
                 Write-Host "║ " -ForegroundColor Cyan -NoNewline
@@ -249,7 +249,7 @@ function domq-relax {
                         $tlbl = if ($tkind -eq 0) { "$($tlds[(Get-Random -Maximum $tlds.Count)]) FREI" } else { "BELEGT" }
                     }
                 }
-                Write-Host "🎮 TLD-CATCHER · Punkte: $score · Leben: $lives · [←/→ oder A/D, Q = Ende]   " -ForegroundColor Magenta
+                Write-Host "🎮 TLD-CATCHER" -ForegroundColor Magenta -NoNewline; Write-Host " · " -ForegroundColor DarkGray -NoNewline; Write-Host "Punkte: $score" -ForegroundColor Green -NoNewline; Write-Host " · " -ForegroundColor DarkGray -NoNewline; Write-Host "Leben: $lives" -ForegroundColor Yellow -NoNewline; Write-Host " · " -ForegroundColor DarkGray -NoNewline; Write-Host "[←/→ oder A/D, Q = Ende]   " -ForegroundColor Cyan
                 for ($r = 1; $r -le 9; $r++) {
                     if ($r -eq $ty) {
                         $padL = " " * $tx; $padR = " " * [Math]::Max(0, $w - $tx - $tlbl.Length)
