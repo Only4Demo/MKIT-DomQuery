@@ -8,7 +8,7 @@
 ## 🎯 Projektidee & Entstehung (Zero-Budget Engineering)
 **MKIT-DomQuery** ([DomQuery.de](https://domquery.de)) wurde als Privatprojekt in einer beruflichen Übergangsphase konzipiert, entwickelt und veröffentlicht – als praktischer Nachweis für saubere Software-Architektur, Automatisierung und hohen Qualitätsanspruch.
 - **Budget:** **0 €** (keine Kapitalmittel, keine bezahlten KI-Abos – lediglich Strom & Internetanschluss auf über Jahrzehnte gewachsener Bestandshardware).
-- **Ergebnis:** Ein produktionsreifes Open-Source-CLI-Toolkit mit **34 Befehlen**, **41 automatisierten Selbsttests**, kryptografischer Update-Verifikation und Paketmanager-Integration.
+- **Ergebnis:** Ein produktionsreifes Open-Source-CLI-Toolkit mit **40 Befehlen**, **46 automatisierten Selbsttests**, kryptografischer Update-Verifikation und Paketmanager-Integration.
 
 ---
 
@@ -21,7 +21,7 @@
 
 ## 🏗️ Technische Architektur & Qualitätssicherung
 - **Single-Source-Build (`build.py`):** Erzeugt aus `domquery.zsh` automatisiert die kompatiblen Bash-Varianten (`domquery.bash`, `domquery_linux.bash`), prüft Unix- und PowerShell-Syntax, berechnet `SHA256SUMS` und generiert das lokale SVG-Evolutions-Chart (`evolution.svg`).
-- **CI/CD & Pre-Release-Gate (`domq-release`):** Kein Release ohne bestandene 41 Selbsttests (`domq-test`), SHA-256-Prüfsummen und grüne **3-OS GitHub-Actions-CI-Matrix** (macOS, Unix, Windows).
+- **CI/CD & Pre-Release-Gate (`domq-release`):** Kein Release ohne bestandene 46 Selbsttests (`domq-test`), SHA-256-Prüfsummen und grüne **3-OS GitHub-Actions-CI-Matrix** (macOS, Unix, Windows).
 - **Privacy by Design (DSGVO):** 100 % lokale Ausführung, keinerlei Telemetrie oder Tracking, direkter Kontakt ausschließlich zu offiziellen RDAP-, WHOIS- und DNS-Servern.
 
 ---
