@@ -59,3 +59,11 @@ Diese Checkliste stellt sicher, dass jeder neue öffentliche CLI-Befehl vollstä
   - `README.md` & `SYSTEMVORAUSSETZUNGEN.md`
   - `SHOWCASE.md` & `PITCH.md`
   - `landingpage_domquery/index.html` & `landingpage_domquery/architektur.html`
+
+## 📁 Einheitliche Output-Ordnerstruktur (`$HOME/_/DomQuery/`)
+- `cards/` → Visitenkarten-Entwürfe (`domq-card-*.svg`)
+- `exposes/` → HTML- & PDF-Pitch-Exposés (`domq-expose`)
+- `exports/` → CSV-, JSON-, HTML- & PDF-Exporte (`domq-export`)
+- `brand/` → Marken-Entwürfe & Assets (`domq-bdio`)
+- `logs/` → Prüf- & Selbsttest-Protokolle (`testlauf_*.log`)
+- Stammdaten (`history.csv`, `favorites.txt`, `.cache/`) verbleiben im Basisordner `$HOME/_/DomQuery/`.

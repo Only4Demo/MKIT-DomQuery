@@ -505,6 +505,126 @@ domq-version() {
     echo "🌐 MKIT-DomQuery $v"
 }
 
+_domq_migrate_outputs() {
+  local base="${_DOMQ_DIR:-$HOME/_/DomQuery}"
+  [[ -d "$base" ]] || return 0
+  mkdir -p "$base"/{cards,exposes,exports,brand,logs} 2>/dev/null
+  local has_loose=0 f
+  for f in "$base"/*; do
+    [[ -f "$f" ]] || continue
+    case "${f:t}" in history.csv|favorites.txt|watchlist.*) continue ;; esac
+    has_loose=1; break
+  done
+  [[ $has_loose -eq 0 ]] && return 0
+  local zip_bak="$base/.backup_migrate_$$.zip"
+  if command -v zip >/dev/null 2>&1; then
+    (cd "$base" && zip -q "$zip_bak" ./* 2>/dev/null) || true
+  fi
+  local ok=1 n="" dst=""
+  for f in "$base"/*; do
+    [[ -f "$f" ]] || continue
+    n="${f:t:l}"
+    case "$n" in history.csv|favorites.txt|watchlist.*) continue ;; esac
+    if [[ "$n" == domq-card-* ]]; then dst="$base/cards/${f:t}"
+    elif [[ "$n" == *expose* || "$n" == *pitch* ]]; then dst="$base/exposes/${f:t}"
+    elif [[ "$n" == *bdio* || "$n" == *brand* || "$n" == *.svg ]]; then dst="$base/brand/${f:t}"
+    elif [[ "$n" == *.log || "$n" == *testlauf* ]]; then dst="$base/logs/${f:t}"
+    elif [[ "$n" == *export* || "$n" == *.html || "$n" == *.pdf || "$n" == *.csv || "$n" == *.json || "$n" == *.md ]]; then dst="$base/exports/${f:t}"
+    else continue; fi
+    mv -f "$f" "$dst" || ok=0
+  done
+  [[ $ok -eq 1 && -f "$zip_bak" ]] && rm -f "$zip_bak"
+}
+
+_domq_card_svg() {
+  python3 - "$1" "$2" "$3" "$4" "$5" "$6" << 'CPY'
+import sys, html
+dom, name, role, mail, clean, out_f = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]=="1", sys.argv[6]
+url = f"https://{dom}"; raw = url.encode("utf-8")
+ver = 1 if len(raw)<=17 else (2 if len(raw)<=32 else 3); sz = 17+4*ver; cap = {1:19,2:34,3:55}[ver]; ecL = {1:7,2:10,3:15}[ver]
+exp = [0]*512; log = [0]*256; x = 1
+for i in range(255): exp[i]=exp[i+255]=x; log[x]=i; x<<=1; x^=285 if x&256 else 0
+g = [1]
+for i in range(ecL):
+    ng = [0]*(len(g)+1)
+    for j in range(len(g)): ng[j]^=g[j]; ng[j+1]^=exp[log[g[j]]+i]
+    g = ng
+bits = [0,1,0,0]+[int(b) for b in f"{len(raw):08b}"]+[int(b) for c in raw[:cap-2] for b in f"{c:08b}"]
+bits += [0]*min(4,cap*8-len(bits)); bits += [0]*((8-len(bits)%8)%8)
+cw = [int("".join(map(str,bits[i:i+8])),2) for i in range(0,len(bits),8)]
+while len(cw)<cap: cw.append(0xEC if len(cw)%2==0 else 0x11)
+rem = [0]*ecL
+for c in cw:
+    f = c^rem[0]; rem = rem[1:]+[0]
+    if f:
+        for j in range(ecL): rem[j]^=exp[log[g[j+1]]+log[f]]
+ab = [int(b) for v in (cw+rem) for b in f"{v:08b}"]
+m = [[0]*sz for _ in range(sz)]; res = [[0]*sz for _ in range(sz)]
+put = lambda r,c,v: (m.__setitem__(r, m[r][:c]+[v]+m[r][c+1:]), res.__setitem__(r, res[r][:c]+[1]+res[r][c+1:])) if 0<=r<sz and 0<=c<sz else None
+for fr,fc in [(0,0),(0,sz-7),(sz-7,0)]:
+    for dr in range(-1,8):
+        for dc in range(-1,8): put(fr+dr,fc+dc, 1 if ((0<=dr<=6 and dc in (0,6)) or (0<=dc<=6 and dr in (0,6)) or (2<=dr<=4 and 2<=dc<=4)) else 0)
+if ver>=2:
+    for dr in range(-2,3):
+        for dc in range(-2,3): put(sz-7+dr,sz-7+dc, 1 if (abs(dr)==2 or abs(dc)==2 or (dr==0 and dc==0)) else 0)
+for i in range(8,sz-8): put(6,i,1 if i%2==0 else 0); put(i,6,1 if i%2==0 else 0)
+for i in range(9):
+    if i!=6: put(8,i,0); put(i,8,0)
+    if i<8: put(8,sz-1-i,0); put(sz-1-i,8,0)
+put(sz-8,8,1); bi, up = 0, True
+for c in range(sz-1,0,-2):
+    if c==6: c-=1
+    for k in range(sz):
+        r = sz-1-k if up else k
+        for dc in range(2):
+            if not res[r][c-dc]: bit = ab[bi] if bi<len(ab) else 0; bi+=1; m[r][c-dc] = bit^(1 if (r+c-dc)%2==0 else 0)
+    up = not up
+for i in range(15):
+    v = (0x77C4>>i)&1
+    if i<6: m[8][i]=v
+    elif i<8: m[8][i+1]=v
+    else: m[8][sz-15+i]=v
+    if i<8: m[sz-1-i][8]=v
+    elif i<9: m[15-i][8]=v
+    else: m[14-i][8]=v
+cell = 115.0/(sz+2); qrs = ['<rect x="330" y="55" width="115" height="115" rx="8" fill="#ffffff"/>']
+for r in range(sz):
+    for c in range(sz):
+        if m[r][c]: qrs.append(f'<rect x="{330+(c+1)*cell:.2f}" y="{55+(r+1)*cell:.2f}" width="{cell:.2f}" height="{cell:.2f}" fill="#060913"/>')
+bdg = '' if clean else '<rect x="115" y="458" width="250" height="26" rx="13" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/><text x="240" y="475" fill="#10b981" font-family="ui-monospace,Menlo,monospace" font-size="10.5" font-weight="700" text-anchor="middle">Ja, ich hab’s mit DomQ gemacht ;o)</text>'
+svg = f'<svg xmlns="http://w3.org" viewBox="0 0 480 540" width="480" height="540"><rect width="480" height="540" rx="16" fill="#020617"/><text x="24" y="24" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">VORDERSEITE (85 x 55 mm)</text><rect x="20" y="32" width="440" height="220" rx="14" fill="#0b1220" stroke="#38bdf8" stroke-width="2"/><text x="42" y="88" fill="#38bdf8" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="800">{html.escape(dom)}</text><text x="42" y="122" fill="#f8fafc" font-family="-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="700">{html.escape(name or "Wunschdomain gesichert")}</text><text x="42" y="144" fill="#94a3b8" font-family="-apple-system,Segoe UI,sans-serif" font-size="12">{html.escape(role or "Digital Presence &amp; Web Identity")}</text><line x1="42" y1="168" x2="300" y2="168" stroke="#1e293b" stroke-width="1.5"/><text x="42" y="192" fill="#cbd5e1" font-family="ui-monospace,Menlo,monospace" font-size="11.5">{html.escape(mail)}</text><text x="42" y="212" fill="#10b981" font-family="ui-monospace,Menlo,monospace" font-size="11">{html.escape(url)}</text>{"".join(qrs)}<text x="387.5" y="184" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">Scan für Website</text><text x="24" y="278" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">RÜCKSEITE (85 x 55 mm)</text><rect x="20" y="286" width="440" height="220" rx="14" fill="#060913" stroke="#1e293b" stroke-width="2"/><rect x="204" y="314" width="72" height="68" rx="16" fill="#0b1220" stroke="#38bdf8" stroke-width="3"/><path d="M216 332h8.5c6.5 0 10.5 4.2 10.5 10.8s-4 10.8-10.5 10.8H216V332zm5 4.6v12.4h3.5c3.5 0 5.4-2.1 5.4-6.2s-1.9-6.2-5.4-6.2H221z" fill="#38bdf8"/><circle cx="225" cy="342.8" r="2.4" fill="#f8fafc"/><circle cx="254" cy="342.8" r="10.2" fill="none" stroke="#38bdf8" stroke-width="4.5"/><circle cx="254" cy="342.8" r="2.6" fill="#f8fafc"/><path d="M259 349l6 6" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round"/><path d="M223 364Q240 373 257 364" fill="none" stroke="#10b981" stroke-width="4.2" stroke-linecap="round"/><text x="240" y="408" fill="#f8fafc" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="800" text-anchor="middle">MKIT-<tspan fill="#38bdf8">DomQuery</tspan></text><text x="240" y="428" fill="#94a3b8" font-family="-apple-system,Segoe UI,sans-serif" font-size="11.5" text-anchor="middle">CLI Domain, RDAP &amp; DNS Toolkit · DomQuery.de</text>{bdg}<text x="240" y="528" fill="#475569" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">AI GENERATED (EU AI Act Art. 50) · Rein technischer Entwurf ohne Gewähr</text></svg>'
+open(out_f,"w",encoding="utf-8").write(svg)
+CPY
+}
+
+domq-card() {
+  local dom="" name="" role="" mail="" clean=0 open_f=0
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --help|-h) echo "🪪 domq-card <domain.tld> [--name \"...\"] [--role \"...\"] [--mail \"...\"] [--clean] [--open]"; echo "   Erstellt druckfertigen 85x55mm Visitenkarten-Entwurf (Vorder- & Rückseite als SVG)"; return 0 ;;
+      --name|-n) name="$2"; shift 2 ;;
+      --role|-r) role="$2"; shift 2 ;;
+      --mail|-m) mail="$2"; shift 2 ;;
+      --clean) clean=1; shift ;;
+      --open) open_f=1; shift ;;
+      -*) shift ;;
+      *) [[ -z "$dom" ]] && dom="$1"; shift ;;
+    esac
+  done
+  [[ -z "$dom" ]] && dom="domquery.de"
+  [[ "$dom" != *.* ]] && dom="${dom}.de"
+  dom="${dom:l}"; [[ -z "$mail" ]] && mail="hallo@${dom}"
+  local card_dir="${_DOMQ_DIR:-$HOME/_/DomQuery}/cards"; mkdir -p "$card_dir"; local out_file="${card_dir}/domq-card-${dom//[^a-z0-9.-]/_}.svg"
+  _domq_card_svg "$dom" "$name" "$role" "$mail" "$clean" "$out_file"
+  echo "══════════════════════════════════════════════════════════════════════"
+  echo "🪪 VISITENKARTEN-ENTWURF (85x55 mm Vektor-SVG): $out_file"
+  echo "══════════════════════════════════════════════════════════════════════"
+  echo "  Domain: $dom (QR -> https://$dom) | E-Mail: $mail"
+  [[ $clean -eq 0 ]] && echo "  Signet: ✅ 'Ja, ich hab’s mit DomQ gemacht ;o)' aktiv" || echo "  Signet: ℹ️ Deaktiviert (--clean)"
+  echo "══════════════════════════════════════════════════════════════════════"
+  [[ $open_f -eq 1 ]] && command -v open >/dev/null 2>&1 && open "$out_file"
+}
+
 domq-qr() {
   local raw="${1:-https://domquery.de}" demo=0
   [[ "$raw" == "--help" || "$raw" == "-h" ]] && {
@@ -1474,7 +1594,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ MKIT-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-bdio domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-test domq-th domq-trace domq-relax domq-sha256 domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-bdio domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-test domq-th domq-trace domq-relax domq-sha256 domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -1483,7 +1603,7 @@ _domq_help_core() {
   local c="\033[1;36m" y="\033[0;33m" g="\033[1;32m" b="\033[1;34m" m="\033[1;35m" r="\033[0m"
   local v="v4.23.0"
   [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-  printf "${b}🌐 MKIT-DomQuery (${v}) – BEFEHLE NACH KATEGORIEN (40 Befehle · AI GENERATED)${r}\n"
+  printf "${b}🌐 MKIT-DomQuery (${v}) – BEFEHLE NACH KATEGORIEN (41 Befehle · AI GENERATED)${r}\n"
   echo "======================================================================"
   printf "Globale Flags: ${g}--belegt${r} · ${g}--nolog${r} · ${g}--json${r} · ${g}--compact${r} (einzeiliger Fortschritt) · ${g}--live${r}\n"
   printf "\n${m}🌐  -> Domain-Checks (10)${r}\n"
@@ -1523,7 +1643,7 @@ _domq_help_core() {
   printf " 28. ${c}domq-rollback${r} [version]\n     Beispiel: ${y}domq-rollback v3.9.1${r}\n"
   printf " 29. ${c}domq-stats${r} [--export|--reset]\n     Beispiel: ${y}domq-stats${r}\n"
   printf " 30. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
-  printf " 31. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 40 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 40 Befehle nach 5 Kategorien gruppiert an.\n"
+  printf " 31. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 41 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 41 Befehle nach 5 Kategorien gruppiert an.\n"
   printf " 32. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
   printf " 33. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
   printf " 34. ${c}domq-version${r}\n     Beispiel: ${y}domq-version${r}\n"
@@ -2759,7 +2879,7 @@ PYMATRIX
   [ "$any_free" -eq 1 ] && return 0 || return 1
 }
 
-# 10a. Live-Test-Szenarien für alle 40 Befehle (domq-test --live [befehl1 befehl2 ...|--all|--list])
+# 10a. Live-Test-Szenarien für alle 41 Befehle (domq-test --live [befehl1 befehl2 ...|--all|--list])
 _domq_live_test_core() {
   local live_compact="${_DOMQ_LIVE_COMPACT:-0}" _lt_clean=() _lta
   for _lta in "$@"; do
@@ -2769,9 +2889,9 @@ _domq_live_test_core() {
   local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
   local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
-  local cmds=(domq-aimg domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  local cmds=(domq-aimg domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--help" || "$1" == "-h" || "$1" == "--list" || "$1" == "list" ]]; then
-    echo "🎬 Verfügbare Live-Test-Szenarien (40 Befehle):"
+    echo "🎬 Verfügbare Live-Test-Szenarien (41 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
     printf "   • %s
 " "${cmds[@]}"
@@ -2799,7 +2919,7 @@ _domq_live_test_core() {
     targets=("${cmds[@]}")
   fi
   if [ ${#targets[@]} -eq 0 ]; then
-    echo "🎬 Verfügbare Live-Test-Szenarien (40 Befehle):"
+    echo "🎬 Verfügbare Live-Test-Szenarien (41 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
     printf "   • %s
 " "${cmds[@]}"
@@ -2865,7 +2985,7 @@ _domq_live_test_core() {
 mkit-live-file99.li
 " "$live_dom" > "$tf"; out=$(_domq_file_core "$tf" --nolog 2>&1); rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; [[ "$out" == *"$live_dom"* ]] ;;
       domq-gen)       out=$(_domq_gen_core --word "$live_name" 3 li --check 2>&1) && [[ "$out" == *".li"* ]] ;;
-      domq-help)      out=$(_domq_help_core 2>&1) && [[ "$out" == *"40 Befehle"* ]] ;;
+      domq-help)      out=$(_domq_help_core 2>&1) && [[ "$out" == *"41 Befehle"* ]] ;;
       domq-history)   out=$(_domq_history_core 3 2>&1); [ $? -eq 0 ] ;;
       domq-info)      out=$(_domq_info_core "$live_dom" 2>&1) && [[ "$out" == *"RDAP"* || "$out" == *"$live_dom"* ]] ;;
       domq-market)    out=$(_domq_market_core "$live_dom" 2>&1) && [[ "$out" == *"Sedo"* && "$out" == *"Nicsell"* ]] ;;
@@ -3004,7 +3124,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-check (${base_name})" domq-check "${base_name}"
   _run_t "domq-check (--audit)" domq-check ${base_name}.de
   _run_t "domq-combo (m1k3,demo + test.de)" _domq_combo_core "m1k3,demo" "test" "de"
-  _run_t "domq-completion (40 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery.bash" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery.bash") -ge 31 ]]' 
+  _run_t "domq-completion (41 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery.bash" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery.bash") -ge 31 ]]' 
   _run_t "domq-de (${base_name}.de)" _domq_de_core ${base_name}.de
   _run_t "domq-diff (${base_name}.de)" _domq_diff_core ${base_name}.de --reset
   _run_t "domq-diff (--watch)" _domq_diff_core --watch
@@ -3719,7 +3839,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-fav:Favoriten verwalten & überwachen'
       )
       g_sys=(
-        'domq-help:Alle 40 Befehle & Beispiele anzeigen'
+        'domq-help:Alle 41 Befehle & Beispiele anzeigen'
         'domq-history:Verlauf & gefundene freie Domains (--free)'
         'domq-release:Neues Release bauen & auf GitHub/NAS pushen'
         'domq-rollback:Auf frühere Version zurücksetzen'
