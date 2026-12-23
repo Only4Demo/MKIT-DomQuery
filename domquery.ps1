@@ -234,7 +234,7 @@ function domq-relax {
                 Write-Host ("╔" + ("═" * ($w + 2)) + "╗") -ForegroundColor Cyan
                 Write-Host ("║ 🌌 MKIT-DomQuery Relax · ANSI-Blockgrafik [Fokus: $badge] (Q = Ende) ║") -ForegroundColor White
                 Write-Host ("║ " + $sb.ToString() + " ║") -ForegroundColor Green
-                Write-Host ("║ ▀▄█░▒▓ Frame #$frame · PowerShell Terminal-Grafik · EU AI Act Art. 50   ║") -ForegroundColor DarkGray
+                Write-Host ("║ ▀▄█░▒▓ Frame #$("$frame".PadRight(4)) · PowerShell Terminal-Grafik · EU AI Act Art. 50   ║") -ForegroundColor DarkGray
                 Write-Host ("╚" + ("═" * ($w + 2)) + "╝") -ForegroundColor Cyan
             } elseif ($Game) {
                 if ($tick % 5 -eq 0) {
