@@ -107,7 +107,7 @@ def sync_landingpage():
     lp = ROOT / "landingpage_domquery" / "index.html"
     if lp.is_file():
         html = lp.read_text(encoding="utf-8")
-        new_html = re.sub(r"(<span id=\"dqVer\">)[^<]+(</span>)", rf"\\g<1>{ver}\\g<2>", html)
+        new_html = re.sub(r"(<span id=\"dqVer\">)[^<]+(</span>)", rf"\g<1>{ver}\g<2>", html)
         if new_html != html:
             lp.write_text(new_html, encoding="utf-8")
             print(f"🌐 Landingpage index.html auf {ver} aktualisiert.")
@@ -194,7 +194,7 @@ try:
     <circle cx="270" cy="182" r="7" fill="#38bdf8"/><text x="270" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v2.x</text><text x="270" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">DNS/SSL &amp; DPMA</text>
     <circle cx="475" cy="182" r="7" fill="#34d399"/><text x="475" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v3.x</text><text x="475" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">Matrix &amp; Exposé</text>
     <circle cx="680" cy="182" r="7" fill="#34d399"/><text x="680" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v4.27</text><text x="680" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">Windows PS &amp; Live-UI</text>
-    <circle cx="865" cy="182" r="8" fill="#fbbf24"/><text x="865" y="204" text-anchor="middle" fill="#fbbf24" font-weight="700">{latest_tag}</text><text x="865" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">33 Cmds &amp; Cache</text>
+    <circle cx="865" cy="182" r="8" fill="#fbbf24"/><text x="865" y="204" text-anchor="middle" fill="#fbbf24" font-weight="700">{latest_tag}</text><text x="865" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">40 Cmds &amp; Cache</text>
     <text x="28" y="255" fill="#cbd5e1">Codebasis ({tot_loc:,} Zeilen): macOS Zsh ({loc_zsh:,}) · Linux Bash ({loc_bash:,}) · Windows PowerShell ({loc_ps1:,})</text>
     <rect x="28" y="268" width="864" height="14" rx="7" fill="#1e293b"/>
     <rect x="28" y="268" width="864" height="14" rx="7" fill="url(#bar)"/>
