@@ -196,7 +196,7 @@ function domq-relax {
         return
     }
     if ($Demo) { $Seconds = 1 }
-    $blocks = @(" ","▁","▂","▃","▄","▅","▆","▇","█")
+    $dqBlocks = @(" ","▁","▂","▃","▄","▅","▆","▇","█")
     $tlds = @(".de",".ai",".io",".com",".eu",".dev",".app",".tech")
     $w = 64; $frame = 0; $tick = 0; $score = 0; $lives = 3; $ship = 32
     $tx = Get-Random -Minimum 2 -Maximum ($w - 10); $ty = 1; $tkind = 0; $tlbl = ".de FREI"
@@ -228,7 +228,7 @@ function domq-relax {
                 $sb = [System.Text.StringBuilder]::new()
                 for ($i = 0; $i -lt $w; $i++) {
                     $idx = (($i * 3 + $frame * 2) % 16); if ($idx -gt 8) { $idx = 16 - $idx }
-                    [void]$sb.Append($blocks[$idx])
+                    [void]$sb.Append($dqBlocks[$idx])
                 }
                 $badge = $tlds[[int]($frame / 4) % $tlds.Count]
                 Write-Host ("╔" + ("═" * ($w + 2)) + "╗") -ForegroundColor Cyan
@@ -1068,7 +1068,7 @@ function Invoke-domquninstallCore {
 
 function Invoke-domqhelpCore {
     $v = Get-DomQVersion
-    Write-Host "🌐 MKIT-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (39 Befehle · AI GENERATED)" -ForegroundColor White
+    Write-Host "🌐 MKIT-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (40 Befehle · AI GENERATED)" -ForegroundColor White
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor Green
     Write-Host "`n🌐  -> Domain-Checks (10)" -ForegroundColor Magenta
@@ -1136,7 +1136,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-stats" -ForegroundColor Yellow
     Write-Host (" 30. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname | -Live [befehl1 befehl2 ...|-All|-List]]"
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor Yellow
-    Write-Host (" 31. ") -NoNewline; Write-Host "domq-ui (2-Ebenen-Menü: 9 Workflows + 39 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
+    Write-Host (" 31. ") -NoNewline; Write-Host "domq-ui (2-Ebenen-Menü: 9 Workflows + 40 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-ui" -ForegroundColor Yellow
     Write-Host (" 32. ") -NoNewline; Write-Host "domq-uninstall" -ForegroundColor Cyan -NoNewline; Write-Host " [-Purge | --purge]"
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor Yellow
@@ -1778,7 +1778,7 @@ function Invoke-domqmatrixCore {
     Write-Host "⚠️  Hinweis: Alle Angaben & Preis-Richtwerte unverbindlich unter Vorbehalt ohne Gewähr. Markenrechte separat prüfen!" -ForegroundColor DarkGray
 }
 
-# 10a. Live-Test-Szenarien für alle 39 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
+# 10a. Live-Test-Szenarien für alle 40 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
 function Invoke-domqlivetestCore {
     param([string[]]$Mode = @("-List"), [switch]$Compact)
     $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-relax","domq-release","domq-rollback","domq-score","domq-set","domq-sha256","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-trace","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
@@ -1793,7 +1793,7 @@ function Invoke-domqlivetestCore {
     }
     if ($runAll -or ($targets.Count -eq 0 -and $customTarget)) { $targets = $cmds }
     if ($targets.Count -eq 0) {
-        Write-Host "🎬 Verfügbare Live-Test-Szenarien (39 Befehle):" -ForegroundColor Cyan
+        Write-Host "🎬 Verfügbare Live-Test-Szenarien (40 Befehle):" -ForegroundColor Cyan
         Write-Host "   Verwendung: domq-test -Live [befehl1 ...] [name|domain.tld]  oder  domq-test -Live -All [name|domain.tld]" -ForegroundColor Yellow
         $cmds | ForEach-Object { Write-Host "   • $_" }
         return
@@ -1827,7 +1827,7 @@ function Invoke-domqlivetestCore {
                 "domq-fav"       { Invoke-domqfavCore "add" "mkit-live-fav99.li" -NoLog; $r = Invoke-domqfavCore "list" -NoLog 6>&1 | Out-String; Invoke-domqfavCore "del" "mkit-live-fav99.li" -NoLog; if ($r -notmatch "mkit-live-fav99\.li") { throw "Favorit fehlt" }; $r }
                 "domq-file"      { $tf = [System.IO.Path]::GetTempFileName(); Set-Content $tf @("$liveDom","mkit-live-file99.li") -Encoding UTF8; try { $r = domq-file $tf -NoLog 6>&1 | Out-String } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue }; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-gen"       { $r = Invoke-domqgenCore -Word "mkit" -Count 3 -Tld "li" -Check 6>&1 | Out-String; if ($r -notmatch "\.li") { throw ".li fehlt" }; $r }
-                "domq-help"      { $r = Invoke-domqhelpCore 6>&1 | Out-String; if ($r -notmatch "39 Befehle") { throw "39 Befehle fehlt" }; $r }
+                "domq-help"      { $r = Invoke-domqhelpCore 6>&1 | Out-String; if ($r -notmatch "40 Befehle") { throw "40 Befehle fehlt" }; $r }
                 "domq-history"   { Invoke-domqhistoryCore 3 6>&1 | Out-String }
                 "domq-info"      { $r = Invoke-domqinfoCore "$liveDom" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-market"    { $r = Invoke-domqmarketCore "$liveDom" 6>&1 | Out-String; if ($r -notmatch "Sedo") { throw "Sedo fehlt" }; $r }
@@ -1920,7 +1920,7 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
     Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
     Invoke-SingleTest "domq-combo (m1k3,demo + test.pl)" { Invoke-domqcomboCore "m1k3,demo" "test" "pl" }
-    Invoke-SingleTest "domq-completion (39 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/34" } }
+    Invoke-SingleTest "domq-completion (40 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/34" } }
     Invoke-SingleTest "domq-de ($baseName.de)" { Invoke-domqdeCore "$baseName.de" }
     Invoke-SingleTest "domq-diff ($baseName.de)" { domq-diff "$baseName.de" -Reset }
     Invoke-SingleTest "domq-diff (-Watch)" { domq-diff -Watch }
@@ -2417,7 +2417,7 @@ $script:DomQMeta = @{
     "domq-expire"    = "[👁️ Watchlist & Automation] Domain-Ablauf-Radar (Watchlist <= 60 Tage)"
     "domq-export"    = "[👁️ Watchlist & Automation] Pitch-Report exportieren (HTML/PDF/CSV/JSON/MD)"
     "domq-fav"       = "[👁️ Watchlist & Automation] Favoriten verwalten & überwachen"
-    "domq-help"      = "[⚙️ Verwaltung & System] Alle 39 Befehle & Beispiele anzeigen"
+    "domq-help"      = "[⚙️ Verwaltung & System] Alle 40 Befehle & Beispiele anzeigen"
     "domq-history"   = "[⚙️ Verwaltung & System] Verlauf & gefundene freie Domains (-Free)"
     "domq-release"   = "[⚙️ Verwaltung & System] Hinweis zu macOS-Release-Automatisierung"
     "domq-rollback"  = "[⚙️ Verwaltung & System] Auf frühere Version zurücksetzen"
@@ -2507,4 +2507,27 @@ function domq-expire {
         if (-not $filtered) { Write-Host "Keine Watchlist-Domains laufen in den nächsten $Days Tagen ab." } else { $filtered | Format-Table domain, expiration_date, days_left, status, note -AutoSize }
         Write-Host "`nHinweis (EU AI Act Art. 50 & Markenrecht): Technische RDAP-Abfrage ohne Gewähr; keine Rechtsberatung."
     }
+}
+
+function domq-bdio {
+    param([Parameter(Position=0)][string]$Domain = "mysamplename.de")
+    $base = ($Domain -replace '^https?://','') -replace '/.*$',''
+    $name = $base.Split('.')[0]
+    $outdir = Join-Path $HOME "_\DomQuery"
+    New-Item -ItemType Directory -Force -Path $outdir | Out-Null
+    $svgPath = Join-Path $outdir ("branddraft_" + $name + ".svg")
+    $htmlPath = Join-Path $outdir ("branddraft_" + $name + ".html")
+    $svg = "<svg xmlns='http://w3.org' width='640' height='200' viewBox='0 0 640 200'><rect width='640' height='200' rx='18' fill='#0f172a'/><text x='320' y='96' text-anchor='middle' fill='#38bdf8' font-family='Segoe UI,sans-serif' font-size='36' font-weight='700'>$base</text><text x='320' y='136' text-anchor='middle' fill='#94a3b8' font-family='Segoe UI,sans-serif' font-size='14'>MKIT-DomQuery Brand Draft (AI GENERATED)</text></svg>"
+    Set-Content -Path $svgPath -Value $svg -Encoding UTF8
+    $html = "<!doctype html><html lang='de'><meta charset='utf-8'><title>Brand Draft: $base</title><body style='background:#020617;color:#f8fafc;font-family:Segoe UI,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0'><div>$svg<p style='text-align:center;color:#94a3b8;font-size:12px'>AI GENERATED · Ohne Gewähr · Markenrechte (DPMA/EUIPO/WIPO) prüfen</p></div></body></html>"
+    Set-Content -Path $htmlPath -Value $html -Encoding UTF8
+    Write-Host "🎨 Marken-Entwurf / Brand Draft (domq-bdio) erstellt:" -ForegroundColor Cyan
+    Write-Host "   SVG : $svgPath"
+    Write-Host "   HTML: $htmlPath"
+}
+
+function domq-aimg {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    Write-Host "❌ domq-aimg ist ausschließlich für macOS auf Apple Silicon (arm64) vorgesehen." -ForegroundColor Yellow
+    Write-Host "   Tipp unter Windows: Nutze 'domq-bdio <domain>' für sofortige SVG- & HTML-Brand-Drafts." -ForegroundColor Cyan
 }
