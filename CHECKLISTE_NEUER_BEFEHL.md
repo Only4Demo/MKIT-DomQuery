@@ -51,3 +51,5 @@ Diese Checkliste stellt sicher, dass jeder neue öffentliche CLI-Befehl vollstä
 - [ ] **macOS (Apple Silicon & Intel):** `python3 build.py && bash install.sh && source ~/.zshrc && domq-test --compact && domq-test --live --compact`
 - [ ] **Linux / Unix (Bash):** `domq-test --compact`
 - [ ] **Windows PowerShell (5.1 / 7+):** `.\install.ps1` & `domq-test -Compact`
+
+- [ ] **Lokaler Webserver-Test:** `landingpage_domquery/` (`python3 -m http.server 8080 -d landingpage_domquery`) und `web_live/` (`php -S 127.0.0.1:8081 -t web_live`) vor jedem `./deploy.sh` lokal im Browser getestet
