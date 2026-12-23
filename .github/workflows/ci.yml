@@ -27,7 +27,7 @@ jobs:
           python3 build.py
           if command -v zsh >/dev/null 2>&1; then
             zsh -n domquery.zsh
-            zsh -i -c 'source ./domquery.zsh; domq-version'
+            zsh -c 'source ./domquery.zsh && domq-version'
           fi
           bash -n domquery.bash
           bash -n domquery_linux.bash
