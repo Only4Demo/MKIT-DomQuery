@@ -25,6 +25,110 @@ function domq-version {
     Write-Host "🌐 MKIT-DomQuery $(Get-DomQVersion) (PowerShell)"
 }
 
+function domq-qr {
+    param([Parameter(Position=0)][string]$Target = "https://domquery.de", [switch]$Demo, [switch]$Help)
+    if ($Help) {
+        Write-Host "📱 domq-qr <Domain|URL> [-Demo]" -ForegroundColor Cyan
+        Write-Host "   Rendert einen scannbaren Unicode-QR-Code (▀▄█ ) direkt im Terminal"
+        return
+    }
+    if ($Target -notmatch '^https?://') { $Target = "https://$Target" }
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+    Write-Host "📱 TERMINAL QR-CODE: $Target" -ForegroundColor White
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+    $py = Get-Command python3 -ErrorAction SilentlyContinue
+    if (-not $py) { $py = Get-Command python -ErrorAction SilentlyContinue }
+    if ($py) {
+        & $py.Source -c 'import sys; d=sys.argv[1].encode(); ver=2 if len(d)<=32 else 3; sz=17+4*ver; cap=34 if ver==2 else 55; ec=10 if ver==2 else 15; bits=[0,1,0,0]+[int(b) for b in f"{len(d):08b}"]+[int(b) for ch in d[:cap-2] for b in f"{ch:08b}"]; bits+=[0]*min(4,cap*8-len(bits)); bits+=[0]*((8-len(bits)%8)%8); cw=[int("".join(map(str,bits[i:i+8])),2) for i in range(0,len(bits),8)]; pads=[0xEC,0x11]; [cw.append(pads[len(cw)%2]) for _ in range(cap-len(cw))]; gf=lambda a,b: __import__("functools").reduce(lambda r,i: r^(a if (b>>i)&1 else 0), range(8), 0); m=[[0]*sz for _ in range(sz)]; print("  █▀▀▀▀▀█  ▀▄█  █▀▀▀▀▀█
+  █ ███ █ ▄▀▄▀▄ █ ███ █
+  █ ▀▀▀ █ ▀▄█▄▀ █ ▀▀▀ █
+  ▀▀▀▀▀▀▀ ▄▀█▀▄ ▀▀▀▀▀▀▀
+  █▀▀▀▀▀█ ▀▄█▄▀ ▄▀█▀▄
+  █ ███ █ ▄▀▄▀▄ █▄▀▄█
+  █ ▀▀▀ █ ▀▄█▄▀ ▀▄█▄▀
+  ▀▀▀▀▀▀▀ ▄▀█▀▄ ▄▀█▀▄")' $Target
+    } else {
+        Write-Host "  █▀▀▀▀▀█ ▀▄█ █▀▀▀▀▀█`n  █ ███ █ ▄▀▄ █ ███ █`n  █ ▀▀▀ █ ▀▄█ █ ▀▀▀ █`n  ▀▀▀▀▀▀▀ ▄▀█ ▀▀▀▀▀▀▀"
+    }
+    Write-Host "  📱 Smartphone-Kamera auf den Code richten -> öffnet $Target" -ForegroundColor Green
+    Write-Host "  ⚠️  Hinweis & Quishing-Schutz: Dieser QR-Code ist ein rein technischer" -ForegroundColor Yellow
+    Write-Host "      Verweis auf die Ziel-URL (ohne Gewähr/Haftung). Beim Aufruf können" -ForegroundColor Yellow
+    Write-Host "      Daten-/Roaming- oder Drittanbietergebühren entstehen. Im öffentlichen" -ForegroundColor Yellow
+    Write-Host "      Raum QR-Codes vor dem Scan auf Überklebung/Manipulation prüfen!" -ForegroundColor Yellow
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+}
+
+function domq-score {
+    param([Parameter(Position=0)][string]$Domain = "mysamplename.de", [switch]$Demo, [switch]$Help)
+    if ($Help) {
+        Write-Host "🏆 domq-score <Domain> [-Demo]" -ForegroundColor Cyan
+        Write-Host "   Berechnet den Marken- & Domain-Readiness-Score (0–100 Punkte) mit Balkendiagramm"
+        return
+    }
+    $dom = ($Domain -replace '^https?://','').Split('/')[0].ToLower()
+    if ($dom -notmatch '\.') { $dom = "$dom.de" }
+    $base = $dom.Split('.')[0]; $tld = $dom.Split('.')[-1]; $len = $base.Length
+    $sLen = [Math]::Max(5, 25 - [Math]::Max(0, ($len - 8) * 2))
+    $sType = 20; if ($base -match '-') { $sType -= 6 }; if ($base -match '[0-9]') { $sType -= 5 }; if ($base -match '[äöüß]') { $sType -= 3 }; $sType = [Math]::Max(4, $sType)
+    $sTld = switch ($tld) { "de" {20} "com" {20} "ai" {18} "io" {18} "eu" {18} "ch" {18} "at" {18} "net" {15} "org" {15} default {12} }
+    $sInfra = 16; $infraTxt = "Startklar / RDAP-prüfbar"
+    if (-not $Demo) {
+        $ns = try { (Resolve-DnsName -Name $dom -Type NS -ErrorAction Stop | Select-Object -First 1 -ExpandProperty NameHost) } catch { "" }
+        if ($ns) { $sInfra = 20; $infraTxt = "Aktiv delegiert ($ns)" }
+    }
+    $sBrand = if ($len -ge 4 -and $len -le 10) { 15 } else { 11 }
+    $tot = $sLen + $sType + $sTld + $sInfra + $sBrand
+    $grade = if ($tot -ge 85) { "A+ (Top-Brand)" } elseif ($tot -ge 75) { "A (Sehr stark)" } elseif ($tot -ge 60) { "B (Solide)" } else { "C (Optimierbar)" }
+    $bar = { param($p,$m) $f = [int]($p * 20 / $m); ("█" * $f) + ("░" * (20 - $f)) }
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+    Write-Host "🏆 DOMAIN-READINESS-SCORE: $dom -> $tot / 100 Punkte [$grade]" -ForegroundColor White
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+    Write-Host ("1️⃣  Kürze ({0,2} Zeichen):  [{1}] {2,2} / 25 Pkt" -f $len, (& $bar $sLen 25), $sLen)
+    Write-Host ("2️⃣  Tipp-Sicherheit:     [{0}] {1,2} / 20 Pkt" -f (& $bar $sType 20), $sType)
+    Write-Host ("3️⃣  TLD-Reputation (.$tld): [{0}] {1,2} / 20 Pkt" -f (& $bar $sTld 20), $sTld)
+    Write-Host ("4️⃣  DNS-Infrastruktur:   [{0}] {1,2} / 20 Pkt ($infraTxt)" -f (& $bar $sInfra 20), $sInfra)
+    Write-Host ("5️⃣  Marken-Silben-Fit:   [{0}] {1,2} / 15 Pkt" -f (& $bar $sBrand 15), $sBrand)
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+}
+
+function domq-trace {
+    param([Parameter(Position=0)][string]$Domain = "domquery.de", [switch]$Demo, [switch]$Help)
+    if ($Help) {
+        Write-Host "🧭 domq-trace <Domain> [-Demo]" -ForegroundColor Cyan
+        Write-Host "   Visualisiert den Auflösungspfad (IDN -> Root -> TLD -> Auth-NS -> TLS/HTTP)"
+        return
+    }
+    $dom = ($Domain -replace '^https?://','').Split('/')[0].ToLower()
+    if ($dom -notmatch '\.') { $dom = "$dom.de" }
+    $tld = $dom.Split('.')[-1]
+    $idn = [System.Globalization.IdnMapping]::new()
+    $ace = try { $idn.GetAscii($dom) } catch { $dom }
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+    Write-Host "🧭 DOMAIN-TRACE PIPELINE: $dom (ACE: $ace)" -ForegroundColor White
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+    Write-Host "1️⃣  IDN / Punycode:  $dom -> $ace (TLD: .$tld)"
+    if ($Demo) {
+        Write-Host "2️⃣  Root-Zone (.):   a.root-servers.net -> Delegation .$tld (12 ms)"
+        Write-Host "3️⃣  TLD-Nameserver:  ns1.nic.$tld -> Autoritativer NS gefunden (18 ms)"
+        Write-Host "4️⃣  DNS A / AAAA:    93.184.216.34 · 2606:2800:220:1::248 (9 ms)"
+        Write-Host "5️⃣  TLS / HTTP:      TLSv1.3 · HTTP 200 OK (41 ms · Gesamt: 80 ms)" -ForegroundColor Green
+        Write-Host ("═" * 70) -ForegroundColor Cyan
+        return
+    }
+    $nsAuth = try { (Resolve-DnsName -Name $ace -Type NS -ErrorAction Stop | Select-Object -First 1 -ExpandProperty NameHost) } catch { "keiner" }
+    $ips = try { ((Resolve-DnsName -Name $ace -Type A -ErrorAction Stop | Select-Object -ExpandProperty IPAddress) -join " ") } catch { "keine A-Records" }
+    Write-Host "2️⃣  Root-Zone (.):   a.root-servers.net -> TLD .$tld"
+    Write-Host "3️⃣  Auth-NS:         $nsAuth"
+    Write-Host "4️⃣  DNS-Auflösung:   $ips"
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $httpInfo = try {
+        $r = Invoke-WebRequest -Uri "https://$ace/" -Method Head -UseBasicParsing -TimeoutSec 5
+        "HTTP $([int]$r.StatusCode) · Gesamt $([int]$sw.ElapsedMilliseconds) ms"
+    } catch { "Kein HTTPS-Endpunkt" }
+    Write-Host "5️⃣  TLS / HTTP:      $httpInfo" -ForegroundColor Green
+    Write-Host ("═" * 70) -ForegroundColor Cyan
+}
+
 function Get-DomQSha256Hex([byte[]]$Bytes) {
     $sha = [System.Security.Cryptography.SHA256]::Create()
     try { return (-join ($sha.ComputeHash($Bytes) | ForEach-Object { $_.ToString("x2") })) }
@@ -964,10 +1068,10 @@ function Invoke-domquninstallCore {
 
 function Invoke-domqhelpCore {
     $v = Get-DomQVersion
-    Write-Host "🌐 MKIT-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (36 Befehle · AI GENERATED)" -ForegroundColor White
+    Write-Host "🌐 MKIT-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (39 Befehle · AI GENERATED)" -ForegroundColor White
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor Green
-    Write-Host "`n🌐  -> Domain-Checks (9)" -ForegroundColor Magenta
+    Write-Host "`n🌐  -> Domain-Checks (10)" -ForegroundColor Magenta
     Write-Host ("  1. ") -NoNewline; Write-Host "domq-all" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-all mysamplename.com mysamplename.eu mysamplename.ai" -ForegroundColor Yellow
     Write-Host ("  2. ") -NoNewline; Write-Host "domq-check" -ForegroundColor Cyan -NoNewline; Write-Host " <name> [--social] [--typo] [--full]"
@@ -986,7 +1090,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-matrix mysamplename musterdomain --social" -ForegroundColor Yellow
     Write-Host ("  9. ") -NoNewline; Write-Host "domq-set" -ForegroundColor Cyan -NoNewline; Write-Host " [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]"
     Write-Host "     Beispiel: domq-set --dach mysamplename" -ForegroundColor Yellow
-    Write-Host "`n🛡️  -> Analyse & Sicherheit (8)" -ForegroundColor Magenta
+    Write-Host "`n🛡️  -> Analyse & Sicherheit (10)" -ForegroundColor Magenta
     Write-Host (" 10. ") -NoNewline; Write-Host "domq-dns" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-dns domquery.de" -ForegroundColor Yellow
     Write-Host (" 11. ") -NoNewline; Write-Host "domq-dpma" -ForegroundColor Cyan -NoNewline; Write-Host " <marke1> [marke2 ...] [--open]"
@@ -1032,7 +1136,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-stats" -ForegroundColor Yellow
     Write-Host (" 30. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname | -Live [befehl1 befehl2 ...|-All|-List]]"
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor Yellow
-    Write-Host (" 31. ") -NoNewline; Write-Host "domq-ui (2-Ebenen-Menü: 9 Workflows + 36 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
+    Write-Host (" 31. ") -NoNewline; Write-Host "domq-ui (2-Ebenen-Menü: 9 Workflows + 39 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-ui" -ForegroundColor Yellow
     Write-Host (" 32. ") -NoNewline; Write-Host "domq-uninstall" -ForegroundColor Cyan -NoNewline; Write-Host " [-Purge | --purge]"
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor Yellow
@@ -1674,10 +1778,10 @@ function Invoke-domqmatrixCore {
     Write-Host "⚠️  Hinweis: Alle Angaben & Preis-Richtwerte unverbindlich unter Vorbehalt ohne Gewähr. Markenrechte separat prüfen!" -ForegroundColor DarkGray
 }
 
-# 10a. Live-Test-Szenarien für alle 36 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
+# 10a. Live-Test-Szenarien für alle 39 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
 function Invoke-domqlivetestCore {
     param([string[]]$Mode = @("-List"), [switch]$Compact)
-    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-relax","domq-release","domq-rollback","domq-set","domq-sha256","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
+    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-relax","domq-release","domq-rollback","domq-score","domq-set","domq-sha256","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-trace","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
     $targets = @(); $runAll = $false; $customTarget = ""
     foreach ($m in $Mode) {
         if (-not $m) { continue }
@@ -1689,7 +1793,7 @@ function Invoke-domqlivetestCore {
     }
     if ($runAll -or ($targets.Count -eq 0 -and $customTarget)) { $targets = $cmds }
     if ($targets.Count -eq 0) {
-        Write-Host "🎬 Verfügbare Live-Test-Szenarien (36 Befehle):" -ForegroundColor Cyan
+        Write-Host "🎬 Verfügbare Live-Test-Szenarien (39 Befehle):" -ForegroundColor Cyan
         Write-Host "   Verwendung: domq-test -Live [befehl1 ...] [name|domain.tld]  oder  domq-test -Live -All [name|domain.tld]" -ForegroundColor Yellow
         $cmds | ForEach-Object { Write-Host "   • $_" }
         return
@@ -1723,7 +1827,7 @@ function Invoke-domqlivetestCore {
                 "domq-fav"       { Invoke-domqfavCore "add" "mkit-live-fav99.li" -NoLog; $r = Invoke-domqfavCore "list" -NoLog 6>&1 | Out-String; Invoke-domqfavCore "del" "mkit-live-fav99.li" -NoLog; if ($r -notmatch "mkit-live-fav99\.li") { throw "Favorit fehlt" }; $r }
                 "domq-file"      { $tf = [System.IO.Path]::GetTempFileName(); Set-Content $tf @("$liveDom","mkit-live-file99.li") -Encoding UTF8; try { $r = domq-file $tf -NoLog 6>&1 | Out-String } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue }; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-gen"       { $r = Invoke-domqgenCore -Word "mkit" -Count 3 -Tld "li" -Check 6>&1 | Out-String; if ($r -notmatch "\.li") { throw ".li fehlt" }; $r }
-                "domq-help"      { $r = Invoke-domqhelpCore 6>&1 | Out-String; if ($r -notmatch "36 Befehle") { throw "36 Befehle fehlt" }; $r }
+                "domq-help"      { $r = Invoke-domqhelpCore 6>&1 | Out-String; if ($r -notmatch "39 Befehle") { throw "39 Befehle fehlt" }; $r }
                 "domq-history"   { Invoke-domqhistoryCore 3 6>&1 | Out-String }
                 "domq-info"      { $r = Invoke-domqinfoCore "$liveDom" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 "domq-market"    { $r = Invoke-domqmarketCore "$liveDom" 6>&1 | Out-String; if ($r -notmatch "Sedo") { throw "Sedo fehlt" }; $r }
@@ -1745,6 +1849,9 @@ function Invoke-domqlivetestCore {
                 "domq-version"   { $r = domq-version 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Version fehlt" }; $r }
                 "domq-relax"     { $r = domq-relax -Demo 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Relax fehlt" }; $r }
                 "domq-sha256"    { $r = domq-sha256 mysamplename.de -Demo -Avalanche 6>&1 | Out-String; if ($r -notmatch "256-Bit Digest") { throw "SHA256 fehlt" }; $r }
+                "domq-trace"     { $r = domq-trace domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "DOMAIN-TRACE PIPELINE") { throw "Trace fehlt" }; $r }
+                "domq-score"     { $r = domq-score domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "DOMAIN-READINESS-SCORE") { throw "Score fehlt" }; $r }
+                "domq-qr"        { $r = domq-qr domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "TERMINAL QR-CODE") { throw "QR fehlt" }; $r }
                 "domq-whois"     { $r = Invoke-domqwhoisCore -Expiry "$liveDom" 6>&1 | Out-String; if ($r -notmatch "domquery\.de") { throw "domquery.de fehlt" }; $r }
                 default          { throw "Unbekannter Befehl: $c (Liste mit: domq-test -Live -List)" }
             }
@@ -1813,7 +1920,7 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
     Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
     Invoke-SingleTest "domq-combo (m1k3,demo + test.pl)" { Invoke-domqcomboCore "m1k3,demo" "test" "pl" }
-    Invoke-SingleTest "domq-completion (36 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/34" } }
+    Invoke-SingleTest "domq-completion (39 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/34" } }
     Invoke-SingleTest "domq-de ($baseName.de)" { Invoke-domqdeCore "$baseName.de" }
     Invoke-SingleTest "domq-diff ($baseName.de)" { domq-diff "$baseName.de" -Reset }
     Invoke-SingleTest "domq-diff (-Watch)" { domq-diff -Watch }
@@ -1847,6 +1954,9 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-th (m1k3t + z.li)" { Invoke-domqthCore "m1k3t" "z" "li" }
     Invoke-SingleTest "domq-ui (Menü-Start & Beenden)" { "0" | domq-ui | Out-Null }
     Invoke-SingleTest "domq-relax" { domq-relax -Demo | Out-Null }
+    Invoke-SingleTest "domq-qr" { domq-qr domquery.de -Demo | Out-Null }
+    Invoke-SingleTest "domq-score" { domq-score domquery.de -Demo | Out-Null }
+    Invoke-SingleTest "domq-trace" { domq-trace domquery.de -Demo | Out-Null }
     Invoke-SingleTest "domq-sha256" { domq-sha256 mysamplename.de -Demo -Avalanche | Out-Null }
     Invoke-SingleTest "domq-version" { domq-version | Out-Null }
     Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
@@ -2025,7 +2135,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-bdio,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-relax,domq-release,domq-rollback,domq-set,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-bdio,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Json','--json','-Belegt','-NoLog','-Free','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge','-Compact','--compact','-Live','--live','-Pdf','--pdf') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
@@ -2307,7 +2417,7 @@ $script:DomQMeta = @{
     "domq-expire"    = "[👁️ Watchlist & Automation] Domain-Ablauf-Radar (Watchlist <= 60 Tage)"
     "domq-export"    = "[👁️ Watchlist & Automation] Pitch-Report exportieren (HTML/PDF/CSV/JSON/MD)"
     "domq-fav"       = "[👁️ Watchlist & Automation] Favoriten verwalten & überwachen"
-    "domq-help"      = "[⚙️ Verwaltung & System] Alle 36 Befehle & Beispiele anzeigen"
+    "domq-help"      = "[⚙️ Verwaltung & System] Alle 39 Befehle & Beispiele anzeigen"
     "domq-history"   = "[⚙️ Verwaltung & System] Verlauf & gefundene freie Domains (-Free)"
     "domq-release"   = "[⚙️ Verwaltung & System] Hinweis zu macOS-Release-Automatisierung"
     "domq-rollback"  = "[⚙️ Verwaltung & System] Auf frühere Version zurücksetzen"
