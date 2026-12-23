@@ -40,19 +40,23 @@ jobs:
             sha256sum -c SHA256SUMS
           fi
 
-      - name: Smoke-Test domq-expire (CLI & JSON)
+      - name: Smoke-Test domq-expire & domq-card (CLI, JSON & A4-Sheet)
         shell: bash
         run: |
           shopt -s expand_aliases
-          if command -v zsh >/dev/null 2>&1; then
-            source ./domquery.zsh
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            source ./domquery.bash
           else
             source ./domquery_linux.bash
           fi
           domq-expire --help | python3 -c 'import sys; assert "domq-expire" in sys.stdin.read()'
           TMP_FAV=$(mktemp)
           DOMQUERY_FAV_FILE="$TMP_FAV" domq-expire --json | python3 -c 'import sys, json; d=json.load(sys.stdin); assert d["command"]=="domq-expire" and "notice" in d'
-          rm -f "$TMP_FAV"
+          TMP_DIR=$(mktemp -d)
+          _DOMQ_DIR="$TMP_DIR" domq-card domquery.de --name "CI Test" --sheet
+          test -s "$TMP_DIR/cards/domq-card-domquery.de.svg"
+          test -s "$TMP_DIR/cards/domq-card-domquery.de-a4.svg"
+          test -s "$TMP_DIR/cards/domq-card-domquery.de-a4-back.svg"
 
   windows-syntax:
     runs-on: windows-latest
@@ -71,3 +75,5 @@ jobs:
           }
           . ./domquery.ps1
           domq-version
+          domq-card domquery.de -Name 'CI Test'
+          if (-not (Test-Path 'domq-card-domquery.de.svg')) { throw 'domq-card SVG fehlt' }

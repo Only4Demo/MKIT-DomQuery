@@ -67,3 +67,7 @@ Diese Checkliste stellt sicher, dass jeder neue öffentliche CLI-Befehl vollstä
 - `brand/` → Marken-Entwürfe & Assets (`domq-bdio`)
 - `logs/` → Prüf- & Selbsttest-Protokolle (`testlauf_*.log`)
 - Stammdaten (`history.csv`, `favorites.txt`, `.cache/`) verbleiben im Basisordner `$HOME/_/DomQuery/`.
+
+## ✅ Pflicht-Check: GitHub Actions & CI (`.github/workflows/ci.yml`)
+- Bei jedem neuen Befehl einen Smoke-Test in `.github/workflows/ci.yml` (Unix & Windows) ergänzen.
+- Nach dem Push den Status aller Workflows unter **GitHub → Actions** gegenprüfen (alle Matrix-Jobs auf `ubuntu-latest`, `macos-latest` und `windows-latest` müssen grün sein).
