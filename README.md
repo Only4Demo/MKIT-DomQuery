@@ -84,7 +84,7 @@ domq-update
 ---
 
 <a id="kat-checks"></a>
-### 🌐 Domain-Checks (10)
+### 🌐 Domain-Checks (11)
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
