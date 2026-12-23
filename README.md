@@ -79,7 +79,7 @@ domq-update
 ## 🛠 Befehlsübersicht nach Kategorien (40 Befehle)
 
 > **Schnellnavigation:**  
-> [🌐 Domain-Checks (10)](#kat-checks) · [🛡️ Analyse & Sicherheit (10)](#kat-analyse) · [🧬 Generator & Serien (3)](#kat-generator) · [👁️ Watchlist & Automation (4)](#kat-watchlist) · [⚙️ Verwaltung & System (12)](#kat-system)
+> [🌐 Domain-Checks (11) · 🛡️ Analyse & Sicherheit (11) · 🧬 Generator & Serien (3) · 👁️ Watchlist & Automation (4) · ⚙️ Verwaltung & System (10)](#kat-system)
 
 ---
 
