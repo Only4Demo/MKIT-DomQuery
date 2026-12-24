@@ -500,6 +500,7 @@ _domq_update_core() {
 
 # 7. Domain-Check Hilfe
 domq-version() {
+  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-version"; return 0; }
     local v="v1.5.2"
     [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
     echo "🌐 MKIT-DomQuery $v"
@@ -1444,6 +1445,7 @@ PYEOF
 }
 
 domq-export() {
+  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-export"; return 0; }
     local fmt=$(echo "$1" | tr '[:upper:]' '[:lower:]')
     if [[ "$fmt" != "csv" && "$fmt" != "json" && "$fmt" != "md" && "$fmt" != "html" && "$fmt" != "pdf" ]] || [[ $# -lt 2 ]]; then
         echo "Verwendung: domq-export <csv|json|md|html|pdf> <domq-befehl ...>"
@@ -1606,6 +1608,7 @@ _domq_legal_hint() {
 }
 
 domq-dpma() {
+  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-dpma"; return 0; }
     local terms=()
   local do_open=0
   local show_de=0 show_eu=0 show_ir=0 show_hr=0
@@ -2081,7 +2084,7 @@ _domq_release_core() {
     (cd "$proj" && /usr/bin/zip -rq "$HOME/Developer/landingpage_domquery.zip" landingpage_domquery -x "*.DS_Store")
   fi
   python3 "$proj/build.py" || return 1
-  (cd "$proj" && shasum -a 256 domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 domq_hero.py install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 domq_hero.py install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS)
+  (cd "$proj" && shasum -a 256 domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 domq_hero.py cmd_meta.json install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 domq_hero.py cmd_meta.json install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS)
   domq-update "$proj"
 
   if [[ -f web_live/index.html ]]; then
@@ -3305,6 +3308,8 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
   _run_t "domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
+  _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' && domq-all --help >/dev/null && domq-card --help >/dev/null && domq-set --help >/dev/null; }
+  _run_t "cmd_meta.json & --help (41 Befehle)" _domq_t_meta
 
   echo "" | tee -a "$testlog"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
@@ -3364,6 +3369,19 @@ _domq_footer() {
     fi
 }
 
+_domq_show_cmd_help() {
+  local mf="${_DOMQ_DIR:-$HOME/.domquery}/cmd_meta.json"
+  [[ ! -f "$mf" ]] && mf="cmd_meta.json"
+  python3 - "$mf" "$1" << 'PYEOF'
+import sys, json
+mf, cmd = sys.argv[1], sys.argv[2]
+if not cmd.startswith("domq-"): cmd = "domq-" + cmd
+d = json.load(open(mf, encoding="utf-8")).get(cmd)
+if not d: print(f"📘 {cmd} --help (Übersicht: domq-help)"); sys.exit(0)
+print(f"📘 Befehl:   {cmd}\n🧭 Syntax:   {d[0]}\n📝 Zweck:    {d[1]}\n⚙️  Optionen: {', '.join(d[2])}")
+PYEOF
+}
+
 _domq_run() {
     local fn="$1"; shift
     if [[ -n "${_DOMQ_NESTED:-}" ]]; then
@@ -3376,6 +3394,7 @@ _domq_run() {
     local no_log=false hide_belegt_file=false json_mode=false use_cache=false clear_cache=false args=()
     for a in "$@"; do
         case "$a" in
+            --help|-h|-help) _domq_show_cmd_help "domq-$cmd_tag"; return 0 ;;
             --nolog|--no-log) no_log=true ;;
             --belegt|--no-belegt) hide_belegt_file=true ;;
             --json|-json) json_mode=true; no_log=true ;;
@@ -3743,6 +3762,7 @@ domq-whois()   { _domq_run _domq_whois_core "$@"; }
 
 
 domq-check() {
+  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-check"; return 0; }
   local name="" social=0 typo=0
   for arg in "$@"; do
     case "$arg" in
@@ -3777,6 +3797,7 @@ domq-check() {
 
 
 domq-ui() {
+  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-ui"; return 0; }
   local choice="${1:-}" sub="" arg="" a1="" a2="" a3=""
   local v="v4.23.0"
   [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
@@ -3917,30 +3938,13 @@ domq-ui() {
 
 if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_zsh_args() {
+    local cmd="${words[1]}"
+    local mf="${_DOMQ_DIR:-$HOME/.domquery}/cmd_meta.json"
     local -a flags
-    flags=(
-      '--dach:DACH-Set (.de .at .ch .li .eu)'
-      '--tech:Tech-Set (.io .ai .dev .app .tech .cloud)'
-      '--biz:Business-Set (.com .net .org .biz .co .gmbh)'
-      '--short:Kurz-TLDs (.de .io .ai .co .me .tv .in)'
-      '--all:Alle 35 TLDs / alle Register prüfen'
-      '--full:Komplett-Audit inkl. Social, DPMA & Typo'
-      '--audit:Erweiterter Sicherheits- & DNS/SSL-Audit'
-      '--social:Social-Media-Handles mitprüfen'
-      '--typo:Typosquatting-Varianten mitprüfen'
-      '--watch:Alle Favoriten überwachen'
-      '--json:Strukturierte JSON-Ausgabe (EU AI Act Art. 50)'
-      '--belegt:Auch belegte Domains anzeigen'
-      '--nolog:Keine Protokolldatei schreiben'
-      '--compact:Kompakter einzeiliger Fortschrittsbalken'
-      '-c:Kurzform für --compact'
-      '--live:Live-Fortschritt und Animation erzwingen'
-      '--free:Nur freie Treffer aus Verlauf filtern'
-      '--open:Report-Ordner öffnen'
-      '--word:Wortstamm-Generator'
-      '--icao:ICAO/DIN-5009 Buchstabier-Generator'
-    )
-    _describe -t domq-flags '⚙️  Optionen & Flags' flags
+    flags=(${(f)"$(python3 -c 'import sys,json;d=json.load(open(sys.argv[1])).get(sys.argv[2],["","",["--help"]]);print("
+".join(o+":Option für "+sys.argv[2] for o in d[2]))' "$mf" "$cmd" 2>/dev/null)"})
+    (( ${#flags[@]} == 0 )) && flags=("--help:Befehlshilfe anzeigen" "-h:Kurzform für --help")
+    _describe -t domq-flags "⚙️  Optionen ($cmd)" flags
   }
   _domq_zsh_commands() {
     if [[ "${PREFIX}${words[CURRENT]}" == domq-* ]]; then
@@ -4016,7 +4020,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       zstyle ':completion:*:*:domq-*:*' group-name ''
       zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
       compdef _domq_zsh_commands -command- 2>/dev/null || true
-      compdef _domq_zsh_args domq-all domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
+      compdef _domq_zsh_args domq-aimg domq-all domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null || true
     fi
   }
   _domq_register_zsh_comp
@@ -4050,10 +4054,15 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
   }
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
+    local cmd="${COMP_WORDS[0]}"
+    local mf="${_DOMQ_DIR:-$HOME/.domquery}/cmd_meta.json"
+    local opts=$(python3 -c 'import sys,json;d=json.load(open(sys.argv[1])).get(sys.argv[2],["","",["--help"]]);print(" ".join(d[2]))' "$mf" "$cmd" 2>/dev/null)
+    COMPREPLY=($(compgen -W "${opts:---help -h}" -- "$cur"))
+    return 0
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --watch --word --icao --real --check --github --purge" -- "$cur"))
   }
   complete -I -F _domq_bash_cmd_complete 2>/dev/null || true
-  complete -F _domq_bash_complete domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-aimg domq-all domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null
 fi
 
 # ------------------------------------------------------------------------------

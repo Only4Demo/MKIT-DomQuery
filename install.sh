@@ -36,7 +36,7 @@ if [ -d "$HOME/_/DomCheck" ]; then
 fi
 rm -f "$TARGET_DIR"/checkdom*.zsh "$TARGET_DIR"/domcheck*.zsh "$TARGET_DIR"/domain_check_toolkit.*
 
-cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/domq_hero.py "$SCRIPT_DIR"/VERSION "$SCRIPT_DIR"/LICENSE "$SCRIPT_DIR"/SHA256SUMS "$SCRIPT_DIR"/install.sh "$SCRIPT_DIR"/uninstall.sh "$TARGET_DIR/" 2>/dev/null || true
+cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/domq_hero.py "$SCRIPT_DIR"/cmd_meta.json "$SCRIPT_DIR"/VERSION "$SCRIPT_DIR"/LICENSE "$SCRIPT_DIR"/SHA256SUMS "$SCRIPT_DIR"/install.sh "$SCRIPT_DIR"/uninstall.sh "$TARGET_DIR/" 2>/dev/null || true
 rm -f "$TARGET_DIR/PROMPT_FORTSETZUNG.md" "$TARGET_DIR/PROMPT_FORTSETZUNGS.md"
 chmod +x "$TARGET_DIR/install.sh" "$TARGET_DIR/uninstall.sh" 2>/dev/null || true
 echo "$SCRIPT_DIR" > "$TARGET_DIR/.source_path"

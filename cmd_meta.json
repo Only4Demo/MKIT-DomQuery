@@ -1,0 +1,442 @@
+{
+  "domq-aimg": [
+    "domq-aimg <Marke|Domain> [--style ...] [--open]",
+    "KI-Konzeptbild & Marken-Visual erzeugen",
+    [
+      "--style",
+      "--open",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-all": [
+    "domq-all <Name> [--cache] [--compact] [--json]",
+    "Universal-Check über Kern-TLDs (.de .com .eu .io .ai ...)",
+    [
+      "--cache",
+      "--cache-clear",
+      "--compact",
+      "--live",
+      "--belegt",
+      "--nolog",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-bdio": [
+    "domq-bdio <Domain|Marke> [--open] [--clean]",
+    "Brand Draft I/O: SVG-Logo & HTML-Markenblatt offline",
+    [
+      "--open",
+      "--clean",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-card": [
+    "domq-card <Domain> [--theme dark|light|minimal|gold] [--vcard] [--sheet] [--png] [--pdf]",
+    "Visitenkarte 85x55 mm inkl. vCard-QR & DIN-A4-Bogen",
+    [
+      "--theme",
+      "--name",
+      "--role",
+      "--email",
+      "--phone",
+      "--org",
+      "--vcard",
+      "--sheet",
+      "--png",
+      "--pdf",
+      "--clean",
+      "--open",
+      "--help"
+    ]
+  ],
+  "domq-check": [
+    "domq-check <Name> [--social] [--typo] [--full]",
+    "All-in-One Schnell-Check inkl. Social & Typo",
+    [
+      "--social",
+      "--typo",
+      "--full",
+      "--cache",
+      "--compact",
+      "--nolog",
+      "--help"
+    ]
+  ],
+  "domq-combo": [
+    "domq-combo <Liste1> <Liste2> [--tld de,com]",
+    "Zwei Wortlisten kombinieren & Verfügbarkeit prüfen",
+    [
+      "--tld",
+      "--cache",
+      "--compact",
+      "--belegt",
+      "--nolog",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-de": [
+    "domq-de <Name> [--cache] [--compact] [--json]",
+    "DENIC .de Schnell-Check via RDAP/WHOIS",
+    [
+      "--cache",
+      "--cache-clear",
+      "--compact",
+      "--live",
+      "--belegt",
+      "--nolog",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-diff": [
+    "domq-diff <Domain> [--watch] [--json]",
+    "DNS- & SSL-Snapshot vergleichen",
+    [
+      "--watch",
+      "--json",
+      "--nolog",
+      "--help"
+    ]
+  ],
+  "domq-dns": [
+    "domq-dns <Domain> [--json] [--nolog]",
+    "DNS-, Mail- (SPF/DMARC/DKIM) & HTTP-Header-Check",
+    [
+      "--json",
+      "--nolog",
+      "--compact",
+      "--help"
+    ]
+  ],
+  "domq-dpma": [
+    "domq-dpma <Begriff> [--de] [--eu] [--ir] [--hr] [--open]",
+    "Marken- & Register-Vorabcheck (DPMA/EUIPO/WIPO/HR)",
+    [
+      "--de",
+      "--eu",
+      "--ir",
+      "--hr",
+      "--open",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-expire": [
+    "domq-expire [TAGE] [--all] [--json]",
+    "Ablauf-Radar für Watchlist-Domains (Standard <= 60 Tage)",
+    [
+      "--all",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-export": [
+    "domq-export <html|pdf|csv|json|md> <Quelle|Domain> [--open]",
+    "Pitch-Report exportieren",
+    [
+      "--open",
+      "--clean",
+      "--help"
+    ]
+  ],
+  "domq-expose": [
+    "domq-expose <Domain1..3> [--open] [--clean]",
+    "Full-Service Domain-Exposé (HTML & PDF + QR)",
+    [
+      "--open",
+      "--clean",
+      "--cache",
+      "--help"
+    ]
+  ],
+  "domq-fav": [
+    "domq-fav <add|rm|list|watch> [Domain]",
+    "Watchlist / Favoriten verwalten & überwachen",
+    [
+      "add",
+      "rm",
+      "list",
+      "watch",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-file": [
+    "domq-file <Datei.txt> [--cache] [--compact]",
+    "Domains aus Textdatei stapelweise prüfen",
+    [
+      "--cache",
+      "--compact",
+      "--belegt",
+      "--nolog",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-gen": [
+    "domq-gen [Anzahl] [--word] [--en] [--uk] [--icao] [--check]",
+    "Kunstwort-, Wortstamm- (DE/EN) & ICAO-Generator",
+    [
+      "--word",
+      "--en",
+      "--uk",
+      "--lang",
+      "--icao",
+      "--check",
+      "--tld",
+      "--limit",
+      "--help"
+    ]
+  ],
+  "domq-help": [
+    "domq-help [Suchbegriff]",
+    "Alle 41 Befehle & Kategorien anzeigen",
+    [
+      "--help"
+    ]
+  ],
+  "domq-history": [
+    "domq-history [--free] [--limit N]",
+    "Abfrage-Verlauf & gefundene freie Domains anzeigen",
+    [
+      "--free",
+      "--limit",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-info": [
+    "domq-info <Domain> [--raw] [--json]",
+    "RDAP-Status, Registrar & Nameserver-Details",
+    [
+      "--raw",
+      "--cache",
+      "--json",
+      "--nolog",
+      "--help"
+    ]
+  ],
+  "domq-market": [
+    "domq-market <Domain|Name> [--open] [--json]",
+    "Domain-Handelsplätze & Aftermarket-Check (Sedo/Dan/Afternic/Nicsell)",
+    [
+      "--open",
+      "--json",
+      "--nolog",
+      "--help"
+    ]
+  ],
+  "domq-matrix": [
+    "domq-matrix <Name1..8> [--dach|--tech|--biz|--short|--all] [--social]",
+    "Transponierte Namens- & Wettbewerbs-Matrix (max. 8 Namen)",
+    [
+      "--dach",
+      "--tech",
+      "--biz",
+      "--short",
+      "--short-modern",
+      "--eu-countries",
+      "--europe",
+      "--americas",
+      "--asia",
+      "--africa",
+      "--all",
+      "--social",
+      "--cache",
+      "--compact",
+      "--help"
+    ]
+  ],
+  "domq-price": [
+    "domq-price <Domain|TLD> [--json]",
+    "TLD-Preisvergleich (DE/EU/USD-Richtwerte ohne Gewähr)",
+    [
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-qr": [
+    "domq-qr <Domain|URL> [--demo]",
+    "ISO-verifizierter Unicode-QR-Code im Terminal",
+    [
+      "--demo",
+      "--help"
+    ]
+  ],
+  "domq-relax": [
+    "domq-relax [--game|--blocks]",
+    "ANSI-Screensaver, TLD-Catcher & Domain-Stacker",
+    [
+      "--game",
+      "--blocks",
+      "--help"
+    ]
+  ],
+  "domq-release": [
+    "domq-release <patch|minor|major> \"Notiz\" [--skiptest]",
+    "Release bauen, testen, taggen & auf GitHub/NAS sichern",
+    [
+      "--skiptest",
+      "--help"
+    ]
+  ],
+  "domq-rollback": [
+    "domq-rollback [Tag]",
+    "Auf frühere Version zurücksetzen",
+    [
+      "--help"
+    ]
+  ],
+  "domq-score": [
+    "domq-score <Domain> [--demo] [--json]",
+    "0-100 Marken- & Domain-Readiness-Score mit Balken",
+    [
+      "--demo",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-set": [
+    "domq-set [--dach|--tech|--biz|--short|--all] <Name>",
+    "TLD-Paket prüfen (11 Presets)",
+    [
+      "--dach",
+      "--tech",
+      "--biz",
+      "--short",
+      "--short-modern",
+      "--eu-countries",
+      "--europe",
+      "--americas",
+      "--asia",
+      "--africa",
+      "--all",
+      "--cache",
+      "--compact",
+      "--belegt",
+      "--nolog",
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-sha256": [
+    "domq-sha256 <Text|Domain|Datei> [--avalanche] [--self]",
+    "5-Phasen SHA-256-Demo & Integritätsprüfung",
+    [
+      "--avalanche",
+      "--self",
+      "--help"
+    ]
+  ],
+  "domq-social": [
+    "domq-social <Handle> [--open] [--json]",
+    "Social-Media-Handle-Check (7 Plattformen)",
+    [
+      "--open",
+      "--json",
+      "--nolog",
+      "--help"
+    ]
+  ],
+  "domq-ssl": [
+    "domq-ssl <Domain> [--json] [--nolog]",
+    "SSL/TLS-Zertifikat, Security-Header & Redirect-Inspektor",
+    [
+      "--json",
+      "--nolog",
+      "--compact",
+      "--help"
+    ]
+  ],
+  "domq-stats": [
+    "domq-stats [--json]",
+    "GitHub- & Download-Statistiken anzeigen",
+    [
+      "--json",
+      "--help"
+    ]
+  ],
+  "domq-test": [
+    "domq-test [--compact] [--live] [--all]",
+    "46 automatisierte Selbsttests & Live-Szenarien",
+    [
+      "--compact",
+      "--live",
+      "--all",
+      "--help"
+    ]
+  ],
+  "domq-th": [
+    "domq-th <Muster> [--tld de] [--cache]",
+    "Präfix-/Suffix-Serie prüfen (z.B. app{a..z})",
+    [
+      "--tld",
+      "--cache",
+      "--compact",
+      "--belegt",
+      "--nolog",
+      "--help"
+    ]
+  ],
+  "domq-trace": [
+    "domq-trace <Domain> [--demo]",
+    "DNS-, IDN/Punycode-, Redirect- & TLS-Auflösungspfad",
+    [
+      "--demo",
+      "--help"
+    ]
+  ],
+  "domq-typo": [
+    "domq-typo <Domain> [--real] [--json]",
+    "Typosquatting- & Phishing-Schutz-Check",
+    [
+      "--real",
+      "--json",
+      "--nolog",
+      "--help"
+    ]
+  ],
+  "domq-ui": [
+    "domq-ui",
+    "Interaktives 2-Ebenen-Terminal-Menü starten",
+    [
+      "--help"
+    ]
+  ],
+  "domq-uninstall": [
+    "domq-uninstall [--purge]",
+    "MKIT-DomQuery sauber deinstallieren",
+    [
+      "--purge",
+      "--help"
+    ]
+  ],
+  "domq-update": [
+    "domq-update [Pfad|--github]",
+    "Auf neueste Version aktualisieren (NAS oder GitHub)",
+    [
+      "--github",
+      "--help"
+    ]
+  ],
+  "domq-version": [
+    "domq-version",
+    "Installierte MKIT-DomQuery Version anzeigen",
+    [
+      "--help"
+    ]
+  ],
+  "domq-whois": [
+    "domq-whois <Domain> [--raw]",
+    "Klassischer Port-43 WHOIS-Lookup",
+    [
+      "--raw",
+      "--nolog",
+      "--help"
+    ]
+  ]
+}
