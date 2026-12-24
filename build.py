@@ -31,7 +31,7 @@ SRC = ROOT / "domquery.zsh"
 HASH_FILES = [
     "domquery.zsh", "domquery.bash", "domquery_linux.bash", "domquery.ps1", "domq_hero.py",
     "install.sh", "install.ps1", "install.bat", "uninstall.sh", "uninstall.ps1",
-    "de_words.txt", "en_words.txt", "README.md", "VERSION", "LICENSE"
+    "de_words.txt", "en_words.txt", "cmd_meta.json", "README.md", "VERSION", "LICENSE"
 ]
 
 def build_unix():

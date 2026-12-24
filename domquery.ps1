@@ -22,6 +22,7 @@ function Get-DomQVersion {
     return "v3.5.2"
 }
 function domq-version {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-version"; return } }
     Write-Host "🌐 MKIT-DomQuery $(Get-DomQVersion) (PowerShell)"
 }
 
@@ -899,6 +900,7 @@ function Invoke-domqdnsCore {
 }
 
 function domq-export {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-export"; return } }
     param(
         [Parameter(Position=0)][string]$Format,
         [Parameter(Position=1)][scriptblock]$Command
@@ -1043,6 +1045,7 @@ function _domq_legal_hint {
 }
 
 function domq-dpma {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-dpma"; return } }
   param(
     [Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList
   )
@@ -1998,6 +2001,7 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-version" { domq-version | Out-Null }
     Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
     Invoke-SingleTest "domq-whois (-Expiry)" { Invoke-domqwhoisCore -Expiry "$baseName.de" }
+    Invoke-SingleTest "cmd_meta.json & -Help (41 Befehle)" { $m = Get-Content (Join-Path $env:USERPROFILE ".domquery\cmd_meta.json") -Raw | ConvertFrom-Json; if (($m.PSObject.Properties | Measure-Object).Count -lt 41) { throw "cmd_meta < 41" }; domq-all --help | Out-Null; domq-card -Help | Out-Null; domq-set --help | Out-Null }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     if ($script:TestFail -gt 0) { Write-TestLog "❌ Fehlgeschlagene Tests ($($script:TestFail)): $($script:TestFailedNames -join ', ')" }
@@ -2050,9 +2054,28 @@ function Show-DomQFooter {
     Write-Host "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -ForegroundColor DarkGray
 }
 
+function Show-DomQCmdHelp {
+    param([string]$CmdName)
+    if ($CmdName -notmatch '^domq-') { $CmdName = "domq-$CmdName" }
+    $mf = Join-Path $env:USERPROFILE ".domquery\cmd_meta.json"
+    if (-not (Test-Path $mf)) { $mf = Join-Path $PSScriptRoot "cmd_meta.json" }
+    if (Test-Path $mf) {
+        $d = (Get-Content $mf -Raw -Encoding UTF8 | ConvertFrom-Json).$CmdName
+        if ($d) {
+            Write-Host ("📘 Befehl:   {0}" -f $CmdName) -ForegroundColor Cyan
+            Write-Host ("🧭 Syntax:   {0}" -f $d[0])
+            Write-Host ("📝 Zweck:    {0}" -f $d[1])
+            Write-Host ("⚙️  Optionen: {0}" -f ($d[2] -join ", "))
+            return
+        }
+    }
+    Write-Host ("📘 {0} --help (Übersicht: domq-help)" -f $CmdName) -ForegroundColor Cyan
+}
+
 function Invoke-DomQRun {
     param([scriptblock]$Target, [object[]]$CallArgs, [string]$CmdTag = "cmd")
     $script:DomQLastCmd = $CmdTag
+    foreach ($a in $CallArgs) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp $CmdTag; return } }
     if ($script:DomQNested) { & $Target @CallArgs; return }
     $script:DomQLastLog = ""; $noLog = $false; $hideBelegtFile = $false; $jsonMode = $false; $cleanArgs = @()
     foreach ($a in $CallArgs) {
@@ -2112,7 +2135,8 @@ function domq-info    { Invoke-DomQRun ${function:Invoke-domqinfoCore} $args "in
 function domq-social  { Invoke-DomQRun ${function:Invoke-domqsocialCore} $args "social" }
 function domq-ssl     { Invoke-DomQRun ${function:Invoke-domqsslCore} $args "ssl" }
 function domq-matrix  { Invoke-DomQRun ${function:Invoke-domqmatrixCore} $args "matrix" }
-function domq-history { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqhistoryCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
+function domq-history {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-history"; return } } $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqhistoryCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
 function domq-typo    { Invoke-DomQRun ${function:Invoke-domqtypoCore} $args "typo" }
 function domq-whois   { Invoke-DomQRun ${function:Invoke-domqwhoisCore} $args "whois" }
 function domq-price   { Invoke-DomQRun ${function:Invoke-domqpriceCore} $args "price" }
@@ -2122,7 +2146,8 @@ function domq-th      { Invoke-DomQRun ${function:Invoke-domqthCore} $args "th" 
 function domq-file    { Invoke-DomQRun ${function:Invoke-domqfileCore} $args "file" }
 function domq-gen     { Invoke-DomQRun ${function:Invoke-domqgenCore} $args "gen" }
 function domq-fav     { Invoke-DomQRun ${function:Invoke-domqfavCore} $args "fav" }
-function domq-test    { $script:DomQLastLog = ""; $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqtestCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter; $script:DomQLastLog = "" }
+function domq-test    {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-test"; return } } $script:DomQLastLog = ""; $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqtestCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter; $script:DomQLastLog = "" }
 function Invoke-domqrollbackCore {
   param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
   $ver = if ($script:DOMQUERY_VERSION) { $script:DOMQUERY_VERSION } else { "4.27.0" }
@@ -2137,8 +2162,10 @@ function Invoke-domqrollbackCore {
   Write-Host "ℹ️  Aktive Version: v$ver · Hinweis: domq-rollback <tag> lädt das gewünschte Release-Archiv." -ForegroundColor DarkGray
 }
 function domq-rollback  { Invoke-DomQRun ${function:Invoke-domqrollbackCore} $args "rollback" }
-function domq-uninstall { Invoke-domquninstallCore @args }
-function domq-update  { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqupdateCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
+function domq-uninstall {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-uninstall"; return } } Invoke-domquninstallCore @args }
+function domq-update  {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-update"; return } } $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqupdateCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
 function domq-help {
     Write-Host "🌐 MKIT-DomQuery ($(Get-DomQVersion)) – BEFEHLE NACH KATEGORIEN (41 Befehle · AI GENERATED)" -ForegroundColor Cyan
     Write-Host "======================================================================" -ForegroundColor DarkGray
@@ -2240,6 +2267,7 @@ function domq-help {
     Show-DomQFooter
 }
 function domq-check {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-check"; return } }
   param(
     [Parameter(Position=0)][string]$Name,
     [switch]$Social,
@@ -2269,9 +2297,16 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-bdio,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-aimg,domq-all,domq-bdio,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
-  @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Json','--json','-Belegt','-NoLog','-Free','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge','-Compact','--compact','-Live','--live','-Pdf','--pdf') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
+  $c = "$cmd"; if ($c -notmatch '^domq-') { $c = "domq-$c" }
+  $opts = @('-Help','--help')
+  $mf = Join-Path $env:USERPROFILE ".domquery\cmd_meta.json"
+  if (Test-Path $mf) {
+    $d = (Get-Content $mf -Raw -Encoding UTF8 | ConvertFrom-Json).$c
+    if ($d) { $opts = @($d[2]) + @('-Help') | Select-Object -Unique }
+  }
+  $opts | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
 
 
@@ -2297,6 +2332,7 @@ function Invoke-domqstatsCore {
 }
 
 function domq-stats {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-stats"; return } }
     Write-Host "▶ domq-stats" -ForegroundColor Cyan
     Invoke-domqstatsCore
     Show-DomQFooter
@@ -2321,6 +2357,7 @@ function domq-release {
 }
 
 function domq-ui {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-ui"; return } }
     param([string]$Choice = '')
     if ($script:DomQNested -and -not $Choice) { $Choice = '0' }
     $v = Get-DomQVersion
@@ -2471,6 +2508,7 @@ function domq-ui {
 
 
 function domq-market {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-market"; return } }
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     $openBrowser = $ArgsList -contains "-Open" -or $ArgsList -contains "--open"
     $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
@@ -2496,6 +2534,7 @@ function domq-market {
 }
 
 function domq-expose {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-expose"; return } }
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
     if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3]" -ForegroundColor Yellow; Show-DomQFooter; return }
@@ -2573,6 +2612,7 @@ Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
 
 
 function domq-diff {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-diff"; return } }
     param([string]$Domain, [switch]$Reset, [switch]$Watch)
     Write-Host "▶ domq-diff" -ForegroundColor Cyan
     $snapDir = Join-Path $env:USERPROFILE "_\DomQuery\snapshots"
@@ -2608,6 +2648,7 @@ function domq-diff {
 }
 
 function domq-expire {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-expire"; return } }
     [CmdletBinding()]
     param([int]$Days = 60, [switch]$All, [switch]$Json)
     $favFile = if ($env:DOMQUERY_FAV_FILE) { $env:DOMQUERY_FAV_FILE } else { Join-Path $HOME ".domquery_favorites" }
@@ -2644,6 +2685,7 @@ function domq-expire {
 }
 
 function domq-bdio {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-bdio"; return } }
     param([Parameter(Position=0)][string]$Domain = "mysamplename.de")
     $base = ($Domain -replace '^https?://','') -replace '/.*$',''
     $name = $base.Split('.')[0]
@@ -2661,6 +2703,7 @@ function domq-bdio {
 }
 
 function domq-aimg {
+    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-aimg"; return } }
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     Write-Host "❌ domq-aimg ist ausschließlich für macOS auf Apple Silicon (arm64) vorgesehen." -ForegroundColor Yellow
     Write-Host "   Tipp unter Windows: Nutze 'domq-bdio <domain>' für sofortige SVG- & HTML-Brand-Drafts." -ForegroundColor Cyan
