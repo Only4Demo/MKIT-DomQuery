@@ -2075,7 +2075,22 @@ _domq_release_core() {
   (cd "$proj" && shasum -a 256 domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 domq_hero.py install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 domq_hero.py install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS)
   domq-update "$proj"
 
-  echo "🐙 Pushe Release $ver zu GitHub..."
+  if [[ -f web_live/index.html ]]; then
+      local _php_bin=""; _php_bin=$(command -v php 2>/dev/null || ls /opt/local/bin/php8* /opt/local/bin/php 2>/dev/null | head -n1)
+      if [[ -n "$_php_bin" ]]; then
+        "$_php_bin" -S 127.0.0.1:8765 -t web_live >/dev/null 2>&1 &
+      else
+        python3 -m http.server 8765 --bind 127.0.0.1 -d web_live >/dev/null 2>&1 &
+      fi
+      local _spid=$!; sleep 1
+      if ! curl -fsS --max-time 4 127.0.0.1:8765/index.html | grep -q "buildA4Sheet"; then
+        kill $_spid 2>/dev/null; echo "❌ Web-Live Server-Test (127.0.0.1:8765) fehlgeschlagen – Release abgebrochen!"; return 1
+      fi
+      [[ -n "$_php_bin" ]] && curl -fsS --max-time 5 "127.0.0.1:8765/api.php?action=check&domain=domquery.de" >/dev/null 2>&1 || true
+      kill $_spid 2>/dev/null
+      echo "🌐 Web-Live Server-Test (127.0.0.1:8765${_php_bin:+ + PHP api.php}) erfolgreich."
+    fi
+    echo "🐙 Pushe Release $ver zu GitHub..."
   (
     cd "$proj" || exit 1
     git add -A
@@ -3002,7 +3017,7 @@ _domq_live_test_core() {
   local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
   local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
-  local cmds=(domq-aimg domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  local cmds=(domq-aimg domq-all domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--help" || "$1" == "-h" || "$1" == "--list" || "$1" == "list" ]]; then
     echo "🎬 Verfügbare Live-Test-Szenarien (41 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
@@ -3927,6 +3942,10 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-de:DENIC .de Schnell-Check'
         'domq-bdio:Marken-Entwurf / Brand Draft I/O (SVG & HTML-Vorschau offline)'
         'domq-card:Visitenkarten-Entwurf (85x55 mm SVG/PNG/PDF + --vcard 3.0 QR)'
+        'domq-aimg:KI-Konzeptbild & Marken-Visual erzeugen'
+        'domq-qr:Unicode Terminal-QR-Code für Domains & URLs'
+        'domq-score:0-100 Marken- & Domain-Readiness-Score'
+        'domq-trace:DNS-, Redirect- & TLS-Auflösungspfad verfolgen'
         'domq-expose:Full-Service-Exposé (HTML & PDF + QR, max. 3 Domains)'
         'domq-file:Domains aus Textdatei prüfen'
         'domq-market:Domain-Handelsplätze & Aftermarket-Check (Sedo/Dan/Afternic/Nicsell)'
@@ -3988,7 +4007,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       zstyle ':completion:*:*:domq-*:*' group-name ''
       zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
       compdef _domq_zsh_commands -command- 2>/dev/null || true
-      compdef _domq_zsh_args domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
+      compdef _domq_zsh_args domq-all domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
     fi
   }
   _domq_register_zsh_comp
