@@ -11,7 +11,7 @@ Wer einen Mac, Linux-PC oder Windows-Rechner komplett neu aufgesetzt hat, brauch
 
 # 📋 Systemvoraussetzungen – MKIT-DomQuery (Alle Plattformen)
 
-Diese Checkliste beschreibt alle Voraussetzungen für den regulären Betrieb von **MKIT-DomQuery** (inklusive `domq-expose` und `domq-bdio` – Marken-Entwurf / Brand Draft) auf **macOS**, **Linux/Unix** und **Windows**.
+Diese Checkliste beschreibt alle Voraussetzungen für den regulären Betrieb von **MKIT-DomQuery** (inklusive `domq-expose` und `domq-bdio, domq-card` – Marken-Entwurf / Brand Draft) auf **macOS**, **Linux/Unix** und **Windows**.
 
 ## 1. Gemeinsame Basis (alle Betriebssysteme)
 - [ ] **Internetverbindung** für Live-RDAP-, DNS-, WHOIS-, TLS- und Marktplatz-Abfragen (Ports `43`, `53`, `80`, `443`).

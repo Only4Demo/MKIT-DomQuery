@@ -93,7 +93,7 @@ domq-update
 | **1** | **`domq-all`** `<domain1.tld> [domain2 ...]` | Prüft beliebige Endungen via RDAP & WHOIS | `domq-all mysamplename.com mysamplename.eu mysamplename.ai` |
 | **2** | **`domq-check`** `<name> [--social] [--typo] [--full]` | All-in-One Schnell-Check für DACH-Set, Preise, DNS, Marken, Social & Typosquatting | `domq-check mysamplename --full` |
 | **3** | **`domq-de`** `<name1[.de]> [name2 ...]` | Prüft `.de`-Domains via DENIC RDAP (inkl. `redemptionPeriod`-Auto-Fav) | `domq-de mysamplename beispiel.de` |
-| **4** | **`domq-bdio`** `[domain]` | Marken-Entwurf / Brand Draft I/O (erzeugt sofortige SVG- & HTML-Vorschau) | `domq-bdio mysamplename.de` |
+| **4** | **`domq-bdio, domq-card`** `[domain]` | Marken-Entwurf / Brand Draft I/O (erzeugt sofortige SVG- & HTML-Vorschau) | `domq-bdio mysamplename.de` |
 | **5** | **`domq-expose`** `<domain1> [domain2] [domain3]` | Erstellt ein kompaktes Pitch-Exposé (max. 3 Domains) inkl. Bewertung & Marktcheck | `domq-expose mysamplename.de mysamplename.ai` |
 | **6** | **`domq-file`** `<datei.txt> [--all] [--delay <sek>]` | Prüft Domain-Listen aus Textdateien inkl. Export | `domq-file ~/Desktop/ideen.txt --all` |
 | **7** | **`domq-market`** `<domain1.tld> [domain2 ...]` | Prüft Marktplatz- & Handelsstatus sowie Marken-/Listing-Signale einer Domain | `domq-market mysamplename.de` |

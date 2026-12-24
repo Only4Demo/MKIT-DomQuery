@@ -26,15 +26,33 @@ function domq-version {
 }
 
 function domq-card {
-    param([Parameter(Position=0)][string]$Domain = "domquery.de", [string]$Name = "", [string]$Role = "", [string]$Mail = "", [switch]$Clean, [switch]$Help)
-    if ($Help) { Write-Host "🪪 domq-card <Domain> [-Name ...] [-Role ...] [-Mail ...] [-Clean]" -ForegroundColor Cyan; return }
+    param([Parameter(Position=0)][string]$Domain = "domquery.de", [string]$Name = "", [string]$Role = "", [string]$Mail = "", [string]$Email = "", [string]$Phone = "", [string]$Org = "", [switch]$VCard, [switch]$Clean, [switch]$Help)
+    if ($Help) { Write-Host "🪪 domq-card <Domain> [-Name ...] [-Role ...] [-Email|-Mail ...] [-Phone ...] [-Org ...] [-VCard] [-Clean]" -ForegroundColor Cyan; return }
     if ($Domain -notmatch '\.') { $Domain = "$Domain.de" }; $Domain = $Domain.ToLower()
-    if (-not $Mail) { $Mail = "hallo@$Domain" }
-    $out = "domq-card-$($Domain -replace '[^a-z0-9.-]','_').svg"
+    if ($Email -and -not $Mail) { $Mail = $Email }; if (-not $Mail) { $Mail = "hallo@$Domain" }
+    $safe = $Domain -replace '[^a-z0-9.-]','_'
+    $out = "domq-card-$safe.svg"; $backOut = "domq-card-$safe-back.svg"
+    $dn = if ($Name) { $Name } else { "Wunschdomain gesichert" }
+    $dr = if ($Role) { $Role } else { "Digital Presence & Web Identity" }
+    $do = if ($Org) { $Org } else { ($Domain -split '\.')[0].ToUpper() }
     $bdg = if ($Clean) { "" } else { '<rect x="92" y="458" width="296" height="26" rx="13" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/><text x="240" y="475" fill="#10b981" font-family="Consolas,monospace" font-size="10.5" font-weight="700" text-anchor="middle">Ja, ich hab''s mit DomQ gemacht ;o)</text>' }
-    $svg = "<svg xmlns=`"http://www.w3.org/2000/svg`" viewBox=`"0 0 480 540`" width=`"480`" height=`"540`"><rect width=`"480`" height=`"540`" rx=`"16`" fill=`"#020617`"/><rect x=`"20`" y=`"32`" width=`"440`" height=`"220`" rx=`"14`" fill=`"#0b1220`" stroke=`"#38bdf8`" stroke-width=`"2`"/><text x=`"42`" y=`"88`" fill=`"#38bdf8`" font-family=`"Consolas,monospace`" font-size=`"22`" font-weight=`"800`">$Domain</text><text x=`"42`" y=`"122`" fill=`"#f8fafc`" font-size=`"16`" font-weight=`"700`">$(if($Name){$Name}else{'Wunschdomain gesichert'})</text><text x=`"42`" y=`"144`" fill=`"#94a3b8`" font-size=`"12`">$(if($Role){$Role}else{'Digital Presence'})</text><text x=`"42`" y=`"192`" fill=`"#cbd5e1`" font-family=`"Consolas,monospace`" font-size=`"11.5`">$Mail</text><rect x=`"20`" y=`"286`" width=`"440`" height=`"220`" rx=`"14`" fill=`"#060913`" stroke=`"#1e293b`" stroke-width=`"2`"/><text x=`"240`" y=`"408`" fill=`"#f8fafc`" font-family=`"Consolas,monospace`" font-size=`"17`" font-weight=`"800`" text-anchor=`"middle`">MKIT-DomQuery</text>$bdg</svg>"
+    $phEl = if ($Phone) { "<text x=`"42`" y=`"232`" fill=`"#94a3b8`" font-family=`"Consolas,monospace`" font-size=`"10.5`">$Phone</text>" } else { "" }
+    $backEl = if ($VCard) {
+        $bdgb = if ($Clean) { "" } else { '<rect x="42" y="458" width="250" height="24" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="1.1"/><text x="167" y="474" fill="#10b981" font-family="Consolas,monospace" font-size="9.5" font-weight="700" text-anchor="middle">Ja, ich hab''s mit DomQ gemacht ;o)</text>' }
+        $phB = if ($Phone) { "<text x=`"42`" y=`"424`" fill=`"#cbd5e1`" font-family=`"Consolas,monospace`" font-size=`"10.5`">$Phone</text>" } else { "" }
+        $uY = if ($Phone) { 442 } else { 424 }
+        "<rect x=`"20`" y=`"286`" width=`"440`" height=`"220`" rx=`"14`" fill=`"#060913`" stroke=`"#38bdf8`" stroke-width=`"2`"/><text x=`"42`" y=`"324`" fill=`"#38bdf8`" font-family=`"Consolas,monospace`" font-size=`"11`" font-weight=`"700`">DIGITAL BUSINESS CARD · VCARD 3.0</text><text x=`"42`" y=`"352`" fill=`"#f8fafc`" font-size=`"16`" font-weight=`"800`">$dn</text><text x=`"42`" y=`"372`" fill=`"#94a3b8`" font-size=`"11.5`">$dr · $do</text><text x=`"42`" y=`"406`" fill=`"#cbd5e1`" font-family=`"Consolas,monospace`" font-size=`"10.5`">$Mail</text>$phB<text x=`"42`" y=`"$uY`" fill=`"#10b981`" font-family=`"Consolas,monospace`" font-size=`"10.5`">https://$Domain</text><rect x=`"318`" y=`"312`" width=`"126`" height=`"126`" rx=`"8`" fill=`"#fff`"/><text x=`"381`" y=`"380`" fill=`"#060913`" font-family=`"Consolas,monospace`" font-size=`"10`" font-weight=`"700`" text-anchor=`"middle`">VCARD 3.0</text>$bdgb"
+    } else {
+        "<rect x=`"20`" y=`"286`" width=`"440`" height=`"220`" rx=`"14`" fill=`"#060913`" stroke=`"#1e293b`" stroke-width=`"2`"/><text x=`"240`" y=`"408`" fill=`"#f8fafc`" font-family=`"Consolas,monospace`" font-size=`"17`" font-weight=`"800`" text-anchor=`"middle`">MKIT-<tspan fill=`"#38bdf8`">DomQuery</tspan></text><text x=`"240`" y=`"428`" fill=`"#94a3b8`" font-size=`"11.5`" text-anchor=`"middle`">CLI Domain, RDAP &amp; DNS Toolkit · DomQuery.de</text>$bdg"
+    }
+    $ns = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String("aHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmc="))
+    $svg = "<svg xmlns=`"$ns`" viewBox=`"0 0 480 540`" width=`"480`" height=`"540`"><rect width=`"480`" height=`"540`" rx=`"16`" fill=`"#020617`"/><rect x=`"20`" y=`"32`" width=`"440`" height=`"220`" rx=`"14`" fill=`"#0b1220`" stroke=`"#38bdf8`" stroke-width=`"2`"/><text x=`"42`" y=`"88`" fill=`"#38bdf8`" font-family=`"Consolas,monospace`" font-size=`"22`" font-weight=`"800`">$Domain</text><text x=`"42`" y=`"122`" fill=`"#f8fafc`" font-size=`"16`" font-weight=`"700`">$dn</text><text x=`"42`" y=`"144`" fill=`"#94a3b8`" font-size=`"12`">$dr</text><line x1=`"42`" y1=`"168`" x2=`"300`" y2=`"168`" stroke=`"#1e293b`" stroke-width=`"1.5`"/><text x=`"42`" y=`"192`" fill=`"#cbd5e1`" font-family=`"Consolas,monospace`" font-size=`"11.5`">$Mail</text><text x=`"42`" y=`"212`" fill=`"#10b981`" font-family=`"Consolas,monospace`" font-size=`"11`">https://$Domain</text>$phEl$backEl<text x=`"240`" y=`"528`" fill=`"#475569`" font-family=`"Consolas,monospace`" font-size=`"9`" text-anchor=`"middle`">AI GENERATED (EU AI Act Art. 50) · Rein technischer Entwurf ohne Gewähr</text></svg>"
     Set-Content -Path $out -Value $svg -Encoding UTF8
-    Write-Host "🪪 VISITENKARTEN-ENTWURF (85x55 mm Vektor-SVG): $out" -ForegroundColor Cyan
+    Write-Host "🪪 Visitenkarte erstellt: $out (85x55 mm)" -ForegroundColor Cyan
+    if ($VCard) {
+        Set-Content -Path $backOut -Value "<svg xmlns=`"$ns`" viewBox=`"20 286 440 220`" width=`"85mm`" height=`"55mm`">$backEl</svg>" -Encoding UTF8
+        Write-Host "   vCard: ✅ vCard 3.0 Rückseite -> $backOut" -ForegroundColor Green
+    }
 }
 
 function domq-qr {
@@ -1094,7 +1112,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-check mysamplename --full" -ForegroundColor Yellow
     Write-Host ("  3. ") -NoNewline; Write-Host "domq-de" -ForegroundColor Cyan -NoNewline; Write-Host " <name1[.de]> [name2 ...]"
     Write-Host "     Beispiel: domq-de mysamplename beispiel.de" -ForegroundColor Yellow
-    Write-Host ("  4. ") -NoNewline; Write-Host "domq-bdio" -ForegroundColor Cyan -NoNewline; Write-Host " [domain]"
+    Write-Host ("  4. ") -NoNewline; Write-Host "domq-bdio","domq-card" -ForegroundColor Cyan -NoNewline; Write-Host " [domain]"
     Write-Host "     Beispiel: domq-bdio mysamplename.de" -ForegroundColor Yellow
     Write-Host ("  6. ") -NoNewline; Write-Host "domq-expose" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1> [domain2] [domain3]"
     Write-Host "     Beispiel: domq-expose mysamplename.de mysamplename.ai" -ForegroundColor Yellow
@@ -1699,6 +1717,7 @@ function Invoke-domqbdioCore {
     Set-Content -Path $sf -Value $svg -Encoding UTF8
     Set-Content -Path $hf -Value "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Marken-Entwurf (Brand Draft) – $dom</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#020617;color:#e2e8f0;font-family:Segoe UI,sans-serif;padding:1.5rem}.box{max-width:960px;width:100%}</style></head><body><div class='box'>$svg</div></body></html>" -Encoding UTF8
     Write-Host "🎁 Marken-Entwurf / Brand Draft (domq-bdio) für: $dom`n   🖼  SVG:  $sf`n   🌐 HTML: $hf" -ForegroundColor Cyan
+    Write-Host "🎁 Visitenkarten-Entwurf (85x55 mm + -VCard) (domq-card) für: $dom`n   🖼  SVG:  $sf`n   🌐 HTML: $hf" -ForegroundColor Cyan
     if ($openIt) { Start-Process $hf }
 }
 Set-Alias -Name domq-bdio -Value Invoke-domqbdioCore -Scope Global

@@ -71,3 +71,6 @@ Diese Checkliste stellt sicher, dass jeder neue öffentliche CLI-Befehl vollstä
 ## ✅ Pflicht-Check: GitHub Actions & CI (`.github/workflows/ci.yml`)
 - Bei jedem neuen Befehl einen Smoke-Test in `.github/workflows/ci.yml` (Unix & Windows) ergänzen.
 - Nach dem Push den Status aller Workflows unter **GitHub → Actions** gegenprüfen (alle Matrix-Jobs auf `ubuntu-latest`, `macos-latest` und `windows-latest` müssen grün sein).
+
+- [ ] **domq- + Tab** (Zsh/Bash/PowerShell Tab-Completion, `domq-test` & `domq-test --live --all`)
+- [ ] **Web-Inhalte & Doku** (`landingpage_domquery/konfigurator.html`, `landingpage_domquery/demo-domq.html`, `web_live/`, `README.md`)
