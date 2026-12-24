@@ -250,11 +250,11 @@ function domq-relax {
     }
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     if ($Seconds -eq 0 -and -not $Demo) { Clear-Host }
-    if (-not $Demo) { try { [Console]::CursorVisible = $false } catch {} }
+    if ($Seconds -eq 0 -and -not $Demo) { try { [Console]::CursorVisible = $false } catch {} }
     try {
         while ($true) {
             $frame++; $tick++
-            if (-not $Demo) { try { [Console]::SetCursorPosition(0, 0) } catch {} }
+            if ($Seconds -eq 0 -and -not $Demo) { try { [Console]::SetCursorPosition(0, 0) } catch {} }
             if (-not $Game -and -not $Blocks) {
                 if ($isDemo -and $frame -gt 1) { break }
                 $pal = @("Cyan","Green","Yellow","Magenta","Blue","DarkCyan")
@@ -1884,7 +1884,7 @@ function Invoke-domqlivetestCore {
                 "domq-uninstall" { if (-not (Get-Command domq-uninstall -ErrorAction SilentlyContinue)) { throw "domq-uninstall fehlt" }; "OK: Uninstall-Skript geprüft (Dry-Run)" }
                 "domq-update"    { $s2 = Join-Path $HOME ".domquery\SHA256SUMS"; if (-not (Test-Path $s2)) { throw "SHA256SUMS fehlt" }; "OK: Update- & SHA256-Verifier bereit (Dry-Run)" }
                 "domq-version"   { $r = domq-version 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Version fehlt" }; $r }
-                "domq-relax"     { $r = domq-relax -Demo 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Relax fehlt" }; $r }
+                "domq-relax"     { $r = domq-relax -Demo -Seconds 1 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Relax fehlt" }; $r }
                 "domq-sha256"    { $r = domq-sha256 mysamplename.de -Demo -Avalanche 6>&1 | Out-String; if ($r -notmatch "256-Bit Digest") { throw "SHA256 fehlt" }; $r }
                 "domq-trace"     { $r = domq-trace domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "DOMAIN-TRACE PIPELINE") { throw "Trace fehlt" }; $r }
                 "domq-score"     { $r = domq-score domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "DOMAIN-READINESS-SCORE") { throw "Score fehlt" }; $r }
