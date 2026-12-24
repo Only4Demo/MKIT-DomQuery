@@ -94,7 +94,7 @@ domq-update
 | **2** | **`domq-check`** `<name> [--social] [--typo] [--full]` | All-in-One Schnell-Check für DACH-Set, Preise, DNS, Marken, Social & Typosquatting | `domq-check mysamplename --full` |
 | **3** | **`domq-de`** `<name1[.de]> [name2 ...]` | Prüft `.de`-Domains via DENIC RDAP (inkl. `redemptionPeriod`-Auto-Fav) | `domq-de mysamplename beispiel.de` |
 | **4** | **`domq-bdio`** `[domain]` | Marken-Entwurf / Brand Draft I/O (erzeugt sofortige SVG- & HTML-Vorschau) | `domq-bdio mysamplename.de` |
-| **4b** | **`domq-card`** `<domain>` `[--vcard] [--name ...] [--email ...] [--phone ...] [--org ...]` | 85×55 mm Visitenkarten-Entwurf (SVG/PNG/PDF + vCard-3.0-QR-Rückseite) | `domq-card domquery.de --vcard` |
+| **4b** | **`domq-card`** `<domain>` `[--theme dark|light|minimal|gold] [--theme dark|light|minimal|gold] [--vcard] [--name ...] [--email ...] [--phone ...] [--org ...]` | 85×55 mm Visitenkarten-Entwurf (SVG/PNG/PDF + vCard-3.0-QR-Rückseite) | `domq-card domquery.de --theme gold --vcard` |
 | **5** | **`domq-expose`** `<domain1> [domain2] [domain3]` | Erstellt ein kompaktes Pitch-Exposé (max. 3 Domains) inkl. Bewertung & Marktcheck | `domq-expose mysamplename.de mysamplename.ai` |
 | **6** | **`domq-file`** `<datei.txt> [--all] [--delay <sek>]` | Prüft Domain-Listen aus Textdateien inkl. Export | `domq-file ~/Desktop/ideen.txt --all` |
 | **7** | **`domq-market`** `<domain1.tld> [domain2 ...]` | Prüft Marktplatz- & Handelsstatus sowie Marken-/Listing-Signale einer Domain | `domq-market mysamplename.de` |

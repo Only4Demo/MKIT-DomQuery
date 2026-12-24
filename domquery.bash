@@ -537,7 +537,7 @@ _domq_migrate_outputs() {
 }
 
 _domq_card_svg() {
-  python3 - "$1" "$2" "$3" "$4" "$5" "$6" "${7:-0}" "${8:-}" "${9:-}" "${10:-}" << 'CPY'
+  python3 - "$1" "$2" "$3" "$4" "$5" "$6" "${7:-0}" "${8:-}" "${9:-}" "${10:-}" "${11:-dark}" << 'CPY'
 import sys, html
 
 dom, name, role, mail, clean, out_f = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]=="1", sys.argv[6]
@@ -545,6 +545,13 @@ vcard_mode = len(sys.argv)>7 and sys.argv[7]=="1"
 phone = sys.argv[8] if len(sys.argv)>8 else ""
 org = sys.argv[9] if len(sys.argv)>9 else ""
 back_f = sys.argv[10] if len(sys.argv)>10 else ""
+theme = (sys.argv[11] if len(sys.argv)>11 else "dark").lower()
+pal = {
+    "dark":    {"bg":"#020617","c1":"#0b1220","c2":"#060913","bdr":"#38bdf8","acc":"#38bdf8","fg":"#f8fafc","mut":"#94a3b8","sub":"#cbd5e1","url":"#10b981","ln":"#1e293b","bdg_bg":"#0f172a","bdg_fg":"#10b981"},
+    "light":   {"bg":"#e2e8f0","c1":"#ffffff","c2":"#f8fafc","bdr":"#0284c7","acc":"#0284c7","fg":"#0f172a","mut":"#475569","sub":"#1e293b","url":"#059669","ln":"#cbd5e1","bdg_bg":"#f0f9ff","bdg_fg":"#0284c7"},
+    "minimal": {"bg":"#e5e7eb","c1":"#ffffff","c2":"#fafafa","bdr":"#111827","acc":"#111827","fg":"#111827","mut":"#4b5563","sub":"#1f2937","url":"#111827","ln":"#d1d5db","bdg_bg":"#f3f4f6","bdg_fg":"#111827"},
+    "gold":    {"bg":"#050505","c1":"#0c0a09","c2":"#141210","bdr":"#d4af37","acc":"#d4af37","fg":"#fafaf9","mut":"#a8a29e","sub":"#e7e5e4","url":"#eab308","ln":"#292524","bdg_bg":"#1c1917","bdg_fg":"#d4af37"},
+}.get(theme, {"bg":"#020617","c1":"#0b1220","c2":"#060913","bdr":"#38bdf8","acc":"#38bdf8","fg":"#f8fafc","mut":"#94a3b8","sub":"#cbd5e1","url":"#10b981","ln":"#1e293b","bdg_bg":"#0f172a","bdg_fg":"#10b981"})
 url = f"https://{dom}"
 
 def qr_svg(payload_str, x0, y0, w):
@@ -628,29 +635,29 @@ dn = name or "Wunschdomain gesichert"
 dr = role or "Digital Presence & Web Identity"
 do = org or dom.split(".")[0].upper()
 qrs = qr_svg(url, 330, 55, 115)
-bdg = "" if clean else '<rect x="92" y="458" width="296" height="26" rx="13" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/><text x="240" y="475" fill="#10b981" font-family="ui-monospace,Menlo,monospace" font-size="10.5" font-weight="700" text-anchor="middle">Ja, ich hab’s mit DomQ gemacht ;o)</text>'
-pfront = f'<text x="42" y="232" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="10.5">{html.escape(phone)}</text>' if phone else ""
+bdg = "" if clean else f'<rect x="92" y="458" width="296" height="26" rx="13" fill="{pal['bdg_bg']}" stroke="{pal['bdg_fg']}" stroke-width="1.2"/><text x="240" y="475" fill="{pal['url']}" font-family="ui-monospace,Menlo,monospace" font-size="10.5" font-weight="700" text-anchor="middle">Ja, ich hab’s mit DomQ gemacht ;o)</text>'
+pfront = f'<text x="42" y="232" fill="{pal['mut']}" font-family="ui-monospace,Menlo,monospace" font-size="10.5">{html.escape(phone)}</text>' if phone else ""
 
 if vcard_mode:
     pn = dn.strip().split()
     vc = "\r\n".join(["BEGIN:VCARD","VERSION:3.0",f"N:{pn[-1] if len(pn)>1 else dn};{' '.join(pn[:-1]) if len(pn)>1 else ''};;;",f"FN:{dn}",f"ORG:{do}"] + ([f"TITLE:{role}"] if role else []) + ([f"TEL:{phone}"] if phone else []) + [f"EMAIL:{mail}",f"URL:{url}","END:VCARD"])
     qrb = qr_svg(vc, 315, 312, 130)
-    bdgb = "" if clean else '<rect x="42" y="458" width="250" height="24" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="1.1"/><text x="167" y="474" fill="#10b981" font-family="ui-monospace,Menlo,monospace" font-size="9.5" font-weight="700" text-anchor="middle">Ja, ich hab’s mit DomQ gemacht ;o)</text>'
-    phb = f'<text x="42" y="424" fill="#cbd5e1" font-family="ui-monospace,Menlo,monospace" font-size="10.5">{html.escape(phone)}</text>' if phone else ""
-    back_box = f'<rect x="20" y="286" width="440" height="220" rx="14" fill="#060913" stroke="#38bdf8" stroke-width="2"/><text x="42" y="324" fill="#38bdf8" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700">DIGITAL BUSINESS CARD · VCARD 3.0</text><text x="42" y="352" fill="#f8fafc" font-size="16" font-weight="800">{html.escape(dn)}</text><text x="42" y="372" fill="#94a3b8" font-size="11.5">{html.escape(dr + " · " + do)}</text><text x="42" y="406" fill="#cbd5e1" font-family="ui-monospace,Menlo,monospace" font-size="10.5">{html.escape(mail)}</text>{phb}<text x="42" y="{442 if phone else 424}" fill="#10b981" font-family="ui-monospace,Menlo,monospace" font-size="10.5">{html.escape(url)}</text>{qrb}{bdgb}'
+    bdgb = "" if clean else f'<rect x="42" y="458" width="250" height="24" rx="12" fill="{pal['bdg_bg']}" stroke="{pal['bdg_fg']}" stroke-width="1.1"/><text x="167" y="474" fill="{pal['url']}" font-family="ui-monospace,Menlo,monospace" font-size="9.5" font-weight="700" text-anchor="middle">Ja, ich hab’s mit DomQ gemacht ;o)</text>'
+    phb = f'<text x="42" y="424" fill="{pal['sub']}" font-family="ui-monospace,Menlo,monospace" font-size="10.5">{html.escape(phone)}</text>' if phone else ""
+    back_box = f'<rect x="20" y="286" width="440" height="220" rx="14" fill="{pal['c2']}" stroke="{pal['bdr']}" stroke-width="2"/><text x="42" y="324" fill="{pal['acc']}" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700">DIGITAL BUSINESS CARD · VCARD 3.0</text><text x="42" y="352" fill="{pal['fg']}" font-size="16" font-weight="800">{html.escape(dn)}</text><text x="42" y="372" fill="{pal['mut']}" font-size="11.5">{html.escape(dr + " · " + do)}</text><text x="42" y="406" fill="{pal['sub']}" font-family="ui-monospace,Menlo,monospace" font-size="10.5">{html.escape(mail)}</text>{phb}<text x="42" y="{442 if phone else 424}" fill="{pal['url']}" font-family="ui-monospace,Menlo,monospace" font-size="10.5">{html.escape(url)}</text>{qrb}{bdgb}'
 else:
-    back_box = f'<rect x="20" y="286" width="440" height="220" rx="14" fill="#060913" stroke="#1e293b" stroke-width="2"/><rect x="204" y="314" width="72" height="68" rx="16" fill="#0b1220" stroke="#38bdf8" stroke-width="3"/><path d="M216 332h8.5c6.5 0 10.5 4.2 10.5 10.8s-4 10.8-10.5 10.8H216V332zm5 4.6v12.4h3.5c3.5 0 5.4-2.1 5.4-6.2s-1.9-6.2-5.4-6.2H221z" fill="#38bdf8"/><circle cx="225" cy="342.8" r="2.4" fill="#f8fafc"/><circle cx="254" cy="342.8" r="10.2" fill="none" stroke="#38bdf8" stroke-width="4.5"/><circle cx="254" cy="342.8" r="2.6" fill="#f8fafc"/><path d="M259 349l6 6" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round"/><path d="M223 364Q240 373 257 364" fill="none" stroke="#10b981" stroke-width="4.2" stroke-linecap="round"/><text x="240" y="408" fill="#f8fafc" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="800" text-anchor="middle">MKIT-<tspan fill="#38bdf8">DomQuery</tspan></text><text x="240" y="428" fill="#94a3b8" font-family="-apple-system,Segoe UI,sans-serif" font-size="11.5" text-anchor="middle">CLI Domain, RDAP &amp; DNS Toolkit · DomQuery.de</text>{bdg}'
+    back_box = f'<rect x="20" y="286" width="440" height="220" rx="14" fill="{pal['c2']}" stroke="{pal['ln']}" stroke-width="2"/><rect x="204" y="314" width="72" height="68" rx="16" fill="{pal['c1']}" stroke="{pal['bdr']}" stroke-width="3"/><path d="M216 332h8.5c6.5 0 10.5 4.2 10.5 10.8s-4 10.8-10.5 10.8H216V332zm5 4.6v12.4h3.5c3.5 0 5.4-2.1 5.4-6.2s-1.9-6.2-5.4-6.2H221z" fill="{pal['acc']}"/><circle cx="225" cy="342.8" r="2.4" fill="{pal['fg']}"/><circle cx="254" cy="342.8" r="10.2" fill="none" stroke="{pal['bdr']}" stroke-width="4.5"/><circle cx="254" cy="342.8" r="2.6" fill="{pal['fg']}"/><path d="M259 349l6 6" stroke="{pal['bdr']}" stroke-width="4.2" stroke-linecap="round"/><path d="M223 364Q240 373 257 364" fill="none" stroke="{pal['bdg_fg']}" stroke-width="4.2" stroke-linecap="round"/><text x="240" y="408" fill="{pal['fg']}" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="800" text-anchor="middle">MKIT-<tspan fill="{pal['acc']}">DomQuery</tspan></text><text x="240" y="428" fill="{pal['mut']}" font-family="-apple-system,Segoe UI,sans-serif" font-size="11.5" text-anchor="middle">CLI Domain, RDAP &amp; DNS Toolkit · DomQuery.de</text>{bdg}'
 
 ns = "http://" + "www.w3." + "org/2000/svg"
 lbl_b = "RÜCKSEITE (85 x 55 mm · VCARD 3.0)" if vcard_mode else "RÜCKSEITE (85 x 55 mm)"
-svg = f'<svg xmlns="{ns}" viewBox="0 0 480 540" width="480" height="540"><rect width="480" height="540" rx="16" fill="#020617"/><text x="24" y="24" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">VORDERSEITE (85 x 55 mm)</text><rect x="20" y="32" width="440" height="220" rx="14" fill="#0b1220" stroke="#38bdf8" stroke-width="2"/><text x="42" y="88" fill="#38bdf8" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="800">{html.escape(dom)}</text><text x="42" y="122" fill="#f8fafc" font-family="-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="700">{html.escape(dn)}</text><text x="42" y="144" fill="#94a3b8" font-family="-apple-system,Segoe UI,sans-serif" font-size="12">{html.escape(dr)}</text><line x1="42" y1="168" x2="300" y2="168" stroke="#1e293b" stroke-width="1.5"/><text x="42" y="192" fill="#cbd5e1" font-family="ui-monospace,Menlo,monospace" font-size="11.5">{html.escape(mail)}</text><text x="42" y="212" fill="#10b981" font-family="ui-monospace,Menlo,monospace" font-size="11">{html.escape(url)}</text>{pfront}{qrs}<text x="387.5" y="184" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">Scan für Website</text><text x="24" y="278" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">{lbl_b}</text>{back_box}<text x="240" y="528" fill="#475569" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">AI GENERATED (EU AI Act Art. 50) · Rein technischer Entwurf ohne Gewähr</text></svg>'
+svg = f'<svg xmlns="{ns}" viewBox="0 0 480 540" width="480" height="540"><rect width="480" height="540" rx="16" fill="{pal['bg']}"/><text x="24" y="24" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">VORDERSEITE (85 x 55 mm)</text><rect x="20" y="32" width="440" height="220" rx="14" fill="{pal['c1']}" stroke="{pal['bdr']}" stroke-width="2"/><text x="42" y="88" fill="{pal['acc']}" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="800">{html.escape(dom)}</text><text x="42" y="122" fill="{pal['fg']}" font-family="-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="700">{html.escape(dn)}</text><text x="42" y="144" fill="{pal['mut']}" font-family="-apple-system,Segoe UI,sans-serif" font-size="12">{html.escape(dr)}</text><line x1="42" y1="168" x2="300" y2="168" stroke="{pal['ln']}" stroke-width="1.5"/><text x="42" y="192" fill="{pal['sub']}" font-family="ui-monospace,Menlo,monospace" font-size="11.5">{html.escape(mail)}</text><text x="42" y="212" fill="{pal['url']}" font-family="ui-monospace,Menlo,monospace" font-size="11">{html.escape(url)}</text>{pfront}{qrs}<text x="387.5" y="184" fill="{pal['mut']}" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">Scan für Website</text><text x="24" y="278" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">{lbl_b}</text>{back_box}<text x="240" y="528" fill="#475569" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">AI GENERATED (EU AI Act Art. 50) · Rein technischer Entwurf ohne Gewähr</text></svg>'
 open(out_f, "w", encoding="utf-8").write(svg)
 if vcard_mode and back_f:
     open(back_f, "w", encoding="utf-8").write(f'<svg xmlns="{ns}" viewBox="20 286 440 220" width="85mm" height="55mm">{back_box}</svg>')
 CPY
 }
 domq-card() {
-  local dom="" name="" role="" mail="" phone="" org="" clean=0 open_f=0 sheet_f=0 png_f=0 pdf_f=0 vcard_f=0
+  local dom="" name="" role="" mail="" phone="" org="" theme="dark" clean=0 open_f=0 sheet_f=0 png_f=0 pdf_f=0 vcard_f=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --help|-h) echo "🪪 domq-card <domain.tld> [--name \"...\"] [--role \"...\"] [--email \"...\"] [--phone \"...\"] [--org \"...\"] [--vcard] [--clean] [--sheet] [--png] [--pdf] [--open]"; return 0 ;;
@@ -664,6 +671,8 @@ domq-card() {
       --phone=*) phone="${1#*=}"; shift ;;
       --org|-o) org="$2"; shift 2 ;;
       --org=*) org="${1#*=}"; shift ;;
+      --theme|-t) theme="${2:l}"; shift 2 ;;
+      --theme=*) theme="${1#*=}"; theme="${theme:l}"; shift ;;
       --vcard) vcard_f=1; shift ;;
       --clean) clean=1; shift ;;
       --open) open_f=1; shift ;;
@@ -681,7 +690,7 @@ domq-card() {
   local safe_dom="${dom//[^a-z0-9.-]/_}"
   local out_file="${card_dir}/domq-card-${safe_dom}.svg"
   local back_file="${card_dir}/domq-card-${safe_dom}-back.svg"
-  _domq_card_svg "$dom" "$name" "$role" "$mail" "$clean" "$out_file" "$vcard_f" "$phone" "$org" "$back_file"
+  _domq_card_svg "$dom" "$name" "$role" "$mail" "$clean" "$out_file" "$vcard_f" "$phone" "$org" "$back_file" "$theme"
   [[ $vcard_f -eq 1 ]] && echo "  vCard:  ✅ vCard 3.0 Rückseite -> $back_file" "$vcard_f" "$phone" "$org" "$back_file"
   [[ $vcard_f -eq 1 ]] && echo "  vCard:  ✅ vCard 3.0 Rückseite -> $back_file"
   echo "══════════════════════════════════════════════════════════════════════"
@@ -1722,7 +1731,7 @@ _domq_help_core() {
   printf "  3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n     Beispiel: ${y}domq-de mysamplename beispiel.de${r}\n"
   printf "  4. ${c}domq-bdio${r} [domain]\n     Beispiel: ${y}domq-bdio mysamplename.de${r}\n"
   printf "  5. ${c}domq-expose${r} <domain1> [domain2] [domain3]\n     Beispiel: ${y}domq-expose mysamplename.de mysamplename.ai${r}\n"
-  printf "  *. ${c}domq-card${r} <domain> [--vcard] [--name ...] [--email ...] [--phone ...] [--org ...]
+  printf "  *. ${c}domq-card${r} <domain> [--theme dark|light|minimal|gold] [--vcard] [--name ...] [--role ...] [--email ...] [--phone ...] [--org ...] [--sheet] [--png] [--pdf] [--clean]
      Beispiel: ${y}domq-card domquery.de --vcard --name \"Mike Kramer\"${r}\n"
   printf "  6. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n     Beispiel: ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
   printf "  7. ${c}domq-market${r} <domain1.tld> [domain2 ...] [--open]\n     Beispiel: ${y}domq-market mysamplename.de${r}\n"
@@ -3250,7 +3259,7 @@ local outdir="$HOME/_/DomQuery"
 
   _run_t "domq-all (${base_name}.pl & mike.ag)" _domq_all_core ${base_name}.pl mike.ag
   _run_t "domq-bdio (Marken-Entwurf / Brand Draft)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; out=$(_domq_bdio_core mysamplename.de 2>&1); rm -f "$HOME/_/DomQuery/branddraft_mysamplename."* 2>/dev/null; [[ "$out" == *"Marken-Entwurf / Brand Draft (domq-bdio)"* ]]'
-  _run_t "domq-card (85x55mm & --vcard back.svg)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-card mysamplename.de --vcard --name "Max Muster" --phone "+49 89 12345" --role "Founder" >/dev/null && test -s "$HOME/_/DomQuery/cards/domq-card-mysamplename.de.svg" && test -s "$HOME/_/DomQuery/cards/domq-card-mysamplename.de-back.svg" && rm -f "$HOME/_/DomQuery/cards/domq-card-mysamplename.de"*.svg'
+  _run_t "domq-card (85x55mm & --vcard back.svg)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-card mysamplename.de --theme gold --vcard --name "Max Muster" --phone "+49 89 12345" --role "Founder" >/dev/null && test -s "$HOME/_/DomQuery/cards/domq-card-mysamplename.de.svg" && test -s "$HOME/_/DomQuery/cards/domq-card-mysamplename.de-back.svg" && rm -f "$HOME/_/DomQuery/cards/domq-card-mysamplename.de"*.svg'
   _run_t "domq-check (${base_name})" domq-check "${base_name}"
   _run_t "domq-check (--audit)" domq-check ${base_name}.de
   _run_t "domq-combo (m1k3,demo + test.de)" _domq_combo_core "m1k3,demo" "test" "de"
@@ -3941,7 +3950,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-check:All-in-One Schnell-Check (--full)'
         'domq-de:DENIC .de Schnell-Check'
         'domq-bdio:Marken-Entwurf / Brand Draft I/O (SVG & HTML-Vorschau offline)'
-        'domq-card:Visitenkarten-Entwurf (85x55 mm SVG/PNG/PDF + --vcard 3.0 QR)'
+        'domq-card:Visitenkarte 85x55 mm (--theme dark|light|minimal|gold, --vcard, --sheet, --png, --pdf)'
         'domq-aimg:KI-Konzeptbild & Marken-Visual erzeugen'
         'domq-qr:Unicode Terminal-QR-Code für Domains & URLs'
         'domq-score:0-100 Marken- & Domain-Readiness-Score'
