@@ -81,7 +81,7 @@ domq-update
 ## 🛠 Befehlsübersicht nach Kategorien (41 Befehle)
 
 > **Schnellnavigation:**  
-> [🌐 Domain-Checks (11) · 🛡️ Analyse & Sicherheit (11) · 🧬 Generator & Serien (3) · 👁️ Watchlist & Automation (4) · ⚙️ Verwaltung & System (10)](#kat-system)
+> [🌐 Domain-Checks (11) · 🛡️ Analyse & Sicherheit (9) · 🧬 Generator & Serien (4) · 👁️ Watchlist & Automation (5) · ⚙️ Verwaltung & System (12)](#kat-system)
 
 ---
 
@@ -104,7 +104,7 @@ domq-update
 ---
 
 <a id="kat-analyse"></a>
-### 🛡️ Analyse & Sicherheit (10)
+### 🛡️ Analyse & Sicherheit (9)
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
@@ -120,7 +120,7 @@ domq-update
 ---
 
 <a id="kat-generator"></a>
-### 🧬 Generator & Serien (3)
+### 🧬 Generator & Serien (4)
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
@@ -131,7 +131,7 @@ domq-update
 ---
 
 <a id="kat-watchlist"></a>
-### 👁️ Watchlist & Automation (4)
+### 👁️ Watchlist & Automation (5)
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
