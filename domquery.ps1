@@ -901,8 +901,7 @@ function Invoke-domqdnsCore {
 
 function domq-export {
     param(
-        [Parameter(Position=0)
-    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-export"; return }][string]$Format,
+        [Parameter(Position=0)][string]$Format,
         [Parameter(Position=1)][scriptblock]$Command
     )
     $fmt = if ($Format) { $Format.ToLower().Trim() } else { "" }
@@ -1046,8 +1045,7 @@ function _domq_legal_hint {
 
 function domq-dpma {
   param(
-    [Parameter(ValueFromRemainingArguments=$true)
-    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-dpma"; return }][string[]]$ArgsList
+    [Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList
   )
     $terms = @()
   $Open = $false; $De = $false; $Eu = $false; $Ir = $false; $Hr = $false; $All = $false
@@ -2268,8 +2266,7 @@ function domq-help {
 }
 function domq-check {
   param(
-    [Parameter(Position=0)
-    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-check"; return }][string]$Name,
+    [Parameter(Position=0)][string]$Name,
     [switch]$Social,
     [switch]$Typo,
     [switch]$Audit,
@@ -2508,8 +2505,8 @@ function domq-ui {
 
 
 function domq-market {
-    param([Parameter(ValueFromRemainingArguments=$true)
-    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-market"; return }][string[]]$ArgsList)
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    if ($Help -or ($args -match \'^(?i)(--help|-h|-help)$\')) { Show-DomQCmdHelp "domq-market"; return }
     $openBrowser = $ArgsList -contains "-Open" -or $ArgsList -contains "--open"
     $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
     if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-market <domain.tld|name> [-Open]" -ForegroundColor Yellow; Show-DomQFooter; return }
@@ -2534,8 +2531,8 @@ function domq-market {
 }
 
 function domq-expose {
-    param([Parameter(ValueFromRemainingArguments=$true)
-    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-expose"; return }][string[]]$ArgsList)
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    if ($Help -or ($args -match \'^(?i)(--help|-h|-help)$\')) { Show-DomQCmdHelp "domq-expose"; return }
     $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
     if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3]" -ForegroundColor Yellow; Show-DomQFooter; return }
     if ($targets.Count -gt 3) { Write-Host "❌ Maximal 3 Domains pro Exposé erlaubt." -ForegroundColor Red; Show-DomQFooter; return }
@@ -2648,7 +2645,6 @@ function domq-diff {
 }
 
 function domq-expire {
-    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-expire"; return } }
     [CmdletBinding()]
     param([int]$Days = 60, [switch]$All, [switch]$Json)
     $favFile = if ($env:DOMQUERY_FAV_FILE) { $env:DOMQUERY_FAV_FILE } else { Join-Path $HOME ".domquery_favorites" }
@@ -2685,8 +2681,8 @@ function domq-expire {
 }
 
 function domq-bdio {
-    param([Parameter(Position=0)
-    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-bdio"; return }][string]$Domain = "mysamplename.de")
+    param([Parameter(Position=0)][string]$Domain = "mysamplename.de")
+    if ($Help -or ($args -match \'^(?i)(--help|-h|-help)$\')) { Show-DomQCmdHelp "domq-bdio"; return }
     $base = ($Domain -replace '^https?://','') -replace '/.*$',''
     $name = $base.Split('.')[0]
     $outdir = Join-Path $HOME "_\DomQuery"
@@ -2703,8 +2699,8 @@ function domq-bdio {
 }
 
 function domq-aimg {
-    param([Parameter(ValueFromRemainingArguments=$true)
-    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-aimg"; return }][string[]]$ArgsList)
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    if ($Help -or ($args -match \'^(?i)(--help|-h|-help)$\')) { Show-DomQCmdHelp "domq-aimg"; return }
     Write-Host "❌ domq-aimg ist ausschließlich für macOS auf Apple Silicon (arm64) vorgesehen." -ForegroundColor Yellow
     Write-Host "   Tipp unter Windows: Nutze 'domq-bdio <domain>' für sofortige SVG- & HTML-Brand-Drafts." -ForegroundColor Cyan
 }
