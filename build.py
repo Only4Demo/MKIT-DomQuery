@@ -209,3 +209,14 @@ except Exception as _e:
     print(f"⚠️ Showcase-SVG Hinweis: {_e}")
 
 print("🚀 Build komplett!")
+
+import re as _re
+_z = open("domquery.zsh", encoding="utf-8").read()
+_p = open("domquery.ps1", encoding="utf-8").read()
+_zh = _z[_z.index("domq-help()"):_z.index("domq-help()") + 6500]
+_ph = _p[_p.index("function domq-help"):_p.index("function domq-help") + 8500]
+_zc = set(_re.findall(r"\bdomq-[a-z0-9]+\b", _zh))
+_pc = set(_re.findall(r"\bdomq-[a-z0-9]+\b", _ph))
+_miss = sorted(_zc - _pc)
+assert not _miss, f"❌ domq-help Paritätsfehler! Fehlt in domquery.ps1: {_miss}"
+print(f"✅ Paritäts-Check (domq-help Zsh vs. PS1): {len(_zc)} Befehle synchron.")
