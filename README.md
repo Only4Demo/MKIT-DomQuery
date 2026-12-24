@@ -191,3 +191,9 @@ Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE))
 
 ## 🖨️ Community-Merch & 3D-Druck-Vorlagen (`3d-print/`)
 - Kostenlose STL-Vorlagen (`domq-laptop-badge.stl`, `domq-keychain.stl`, `domq-desk-plate.stl`) zum Selbstdrucken (2-Farben-Layer-Swap ab 1,2 mm).
+
+## 🎨 Design- & Maskottchen-Evolution
+
+Vom klassischen Pixel-Favicon (`favicon.ico`) über das erste Vektor-Signet (`favicon.svg`) und den Terminal-Block-Bot (`domq-relax`) bis zum heutigen offiziellen **DomQ-Bot**-Maskottchen (`assets/domq-mascot.svg`):
+
+![MKIT-DomQuery Brand- und Maskottchen-Evolution (AI GENERATED)](./assets/brand-evolution.svg)
