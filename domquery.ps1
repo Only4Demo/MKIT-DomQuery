@@ -2140,7 +2140,7 @@ function domq-rollback  { Invoke-DomQRun ${function:Invoke-domqrollbackCore} $ar
 function domq-uninstall { Invoke-domquninstallCore @args }
 function domq-update  { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqupdateCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
 function domq-help {
-    Write-Host "🌐 MKIT-DomQuery ($script:DOMQ_VERSION) – BEFEHLE NACH KATEGORIEN (41 Befehle · AI GENERATED)" -ForegroundColor Cyan
+    Write-Host "🌐 MKIT-DomQuery ($(Get-DomQVersion)) – BEFEHLE NACH KATEGORIEN (41 Befehle · AI GENERATED)" -ForegroundColor Cyan
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor DarkGray
     Write-Host ""
@@ -2237,7 +2237,7 @@ function domq-help {
     Write-Host "     Beispiel: domq-version" -ForegroundColor DarkGray
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr)." -ForegroundColor Yellow
-    Write-DomqFooter
+    Show-DomQFooter
 }
 function domq-check {
   param(
