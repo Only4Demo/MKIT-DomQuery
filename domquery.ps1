@@ -2139,9 +2139,106 @@ function Invoke-domqrollbackCore {
 function domq-rollback  { Invoke-DomQRun ${function:Invoke-domqrollbackCore} $args "rollback" }
 function domq-uninstall { Invoke-domquninstallCore @args }
 function domq-update  { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqupdateCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
-function domq-help    { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqhelpCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
-
-
+function domq-help {
+    Write-Host "🌐 MKIT-DomQuery ($script:DOMQ_VERSION) – BEFEHLE NACH KATEGORIEN (41 Befehle · AI GENERATED)" -ForegroundColor Cyan
+    Write-Host "======================================================================" -ForegroundColor DarkGray
+    Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "🌐  -> Domain-Checks (10)" -ForegroundColor Cyan
+    Write-Host "  1. domq-all <domain1.tld> [domain2 ...]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-all mysamplename.com mysamplename.eu mysamplename.ai" -ForegroundColor DarkGray
+    Write-Host "  2. domq-check <name> [-Social] [-Typo] [-Full]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-check mysamplename -Full" -ForegroundColor DarkGray
+    Write-Host "  3. domq-de <name1[.de]> [name2 ...]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-de mysamplename beispiel.de" -ForegroundColor DarkGray
+    Write-Host "  4. domq-bdio [domain]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-bdio mysamplename.de" -ForegroundColor DarkGray
+    Write-Host "  5. domq-card <domain> [-Theme dark|light|minimal|gold] [-Vcard] [-Sheet] [-Open]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-card domquery.de -Vcard -Open" -ForegroundColor DarkGray
+    Write-Host "  6. domq-expose <domain1> [domain2] [domain3]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-expose mysamplename.de mysamplename.ai" -ForegroundColor DarkGray
+    Write-Host "  7. domq-file <datei.txt> [-All] [-Delay <sek>]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-file ~/Desktop/ideen.txt -All" -ForegroundColor DarkGray
+    Write-Host "  8. domq-market <domain1.tld> [domain2 ...] [-Open]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-market mysamplename.de" -ForegroundColor DarkGray
+    Write-Host "  9. domq-matrix <name1> <name2> [name3 ...] [-Tlds de,com,eu,io,ai] [-Social]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-matrix mysamplename musterdomain -Social" -ForegroundColor DarkGray
+    Write-Host " 10. domq-set [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-set -Dach mysamplename" -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "🛡️  -> Analyse & Sicherheit (11)" -ForegroundColor Cyan
+    Write-Host " 11. domq-dns <domain1.tld> [domain2 ...]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-dns domquery.de" -ForegroundColor DarkGray
+    Write-Host " 12. domq-dpma <marke1> [marke2 ...] [-Open]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-dpma mysamplename -All -Open" -ForegroundColor DarkGray
+    Write-Host " 13. domq-info <domain1[.de|.tld]> [domain2 ...]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-info domquery.de denic.de" -ForegroundColor DarkGray
+    Write-Host " 14. domq-price [-Dach|-Tech|-Biz|-Short|-All] <tld|domain>" -ForegroundColor White
+    Write-Host "     Beispiel: domq-price de com eu io ai" -ForegroundColor DarkGray
+    Write-Host " 15. domq-qr <text|domain> [-Svg <datei.svg>] [-Open]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-qr https://domquery.de" -ForegroundColor DarkGray
+    Write-Host " 16. domq-score <name|domain>" -ForegroundColor White
+    Write-Host "     Beispiel: domq-score mysamplename" -ForegroundColor DarkGray
+    Write-Host " 17. domq-social <name1|@handle> [name2 ...]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-social domquery @mysamplename" -ForegroundColor DarkGray
+    Write-Host " 18. domq-ssl <domain1.tld> [domain2 ...]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-ssl domquery.de github.com" -ForegroundColor DarkGray
+    Write-Host " 19. domq-trace <domain.tld>" -ForegroundColor White
+    Write-Host "     Beispiel: domq-trace domquery.de" -ForegroundColor DarkGray
+    Write-Host " 20. domq-typo <domain1.tld> [domain2 ...] [-Limit <n>]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-typo domquery.de -Limit 25" -ForegroundColor DarkGray
+    Write-Host " 21. domq-whois <domain1.tld> [domain2 ...] [-Raw]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-whois domquery.de github.com" -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "🧬  -> Generator & Serien (3)" -ForegroundColor Cyan
+    Write-Host " 22. domq-combo `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All] [-Delay <sek>]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`"" -ForegroundColor DarkGray
+    Write-Host " 23. domq-gen <länge> [anzahl] [tld] [-Word <stamm>] [-Real] [-Check]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-gen -Word dom 10 de -Check" -ForegroundColor DarkGray
+    Write-Host " 24. domq-th `"<präfix>`" `"<suffix>`" `"<tld>`" [-All] [-Delay <sek>]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-th `"{{a..z},{0..9}}`" `"th`" `"de`"" -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "👁️  -> Watchlist & Automation (4)" -ForegroundColor Cyan
+    Write-Host " 25. domq-diff [-Watch|-Reset] [name1 ...]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-diff -Watch" -ForegroundColor DarkGray
+    Write-Host " 26. domq-expire [TAGE] [-All] [-Json]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-expire 30 -All" -ForegroundColor DarkGray
+    Write-Host " 27. domq-export <csv|json|md|html|pdf> <domq-befehl ...>" -ForegroundColor White
+    Write-Host "     Beispiel: domq-export html domq-set mysamplename" -ForegroundColor DarkGray
+    Write-Host " 28. domq-fav <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-fav add wunschname.de && domq-fav check" -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "⚙️  -> Verwaltung & System (13)" -ForegroundColor Cyan
+    Write-Host " 29. domq-cache [-Clear]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-cache -Clear" -ForegroundColor DarkGray
+    Write-Host " 30. domq-help" -ForegroundColor White
+    Write-Host "     Beispiel: domq-help" -ForegroundColor DarkGray
+    Write-Host " 31. domq-history [suchbegriff|-Free|-Open]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-history -Free" -ForegroundColor DarkGray
+    Write-Host " 32. domq-relax [-Game|-Blocks]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-relax -Blocks" -ForegroundColor DarkGray
+    Write-Host " 33. domq-release <version> [nachricht]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-release v4.41.4 `"Release-Notiz`"" -ForegroundColor DarkGray
+    Write-Host " 34. domq-rollback [version]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-rollback v4.41.3" -ForegroundColor DarkGray
+    Write-Host " 35. domq-sha256 [Text] [-Avalanche] [-Self]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-sha256 mysamplename.de -Avalanche" -ForegroundColor DarkGray
+    Write-Host " 36. domq-stats [-Export|-Reset]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-stats" -ForegroundColor DarkGray
+    Write-Host " 37. domq-test [basisname | -Live [befehl1 befehl2 ...|-All|-List]]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor DarkGray
+    Write-Host " 38. domq-ui (2-Ebenen-Menü: 9 Workflows + 41 Befehle)" -ForegroundColor White
+    Write-Host "     Beispiel: domq-ui" -ForegroundColor DarkGray
+    Write-Host " 39. domq-uninstall [-Purge]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-uninstall" -ForegroundColor DarkGray
+    Write-Host " 40. domq-update [/pfad | -Github]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-update" -ForegroundColor DarkGray
+    Write-Host " 41. domq-version" -ForegroundColor White
+    Write-Host "     Beispiel: domq-version" -ForegroundColor DarkGray
+    Write-Host "======================================================================" -ForegroundColor DarkGray
+    Write-Host "⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr)." -ForegroundColor Yellow
+    Write-DomqFooter
+}
 function domq-check {
   param(
     [Parameter(Position=0)][string]$Name,
