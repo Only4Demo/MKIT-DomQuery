@@ -1686,7 +1686,7 @@ function Invoke-domqexposeCore {
         $doc = "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Exposé – $dom</title><style>@page{size:A4;margin:16mm 14mm 18mm 14mm;@top-left{content:'MKIT-DomQuery | DomQuery.de';font-size:8pt;color:#64748b}@top-right{content:'Domain-Expose';font-size:8pt;color:#64748b}@bottom-left{content:'DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery (MIT | EU AI Act Art. 50)';font-size:8pt;color:#64748b}@bottom-right{content:'Seite ' counter(page) ' von ' counter(pages);font-size:8pt;color:#64748b}}body{font-family:Segoe UI,sans-serif;background:#ffffff;color:#0f172a;padding:1.5rem}.hd{background:#0f172a;color:#fff;padding:1.3rem;border-radius:10px;border-left:6px solid $sc}pre{background:#fff;border:1px solid #cbd5e1;padding:1rem;border-radius:10px;white-space:pre-wrap;font-size:.82rem}.leg{background:#fffbeb;border:1px solid #f59e0b;padding:1rem;border-radius:10px;margin-top:1rem;font-size:.82rem}</style></head><body><div style='break-after:page;page-break-after:always'><div class='hd'><div>MKIT-DomQuery $ver · $tsH</div><h1>Domain-Exposé: $dom</h1><b>Status-Indikation: $st · ⭐ Brandability-Score: $bscore</b></div><div style='margin-top:1rem'>$hSvg</div></div><pre>$bAll</pre><div class='leg'><b>⚖️ Rechtliche Hinweise:</b> Unverbindliche technische Momentaufnahme ohne Gewähr; keine Rechtsberatung (§ 2 RDG) und kein Reservierungsanspruch. Marken-, Firmen- und Namensrechte (MarkenG, UMV, § 12 BGB, DPMA/EUIPO/WIPO TMview) sind vor Registrierung gesondert zu prüfen. Erstellt mit KI-unterstützter Software (EU AI Act Art. 50).<div style='margin-top:1rem;padding:.85rem 1.1rem;background:#0f172a;color:#cbd5e1;border-radius:10px;font-size:.82rem;display:flex;justify-content:space-between'><span>🌐 <a href='https://domquery.de style='color:#38bdf8'>DomQuery.de</a> · <a href='https://mkit.de style='color:#38bdf8'>MKIT.de</a> · <a href='https://github.com style='color:#38bdf8'>GitHub (#Only4Demo)</a></span><span>🤖 AI GENERATED (EU AI Act Art. 50) · MIT</span></div></div></body></html>"
         Set-Content -Path $hf -Value $doc -Encoding UTF8
         $br = @("$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-        if ($br) { Start-Process -FilePath $br -ArgumentList "--headless","--disable-gpu","--no-pdf-header-footer","--print-to-pdf=`"$pf`"","`"file:///$($hf -replace '\','/')`"" -Wait -NoNewWindow }
+        if ($br) { Start-Process -FilePath $br -ArgumentList "--headless","--disable-gpu","--no-pdf-header-footer","--print-to-pdf=`"$pf`"","`"file:///$($hf -replace '','/')`"" -Wait -NoNewWindow }
         Write-Host "✅ Exposé HTML gespeichert: $hf" -ForegroundColor Green
         if (Test-Path $pf) { Write-Host "✅ Exposé PDF gespeichert:  $pf" -ForegroundColor Green; if ($Open) { Start-Process $pf } }
     }
@@ -2506,7 +2506,7 @@ function domq-ui {
 
 function domq-market {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
-    if ($Help -or ($args -match \'^(?i)(--help|-h|-help)$\')) { Show-DomQCmdHelp "domq-market"; return }
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-market"; return }
     $openBrowser = $ArgsList -contains "-Open" -or $ArgsList -contains "--open"
     $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
     if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-market <domain.tld|name> [-Open]" -ForegroundColor Yellow; Show-DomQFooter; return }
@@ -2532,7 +2532,7 @@ function domq-market {
 
 function domq-expose {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
-    if ($Help -or ($args -match \'^(?i)(--help|-h|-help)$\')) { Show-DomQCmdHelp "domq-expose"; return }
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-expose"; return }
     $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
     if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3]" -ForegroundColor Yellow; Show-DomQFooter; return }
     if ($targets.Count -gt 3) { Write-Host "❌ Maximal 3 Domains pro Exposé erlaubt." -ForegroundColor Red; Show-DomQFooter; return }
@@ -2682,7 +2682,7 @@ function domq-expire {
 
 function domq-bdio {
     param([Parameter(Position=0)][string]$Domain = "mysamplename.de")
-    if ($Help -or ($args -match \'^(?i)(--help|-h|-help)$\')) { Show-DomQCmdHelp "domq-bdio"; return }
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-bdio"; return }
     $base = ($Domain -replace '^https?://','') -replace '/.*$',''
     $name = $base.Split('.')[0]
     $outdir = Join-Path $HOME "_\DomQuery"
@@ -2700,7 +2700,7 @@ function domq-bdio {
 
 function domq-aimg {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
-    if ($Help -or ($args -match \'^(?i)(--help|-h|-help)$\')) { Show-DomQCmdHelp "domq-aimg"; return }
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-aimg"; return }
     Write-Host "❌ domq-aimg ist ausschließlich für macOS auf Apple Silicon (arm64) vorgesehen." -ForegroundColor Yellow
     Write-Host "   Tipp unter Windows: Nutze 'domq-bdio <domain>' für sofortige SVG- & HTML-Brand-Drafts." -ForegroundColor Cyan
 }
