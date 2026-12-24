@@ -11,7 +11,7 @@ supported_archs     noarch
 license             MIT
 maintainers         nomaintainer
 description         CLI toolkit for domain availability, RDAP/WHOIS, DNS security & SSL audits
-long_description    Modular cross-platform terminal toolkit with 34 domq-* commands for RDAP/WHOIS checks, DNS/SSL audits, brand checks and HTML/PDF reports.
+long_description    Modular cross-platform terminal toolkit with 41 domq-* commands for RDAP/WHOIS checks, DNS/SSL audits, brand checks and HTML/PDF reports.
 homepage            https://domquery.de
 
 checksums           sha256  a3f453af18eac2f0eedb39be54b6e15cc5866b82d01b6653d675ebd60606b066 \
@@ -32,4 +32,4 @@ destroot {
     close $bin
 }
 
-notes "Run once to register the 34 domq-* functions in your shell (~/.zshrc or ~/.bashrc):\n  domquery-setup"
+notes "Run once to register the 41 domq-* functions in your shell (~/.zshrc or ~/.bashrc):\n  domquery-setup"
