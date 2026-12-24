@@ -900,9 +900,9 @@ function Invoke-domqdnsCore {
 }
 
 function domq-export {
-    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-export"; return } }
     param(
-        [Parameter(Position=0)][string]$Format,
+        [Parameter(Position=0)
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-export"; return }][string]$Format,
         [Parameter(Position=1)][scriptblock]$Command
     )
     $fmt = if ($Format) { $Format.ToLower().Trim() } else { "" }
@@ -1045,9 +1045,9 @@ function _domq_legal_hint {
 }
 
 function domq-dpma {
-    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-dpma"; return } }
   param(
-    [Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList
+    [Parameter(ValueFromRemainingArguments=$true)
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-dpma"; return }][string[]]$ArgsList
   )
     $terms = @()
   $Open = $false; $De = $false; $Eu = $false; $Ir = $false; $Hr = $false; $All = $false
@@ -2267,9 +2267,9 @@ function domq-help {
     Show-DomQFooter
 }
 function domq-check {
-    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-check"; return } }
   param(
-    [Parameter(Position=0)][string]$Name,
+    [Parameter(Position=0)
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-check"; return }][string]$Name,
     [switch]$Social,
     [switch]$Typo,
     [switch]$Audit,
@@ -2357,8 +2357,8 @@ function domq-release {
 }
 
 function domq-ui {
-    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-ui"; return } }
     param([string]$Choice = '')
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-ui"; return }
     if ($script:DomQNested -and -not $Choice) { $Choice = '0' }
     $v = Get-DomQVersion
     while ($true) {
@@ -2508,8 +2508,8 @@ function domq-ui {
 
 
 function domq-market {
-    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-market"; return } }
-    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    param([Parameter(ValueFromRemainingArguments=$true)
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-market"; return }][string[]]$ArgsList)
     $openBrowser = $ArgsList -contains "-Open" -or $ArgsList -contains "--open"
     $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
     if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-market <domain.tld|name> [-Open]" -ForegroundColor Yellow; Show-DomQFooter; return }
@@ -2534,8 +2534,8 @@ function domq-market {
 }
 
 function domq-expose {
-    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-expose"; return } }
-    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    param([Parameter(ValueFromRemainingArguments=$true)
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-expose"; return }][string[]]$ArgsList)
     $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
     if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3]" -ForegroundColor Yellow; Show-DomQFooter; return }
     if ($targets.Count -gt 3) { Write-Host "❌ Maximal 3 Domains pro Exposé erlaubt." -ForegroundColor Red; Show-DomQFooter; return }
@@ -2612,8 +2612,8 @@ Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
 
 
 function domq-diff {
-    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-diff"; return } }
     param([string]$Domain, [switch]$Reset, [switch]$Watch)
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-diff"; return }
     Write-Host "▶ domq-diff" -ForegroundColor Cyan
     $snapDir = Join-Path $env:USERPROFILE "_\DomQuery\snapshots"
     if (-not (Test-Path $snapDir)) { New-Item -ItemType Directory -Path $snapDir -Force | Out-Null }
@@ -2685,8 +2685,8 @@ function domq-expire {
 }
 
 function domq-bdio {
-    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-bdio"; return } }
-    param([Parameter(Position=0)][string]$Domain = "mysamplename.de")
+    param([Parameter(Position=0)
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-bdio"; return }][string]$Domain = "mysamplename.de")
     $base = ($Domain -replace '^https?://','') -replace '/.*$',''
     $name = $base.Split('.')[0]
     $outdir = Join-Path $HOME "_\DomQuery"
@@ -2703,8 +2703,8 @@ function domq-bdio {
 }
 
 function domq-aimg {
-    foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-aimg"; return } }
-    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    param([Parameter(ValueFromRemainingArguments=$true)
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-aimg"; return }][string[]]$ArgsList)
     Write-Host "❌ domq-aimg ist ausschließlich für macOS auf Apple Silicon (arm64) vorgesehen." -ForegroundColor Yellow
     Write-Host "   Tipp unter Windows: Nutze 'domq-bdio <domain>' für sofortige SVG- & HTML-Brand-Drafts." -ForegroundColor Cyan
 }

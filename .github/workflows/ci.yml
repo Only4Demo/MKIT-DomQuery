@@ -1,4 +1,4 @@
-name: M1K3-DomQuery CI
+name: MKIT-DomQuery CI
 
 on:
   push:
@@ -49,7 +49,8 @@ jobs:
           else
             source ./domquery_linux.bash
           fi
-          domq-expire --help | python3 -c 'import sys; assert "domq-expire" in sys.stdin.read()'
+          python3 -c 'import json; assert len(json.load(open("cmd_meta.json"))) >= 41'
+          for c in domq-all domq-card domq-check domq-dpma domq-expire domq-matrix domq-relax domq-set domq-ui domq-version; do $c --help >/dev/null; done
           TMP_FAV=$(mktemp)
           DOMQUERY_FAV_FILE="$TMP_FAV" domq-expire --json | python3 -c 'import sys, json; d=json.load(sys.stdin); assert d["command"]=="domq-expire" and "notice" in d'
           TMP_DIR=$(mktemp -d)
@@ -75,5 +76,6 @@ jobs:
           }
           . ./domquery.ps1
           domq-version
+          domq-all --help | Out-Null; domq-card -Help | Out-Null; domq-set --help | Out-Null
           domq-card domquery.de -Name 'CI Test'
           if (-not (Test-Path 'domq-card-domquery.de.svg')) { throw 'domq-card SVG fehlt' }
