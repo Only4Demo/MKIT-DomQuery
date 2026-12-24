@@ -226,6 +226,7 @@ function domq-relax {
         return
     }
     if ($Demo) { $Seconds = 1 }
+    $isDemo = [bool]$Demo
     $dqBlocks = @(" ","▁","▂","▃","▄","▅","▆","▇","█")
     $tlds = @(".de",".ai",".io",".com",".eu",".dev",".app",".tech")
     $w = 70; $frame = 0; $tick = 0; $score = 0; $lives = 3; $ship = 32
@@ -248,13 +249,14 @@ function domq-relax {
         return $out
     }
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
-    if ($Seconds -eq 0) { Clear-Host }
-    [Console]::CursorVisible = $false
+    if ($Seconds -eq 0 -and -not $Demo) { Clear-Host }
+    if (-not $Demo) { try { [Console]::CursorVisible = $false } catch {} }
     try {
         while ($true) {
             $frame++; $tick++
-            [Console]::SetCursorPosition(0, 0)
+            if (-not $Demo) { try { [Console]::SetCursorPosition(0, 0) } catch {} }
             if (-not $Game -and -not $Blocks) {
+                if ($isDemo -and $frame -gt 1) { break }
                 $pal = @("Cyan","Green","Yellow","Magenta","Blue","DarkCyan")
                 $badge = $tlds[[int]($frame / 4) % $tlds.Count]
                 $topTxt = ("🌌 MKIT-DomQuery Relax · ANSI-Blockgrafik [Fokus: " + $badge.PadRight(5) + "] (Q=Ende)").PadRight($w)
