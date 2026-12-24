@@ -18,40 +18,6 @@ import re
 #   Rechtsberatung (vor Registrierung stets DPMA/EUIPO/WIPO prüfen).
 # ==============================================================================
 
-def write_prompt_fortsetzung(ver, cmds):
-    from datetime import date
-    today = date.today().isoformat()
-    cmd_list = ", ".join(f"`{c}`" for c in cmds)
-    txt = f"""# Projekt-Übergabe & Fortsetzung: MKIT-DomQuery
-
-## Aktueller Projektstand (Stand: {ver} · {today})
-- **Plattformen (Reihenfolge: macOS - Unix - Windows):** macOS (Apple Silicon & Intel, Zsh/Bash, Homebrew & MacPorts), Unix (Debian, Ubuntu, Kali Linux, Linux Mint, Raspberry Pi OS, Mageia), Windows (PowerShell 5.1 & 7+)
-- **Compliance, Doku & Wortlisten:** Einheitliche Datei-Header, `SUPPORT.md` (AS-IS & schmale Angriffsfläche / deaktivierte Issues), `SHOWCASE.md`, `PITCH.md` (Folie 6: 0 € Budget), deutsche MIT-Übersetzung, `de_words.txt` & `en_words.txt` (`--en` / `--uk`), `SHA256SUMS` (14 Dateien)
-- **Repository:** `Only4Demo/MKIT-DomQuery` (lokal: `~/Developer/_MKIT-DomQuery` bzw. `_MKIT-DomQuery`)
-- **Plattformen:** macOS (Zsh & Bash 3.2), Linux (Bash) & Windows (PowerShell 5.1 / 7+)
-- **Funktionsumfang:** **{len(cmds)} einheitliche `domq-*`-Befehle** in 5 Kategorien (`🌐 Domain-Checks`, `🛡️ Analyse & Sicherheit`, `🧬 Generator & Serien`, `👁️ Watchlist & Automation`, `⚙️ Verwaltung & System`):
-  {cmd_list}
-- **Aktuelle Neuerungen (v4.28.x – v4.29.0):**
-  - **Full-Service Domain-Exposé (`domq-expose <domain1..3>`):** Bündelt alle 7 Kern-Recherchen (Registry/RDAP, Preis-Richtwert, Kern-TLD-Abdeckung `.de/.com/.eu/.io/.ai`, DNS/Mail-Security-Audit, SSL/TLS- & Header-Audit, DPMA/EUIPO/WIPO-Markenvorabcheck, Handelsplätze & Social/Typo-Check) pro Domain (max. 3 Domains/Abfrage) und erzeugt **pro Domain ein eigenes repräsentatives HTML- & PDF-Exposé** inklusive rechtlich belastbarem Haftungs- & Prüfpflichten-Block.
-  - **Handelsplätze & Aftermarket (`domq-market <domain|name> [--open]`):** Prüft & verlinkt Sedo, Afternic, Dan.com, GoDaddy Auctions, Dynadot Aftermarket, Namecheap Marketplace, Nicsell & DropCatch.
-  - **Transponierte TLD-Matrix (`domq-matrix`):** TLDs vertikal, Kandidaten horizontal (max. 8 Namen), 5er-Trennlinien bei > 5 TLDs sowie 11 TLD-Presets (`--dach`, `--tech`, `--biz`, `--short`, `--short-modern`, `--eu-countries`, `--europe`, `--americas`, `--asia`, `--africa`, `--all`).
-  - **Erweiterte Selbsttest- & Live-Test-Engine (`domq-test` / `domq-test --live`):** 35 automatisierte Selbsttests + Live-Szenarien für alle 33 Befehle mit optionaler eigener Wunschdomain/Wunschname (automatischer `.de`-Fallback ohne TLD).
-
-## Zwingende Projekt-Regeln (bei jeder Code-Änderung einhalten!)
-1. **Single-Source-Build:** `domquery.zsh` ist die einzige Unix-Quelle. Nach jeder Änderung immer `python3 build.py` ausführen, damit `domquery.bash`, `domquery_linux.bash`, `PROMPT_FORTSETZUNG.md` und `SHA256SUMS` synchronisiert werden.
-2. **Plattform-Parität:** Neue Features, Befehle und Flags immer parallel in `domquery.zsh` und `domquery.ps1` pflegen.
-3. **Selbsttest & Live-Tests:** Vor jedem Release `bash install.sh && source ~/.zshrc && domq-test` (alle 35 Checks grün) sowie `domq-test --live` ausführen; alle Syntax-Checks (`zsh -n`, `bash -n`, `node --check`) müssen 0 Fehler melden.
-4. **Release-Automatisierung:** Neue Versionen immer mit `domq-release <patch|minor|major> "Release-Notiz"` bauen, taggen, auf GitHub pushen und lokal sichern.
-5. **Recht & Compliance:** Bei neuen Netzwerk-/KI-Funktionen stets EU AI Act (Art. 50), Markenrechts- (DPMA/EUIPO/WIPO), Preisvorbehalts- und Datenschutz-Hinweise beibehalten.
-6. **Kompakte Terminal-Blöcke:** Code-Änderungen immer in kleinen, übersichtlichen Einzeilern (~15–25 Zeilen) bereitstellen, damit kein Terminal-Paste-Puffer überläuft.
-
-## 🗺️ Aktuelle Projekt-Roadmap & Offene Punkte (ab v4.30.0)
-- ✅ **Abgeschlossen (v4.32.5):** `domq-expose` & `domq-market` in `domq-ui` sowie Zsh/Bash/PowerShell Tab-Completion integriert; `--compact`/`--live` ergänzt; PDF-Fußzeile & `target="_blank"` optimiert; 33 Befehle im Web-Konfigurator aktiv.
-- **Landingpage & Befehls-Konfigurator (`landingpage_domquery/demo-domq.html` & `index.html`):** Alle 33 Befehle im interaktiven Konfigurator, Showcase-Modal (`COMMANDS`-Array) und Beispiel-Exposé-Vorschau einpflegen.
-- **Strukturierter `--json`-Support:** Native `--json`-Ausgabe auch für `domq-market` und `domq-expose` ergänzen.
-- **CI/CD & Windows-Pester-Tests:** Automatisierte GitHub-Actions-Pipeline für Linux Bash + Windows PowerShell Syntax- & Unit-Checks.
-"""
-    pathlib.Path("PROMPT_FORTSETZUNG.md").write_text(txt, encoding="utf-8")
 
 import shutil
 #!/usr/bin/env python3
@@ -144,7 +110,7 @@ def sync_prompt_fortsetzung():
         "3. **Selbsttest & Live-Tests:** Nach jedem Build `domq-test` sowie gezielte `domq-test --live <befehle>` ausführen; alle Syntax-Checks (`zsh -n`, `bash -n`, `node --check`) müssen grün sein.",
         "4. **Release-Automatisierung:** Versionen werden ausschließlich über `domq-release <patch|minor|major>` gepflegt (aktualisiert `VERSION`, `README.md`, `landingpage_domquery/*`, `PROMPT_FORTSETZUNG.md`, `SHA256SUMS`, Git-Tag und GitHub-Release).",
         "5. **Recht & Compliance:** Disclaimer-Footer (Markenrecht, Registry-Limits, Datenschutz & Lizenz) sowie Rate-Limiting / Whois-Schutz bleiben unverändert aktiv.",
-        "6. **Kontext-Sicherung:** `PROMPT_FORTSETZUNG.md` wird bei jedem `python3 build.py` automatisch mit aktueller Version, Befehlsliste und diesen Regeln generiert.",
+        "6. **Kontext-Sicherung:** `PROMPT_FORTSETZUNG.md` wird bei jedem `python3 build.py` automatisch mit aktueller Version, Befehlsliste und diesen Regeln generiert.\n7. **Tab-Übergabe (Anti-Token-Limit):** In neue Chat-Tabs ausschließlich `PROMPT_FORTSETZUNG.md` (~3 KB) hochladen – niemals `domquery.zsh` oder `domquery.ps1` im Ganzen anhängen.",
     ]
     (ROOT / "PROMPT_FORTSETZUNG.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"📝 PROMPT_FORTSETZUNG.md auf {ver} ({len(cmds)} Befehle) aktualisiert.")
@@ -220,3 +186,4 @@ _pc = set(_re.findall(r"\bdomq-[a-z0-9]+\b", _ph))
 _miss = sorted(_zc - _pc)
 assert not _miss, f"❌ domq-help Paritätsfehler! Fehlt in domquery.ps1: {_miss}"
 print(f"✅ Paritäts-Check (domq-help Zsh vs. PS1): {len(_zc)} Befehle synchron.")
+
