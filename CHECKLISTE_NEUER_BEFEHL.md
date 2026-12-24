@@ -74,3 +74,5 @@ Diese Checkliste stellt sicher, dass jeder neue öffentliche CLI-Befehl vollstä
 
 - [ ] **domq- + Tab** (Zsh/Bash/PowerShell Tab-Completion, `domq-test` & `domq-test --live --all`)
 - [ ] **Web-Inhalte & Doku** (`landingpage_domquery/konfigurator.html`, `landingpage_domquery/demo-domq.html`, `web_live/`, `README.md`)
+- [ ] **Web-Demos & Live-Cockpit komplett abgleichen** (`landingpage_domquery/demo-domq.html` inkl. `--args`/`--out`, `landingpage_domquery/konfigurator.html` inkl. Preset, `web_live/index.html` Modal/Web-Terminal; bei `web_live/` stets Live-Server `api.php` vs. lokalem `file://`-Fallback getrennt beachten!)
+- **Lösch- & Überschreibschutz (`~/.Trash`):** Niemals `rm` verwenden – zu löschende Dateien immer per `mv <datei> ~/.Trash/` verschieben. Vor dem Überschreiben geänderter Dateien immer erst eine Kopie per `cp <datei> ~/.Trash/<datei>.bak_<zeitstempel>` sichern.
