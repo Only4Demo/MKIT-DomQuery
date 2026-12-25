@@ -2113,20 +2113,35 @@ _domq_release_core() {
   (cd "$proj" && shasum -a 256 domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 domq_hero.py cmd_meta.json install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 domq_hero.py cmd_meta.json install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt en_words.txt README.md VERSION LICENSE > SHA256SUMS)
   domq-update "$proj"
 
-  if [[ -f web_live/index.html ]]; then
-      local _php_bin=""; _php_bin=$(command -v php 2>/dev/null || ls /opt/local/bin/php8* /opt/local/bin/php 2>/dev/null | head -n1)
-      if [[ -n "$_php_bin" ]]; then
-        "$_php_bin" -S 127.0.0.1:8765 -t web_live >/dev/null 2>&1 &
+  if [[ -f "$proj/web_live/index.html" ]]; then
+      local _nas_web_ok=0
+      if [ -d "/Volumes/web" ] && [ -x "$proj/deploy.sh" ]; then
+        (cd "$proj" && ./deploy.sh nas-web >/dev/null 2>&1) || true
+        if curl -fsS --max-time 4 "http://M1K3HOME/_staging/web_live/index.html" | command grep "buildA4Sheet" >/dev/null 2>&1; then
+          curl -fsS --max-time 5 "http://M1K3HOME/_staging/web_live/api.php?action=check&domain=domquery.de" >/dev/null 2>&1 || true
+          _nas_web_ok=1
+          echo "🌐 NAS-Staging Server-Test (http://M1K3HOME/_staging/ auf Port 80) erfolgreich."
+        else
+          echo "⚠️  NAS-Staging (http://M1K3HOME/_staging/) nicht erreichbar – wechsle auf Localhost-Fallback..."
+        fi
       else
-        python3 -m http.server 8765 --bind 127.0.0.1 -d web_live >/dev/null 2>&1 &
+        echo "ℹ️  /Volumes/web nicht gemountet – nutze Localhost-Fallback für Web-Live-Test..."
       fi
-      local _spid=$!; for _w in {1..25}; do curl -fsS --max-time 1 127.0.0.1:8765/index.html >/dev/null 2>&1 && break; sleep 0.2; done
-      if ! curl -fsS --max-time 4 127.0.0.1:8765/index.html | command grep "buildA4Sheet" >/dev/null; then
-        kill $_spid 2>/dev/null; echo "❌ Web-Live Server-Test (127.0.0.1:8765) fehlgeschlagen – Release abgebrochen!"; return 1
+      if [ "$_nas_web_ok" -eq 0 ]; then
+        local _php_bin=""; _php_bin=$(command -v php 2>/dev/null || ls /opt/local/bin/php8* /opt/local/bin/php 2>/dev/null | head -n1)
+        if [[ -n "$_php_bin" ]]; then
+          "$_php_bin" -S 127.0.0.1:8765 -t "$proj/web_live" >/dev/null 2>&1 &
+        else
+          python3 -m http.server 8765 --bind 127.0.0.1 -d "$proj/web_live" >/dev/null 2>&1 &
+        fi
+        local _spid=$!; for _w in {1..25}; do curl -fsS --max-time 1 127.0.0.1:8765/index.html >/dev/null 2>&1 && break; sleep 0.2; done
+        if ! curl -fsS --max-time 4 127.0.0.1:8765/index.html | command grep "buildA4Sheet" >/dev/null; then
+          kill $_spid 2>/dev/null; echo "❌ Web-Live Server-Test (127.0.0.1:8765) fehlgeschlagen – Release abgebrochen!"; return 1
+        fi
+        [[ -n "$_php_bin" ]] && curl -fsS --max-time 5 "127.0.0.1:8765/api.php?action=check&domain=domquery.de" >/dev/null 2>&1 || true
+        kill $_spid 2>/dev/null
+        echo "🌐 Web-Live Server-Test (Localhost-Fallback 127.0.0.1:8765${_php_bin:+ + PHP api.php}) erfolgreich."
       fi
-      [[ -n "$_php_bin" ]] && curl -fsS --max-time 5 "127.0.0.1:8765/api.php?action=check&domain=domquery.de" >/dev/null 2>&1 || true
-      kill $_spid 2>/dev/null
-      echo "🌐 Web-Live Server-Test (127.0.0.1:8765${_php_bin:+ + PHP api.php}) erfolgreich."
     fi
     echo "🐙 Pushe Release $ver zu GitHub..."
   (
