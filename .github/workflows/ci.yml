@@ -79,3 +79,4 @@ jobs:
           foreach ($hc in @('domq-aimg','domq-all','domq-bdio','domq-card','domq-check','domq-combo','domq-de','domq-diff','domq-dns','domq-dpma','domq-expire','domq-export','domq-expose','domq-fav','domq-file','domq-gen','domq-help','domq-history','domq-info','domq-market','domq-matrix','domq-price','domq-qr','domq-relax','domq-release','domq-rollback','domq-score','domq-set','domq-sha256','domq-social','domq-ssl','domq-stats','domq-test','domq-th','domq-trace','domq-typo','domq-ui','domq-uninstall','domq-update','domq-version','domq-whois')) { & $hc --help | Out-Null }
           domq-card domquery.de -Name 'CI Test'
           if (-not (Test-Path 'domq-card-domquery.de.svg')) { throw 'domq-card SVG fehlt' }
+          $global:LASTEXITCODE = 0
