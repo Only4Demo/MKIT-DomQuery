@@ -2094,7 +2094,7 @@ _domq_release_core() {
       else
         python3 -m http.server 8765 --bind 127.0.0.1 -d web_live >/dev/null 2>&1 &
       fi
-      local _spid=$!; sleep 1
+      local _spid=$!; for _w in {1..25}; do curl -fsS --max-time 1 127.0.0.1:8765/index.html >/dev/null 2>&1 && break; sleep 0.2; done
       if ! curl -fsS --max-time 4 127.0.0.1:8765/index.html | grep -q "buildA4Sheet"; then
         kill $_spid 2>/dev/null; echo "❌ Web-Live Server-Test (127.0.0.1:8765) fehlgeschlagen – Release abgebrochen!"; return 1
       fi
