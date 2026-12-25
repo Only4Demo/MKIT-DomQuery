@@ -50,7 +50,7 @@ jobs:
             source ./domquery_linux.bash
           fi
           python3 -c 'import json; assert len(json.load(open("cmd_meta.json"))) >= 41'
-          for c in domq-all domq-card domq-check domq-dpma domq-expire domq-matrix domq-relax domq-set domq-ui domq-version; do $c --help >/dev/null; done
+          for c in domq-aimg domq-all domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do $c --help >/dev/null; done
           TMP_FAV=$(mktemp)
           DOMQUERY_FAV_FILE="$TMP_FAV" domq-expire --json | python3 -c 'import sys, json; d=json.load(sys.stdin); assert d["command"]=="domq-expire" and "notice" in d'
           TMP_DIR=$(mktemp -d)
@@ -76,6 +76,6 @@ jobs:
           }
           . ./domquery.ps1
           domq-version
-          domq-all --help | Out-Null; domq-card -Help | Out-Null; domq-set --help | Out-Null
+          foreach ($hc in @('domq-aimg','domq-all','domq-bdio','domq-card','domq-check','domq-combo','domq-de','domq-diff','domq-dns','domq-dpma','domq-expire','domq-export','domq-expose','domq-fav','domq-file','domq-gen','domq-help','domq-history','domq-info','domq-market','domq-matrix','domq-price','domq-qr','domq-relax','domq-release','domq-rollback','domq-score','domq-set','domq-sha256','domq-social','domq-ssl','domq-stats','domq-test','domq-th','domq-trace','domq-typo','domq-ui','domq-uninstall','domq-update','domq-version','domq-whois')) { & $hc --help | Out-Null }
           domq-card domquery.de -Name 'CI Test'
           if (-not (Test-Path 'domq-card-domquery.de.svg')) { throw 'domq-card SVG fehlt' }

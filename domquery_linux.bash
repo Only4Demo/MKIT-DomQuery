@@ -438,13 +438,14 @@ _domq_file_core() {
 
 # 6. Toolkit-Update aus Quellordner
 _domq_update_core() {
+  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-update"; return 0; }
   local src="${1:-}"
   if [ "$src" = "--github" ]; then
     echo "🐙 Lade neuestes Release von GitHub (Only4Demo/MKIT-DomQuery)..."
     local tmp_zip="/tmp/m1k3_domcheck_gh.zip"
     local tmp_dir="/tmp/m1k3_domcheck_gh_extract"
     rm -rf "$tmp_zip" "$tmp_dir"
-    /usr/bin/curl -sL "https://github.com//Only4Demo/MKIT-DomQuery/archive/refs/heads/main.zip" -o "$tmp_zip"
+    /usr/bin/curl -sL "https://github.com/archive/refs/heads/main.zip" -o "$tmp_zip"
     /usr/bin/unzip -q "$tmp_zip" -d "$tmp_dir"
     local extracted=$(find "$tmp_dir" -maxdepth 1 -type d -name "MKIT-DomQuery-*" | head -n 1)
     if [ -n "$extracted" ] && [ -f "$extracted/install.sh" ]; then
@@ -1696,6 +1697,7 @@ domq-dpma() {
 }
 
 _domq_uninstall_core() {
+  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-uninstall"; return 0; }
   local purge_flag=""
   if [[ "${1:-}" == "--purge" ]]; then
     if [ -t 0 ]; then
@@ -1745,6 +1747,7 @@ _domq_help_core() {
   printf " 11. ${c}domq-dpma${r} <marke1> [marke2 ...] [--open]\n     Beispiel: ${y}domq-dpma mysamplename --all --open${r}\n"
   printf " 12. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n     Beispiel: ${y}domq-info domquery.de denic.de${r}\n"
   printf " 13. ${c}domq-price${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <tld|domain>\n     Beispiel: ${y}domq-price de com eu io ai${r}\n"
+  printf "  *. ${c}domq-qr${r} <Domain|URL> [--svg <datei.svg>] [--open]\n     Beispiel: ${y}domq-qr https://domquery.de${r}\n"
   printf " 14. ${c}domq-social${r} <name1|@handle> [name2 ...]\n     Beispiel: ${y}domq-social domquery @mysamplename${r}\n"
   printf " 15. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-ssl domquery.de github.com${r}\n"
   printf " 16. ${c}domq-typo${r} <domain1.tld> [domain2 ...] [--limit <n>]\n     Beispiel: ${y}domq-typo domquery.de --limit 25${r}\n"
@@ -3308,7 +3311,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
   _run_t "domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
-  _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' && domq-all --help >/dev/null && domq-card --help >/dev/null && domq-set --help >/dev/null; }
+  _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' || return 1; local _hc; for _hc in domq-aimg domq-all domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do "$_hc" --help >/dev/null 2>&1 || return 1; done; }
   _run_t "cmd_meta.json & --help (41 Befehle)" _domq_t_meta
 
   echo "" | tee -a "$testlog"
@@ -3323,6 +3326,7 @@ local outdir="$HOME/_/DomQuery"
 _domq_check_update_hint() {
   case "${1:-}" in update|rollback|uninstall|release|version) return 0 ;; esac
   local dir="$HOME/.domquery"
+  [[ -d "$dir" ]] || return 0
   local stamp="$dir/.last_update_check"
   local cache="$dir/.latest_version"
   local now; now=$(date +%s 2>/dev/null || echo 0)
@@ -3370,7 +3374,7 @@ _domq_footer() {
 }
 
 _domq_show_cmd_help() {
-  local mf="${_DOMQ_DIR:-$HOME/.domquery}/cmd_meta.json"
+  local mf="$HOME/.domquery/cmd_meta.json"
   [[ ! -f "$mf" ]] && mf="cmd_meta.json"
   python3 - "$mf" "$1" << 'PYEOF'
 import sys, json
@@ -3384,6 +3388,12 @@ PYEOF
 
 _domq_run() {
     local fn="$1"; shift
+    local _h_tag="${fn#_domq_}"; _h_tag="${_h_tag%_core}"
+    for _ha in "$@"; do
+        case "$_ha" in
+            --help|-h|-help) _domq_show_cmd_help "domq-$_h_tag"; return 0 ;;
+        esac
+    done
     if [[ -n "${_DOMQ_NESTED:-}" ]]; then
         "$fn" "$@"
         return $?
@@ -3808,10 +3818,10 @@ domq-ui() {
     printf "\033[36m╠══════════════════════════════════════════════════════════════════\033[0m\n"
     echo "║  1) 🚀 Schnellstart & Kombi-Workflows (9 Workflows)"
     echo "║  2) 🌐 Domain-Checks (8 Befehle)"
-    echo "║  3) 🛡️  Analyse & Sicherheit (8 Befehle)"
+    echo "║  3) 🛡️  Analyse & Sicherheit (13 Befehle)"
     echo "║  4) 🧬 Generator & Serien (3 Befehle)"
     echo "║  5) 👁️  Watchlist & Automation (4 Befehle)"
-    echo "║  6) ⚙️  Verwaltung & System (10 Befehle)"
+    echo "║  6) ⚙️  Verwaltung & System (12 Befehle)"
     echo "║  0) 🚪 Beenden"
     printf "\033[36m╚══════════════════════════════════════════════════════════════════\033[0m\n"
     [[ -z "$choice" ]] && { printf "Kategorie [0-6]: "; read -r choice; }
@@ -3845,10 +3855,10 @@ domq-ui() {
          done ;;
       2) while true; do
            echo ""; printf "\033[35m┌── 🌐 Domain-Checks ──────────────────────────────────────────────\033[0m\n"
-           echo "│ 1) domq-all   2) domq-check  3) domq-de"
-           echo "│ 4) domq-file  5) domq-matrix 6) domq-set   0) ↩️ Zurück"
+           echo "│ 1) domq-all   2) domq-check  3) domq-de     4) domq-file"
+           echo "│ 5) domq-matrix 6) domq-set   7) domq-info   8) domq-card  0) ↩️ Zurück"
            printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
-           printf "Auswahl [0-6]: "; read -r sub
+           printf "Auswahl [0-8]: "; read -r sub
            case "$sub" in
              1) printf "Domain(s): "; read -r arg; [[ -n "$arg" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-all ${=arg} || domq-all $arg; } ;;
              2) printf "Wunschname: "; read -r arg; [[ -n "$arg" ]] && domq-check "$arg" --full ;;
@@ -3856,6 +3866,8 @@ domq-ui() {
              4) printf "Dateipfad: "; read -r arg; [[ -n "$arg" ]] && domq-file "$arg" ;;
              5) printf "Namen: "; read -r arg; [[ -n "$arg" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-matrix ${=arg} --social || domq-matrix $arg --social; } ;;
              6) printf "Wunschname: "; read -r arg; [[ -n "$arg" ]] && { printf "Set [1=Std 2=DACH 3=Tech 4=Biz 5=Short 6=All]: "; read -r a1; case "$a1" in 2) domq-set --dach "$arg";; 3) domq-set --tech "$arg";; 4) domq-set --biz "$arg";; 5) domq-set --short "$arg";; 6) domq-set --all "$arg";; *) domq-set "$arg";; esac; } ;;
+             7) printf "Domain(s): "; read -r arg; [[ -n "$arg" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-info ${=arg} || domq-info $arg; } ;;
+             8) printf "Domain für Visitenkarte: "; read -r arg; [[ -n "$arg" ]] && domq-card "$arg" ;;
              0|"") break ;; *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
            esac
          done ;;
@@ -3863,9 +3875,10 @@ domq-ui() {
            echo ""; printf "\033[35m┌── 🛡️ Analyse & Sicherheit ───────────────────────────────────────\033[0m\n"
            echo "│ 1) domq-dns    2) domq-dpma   3) domq-expose 4) domq-bdio"
            echo "│ 5) domq-market 6) domq-price  7) domq-social 8) domq-ssl"
-           echo "│ 9) domq-typo  10) domq-whois  0) ↩️ Zurück"
+           echo "│ 9) domq-typo  10) domq-whois 11) domq-trace 12) domq-score"
+           echo "│ 13) domq-qr    0) ↩️ Zurück"
            printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
-           printf "Auswahl [0-10]: "; read -r sub
+           printf "Auswahl [0-13]: "; read -r sub
            case "$sub" in
              1) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-dns "$arg" ;;
              2) printf "Markenname: "; read -r arg; [[ -n "$arg" ]] && domq-dpma "$arg" --all ;;
@@ -3877,6 +3890,9 @@ domq-ui() {
              8) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-ssl "$arg" ;;
              9) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-typo "$arg" ;;
              10) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-whois "$arg" ;;
+             11) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-trace "$arg" ;;
+             12) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-score "$arg" ;;
+             13) printf "Domain oder URL: "; read -r arg; [[ -n "$arg" ]] && domq-qr "$arg" ;;
              0|"") break ;; *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
            esac
          done ;;
@@ -3911,7 +3927,7 @@ domq-ui() {
            echo "│ 5) domq-stats     6) domq-test      7) domq-ui        8) domq-uninstall"
            echo "│ 9) domq-update   10) domq-version  11) domq-relax  12) domq-sha256  0) ↩️ Zurück"
            printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
-           printf "Auswahl [0-10]: "; read -r sub
+           printf "Auswahl [0-12]: "; read -r sub
            case "$sub" in
              1) domq-help ;;
              2) printf "Filter [Enter|--free|--open]: "; read -r arg; [[ -n "$arg" ]] && domq-history "$arg" || domq-history ;;
