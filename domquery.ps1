@@ -28,7 +28,7 @@ function domq-version {
 
 function domq-card {
     param([Parameter(Position=0)][string]$Domain = "domquery.de", [string]$Name = "", [string]$Role = "", [string]$Mail = "", [string]$Email = "", [string]$Phone = "", [string]$Org = "", [switch]$VCard, [switch]$Clean, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
-    if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp \"domq-card\"; return }
+    if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-card"; return }
     if ($Help) { Write-Host "🪪 domq-card <Domain> [-Name ...] [-Role ...] [-Email|-Mail ...] [-Phone ...] [-Org ...] [-VCard] [-Clean]" -ForegroundColor Cyan; return }
     if ($Domain -notmatch '\.') { $Domain = "$Domain.de" }; $Domain = $Domain.ToLower()
     if ($Email -and -not $Mail) { $Mail = $Email }; if (-not $Mail) { $Mail = "hallo@$Domain" }
@@ -2509,7 +2509,8 @@ function domq-ui {
 
 
 function domq-market {
-    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    param([switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    if ($Help -or ($ArgsList -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-market"; return }
     if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-market"; return }
     $openBrowser = $ArgsList -contains "-Open" -or $ArgsList -contains "--open"
     $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
@@ -2535,7 +2536,8 @@ function domq-market {
 }
 
 function domq-expose {
-    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    param([switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    if ($Help -or ($ArgsList -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-expose"; return }
     if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-expose"; return }
     $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
     if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3]" -ForegroundColor Yellow; Show-DomQFooter; return }
@@ -2613,7 +2615,8 @@ Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
 
 
 function domq-diff {
-    param([string]$Domain, [switch]$Reset, [switch]$Watch)
+    param([Parameter(Position=0)][string]$Domain, [switch]$Reset, [switch]$Watch, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-diff"; return }
     if ($Help -or ($args -match '^(?i)(--help|-h|-help)$') -or ($Domains -match '^(?i)(--help|-h|-help)$') -or ($Name -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-diff"; return }
     if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-diff"; return }
     Write-Host "▶ domq-diff" -ForegroundColor Cyan
@@ -2651,7 +2654,8 @@ function domq-diff {
 
 function domq-expire {
     [CmdletBinding()]
-    param([int]$Days = 60, [switch]$All, [switch]$Json)
+    param([Parameter(Position=0)][string]$Days = "60", [switch]$All, [switch]$Json, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    if ($Help -or $Days -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-expire"; return }
     $favFile = if ($env:DOMQUERY_FAV_FILE) { $env:DOMQUERY_FAV_FILE } else { Join-Path $HOME ".domquery_favorites" }
     if (-not (Test-Path $favFile) -or (Get-Item $favFile).Length -eq 0) {
         if ($Json) { @{ command = "domq-expire"; results = @(); summary = @{ checked = 0; critical = 0; warning = 0 }; legal_and_ai_notice = "Hinweis gemäß EU AI Act (Art. 50) & Markenrecht: Technische RDAP-Abfrage ohne Rechtsberatung." } | ConvertTo-Json -Depth 4 }
