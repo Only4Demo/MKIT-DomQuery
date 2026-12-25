@@ -559,6 +559,30 @@ function Invoke-domqallCore {
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-all <domain1.tld> [domain2 ...]"; return }
     $baseUrl = "https://" + "rdap.org" + "/domain/"
     $idn = New-Object System.Globalization.IdnMapping
+    if ($Domains.Count -ge 4 -and $PSVersionTable.PSVersion.Major -ge 7 -and -not $script:DomQParallelActive) {
+        $script:DomQParallelActive = $true
+        try {
+            $scriptPath = $PSCommandPath
+            $results = $Domains | ForEach-Object -ThrottleLimit 4 -Parallel {
+                $domItem = $_
+                if ($domItem.ToLower().Trim().EndsWith(".de")) { return [PSCustomObject]@{ dom=$domItem; deferred=$true; out="" } }
+                try {
+                    $u = "https://rdap.org" + [System.Uri]::EscapeDataString($domItem.ToLower().Trim())
+                    $r = Invoke-WebRequest -Uri $u -Method Get -Headers @{ "User-Agent"="MKIT-DomQuery/4.44"; "Accept"="application/rdap+json" } -TimeoutSec 7 -UseBasicParsing -ErrorAction Stop
+                    if ($r.StatusCode -eq 200) { return [PSCustomObject]@{ dom=$domItem; deferred=$false; out="❌ $($domItem.ToLower().Trim()) ist BELEGT" } }
+                } catch {
+                    $sc = try { [int]$_.Exception.Response.StatusCode } catch { 0 }
+                    if ($sc -eq 404) { return [PSCustomObject]@{ dom=$domItem; deferred=$false; out="✅ $($domItem.ToLower().Trim()) ist FREI" } }
+                }
+                return [PSCustomObject]@{ dom=$domItem; deferred=$true; out="" }
+            }
+            foreach ($res in $results) {
+                if (-not $res.deferred -and $res.out) { Write-Host $res.out }
+                else { Invoke-domqallCore $res.dom }
+            }
+            return
+        } finally { $script:DomQParallelActive = $false }
+    }
     foreach ($d in $Domains) {
         $domain = $d.ToLower().Trim()
         if ($domain.EndsWith(".de")) { domq-de $domain; continue }
