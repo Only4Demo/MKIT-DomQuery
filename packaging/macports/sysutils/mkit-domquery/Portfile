@@ -2,7 +2,7 @@
 PortSystem          1.0
 PortGroup           github 1.0
 
-github.setup        Only4Demo MKIT-DomQuery 4.42.0 v
+github.setup        Only4Demo MKIT-DomQuery 4.43.0 v
 github.tarball_from archive
 name                mkit-domquery
 categories          sysutils net
@@ -14,8 +14,8 @@ description         CLI toolkit for domain availability, RDAP/WHOIS, DNS securit
 long_description    Modular cross-platform terminal toolkit with 41 domq-* commands for RDAP/WHOIS checks, DNS/SSL audits, brand checks and HTML/PDF reports.
 homepage            https://domquery.de
 
-checksums           sha256  9489ba6b7aee6e6a81b0cda8dd30c53db20c5fd0ab58565cdd07d82699c33927 \
-                    size    497821
+checksums           sha256  4db0052b476eba6516b11c0e421dd42d221a7af86106ae8c7210a65e3f2d610b \
+                    size    496474
 
 depends_run         port:python312
 
