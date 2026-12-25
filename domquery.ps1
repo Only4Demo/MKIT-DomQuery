@@ -124,7 +124,8 @@ function domq-score {
 }
 
 function domq-trace {
-    param([Parameter(Position=0)][string]$Domain = "domquery.de", [switch]$Demo, [switch]$Help)
+    param([Parameter(Position=0)][string]$Domain = "domquery.de", [switch]$Demo, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-trace"; return }
     if ($Help) {
         Write-Host "🧭 domq-trace <Domain> [-Demo]" -ForegroundColor Cyan
         Write-Host "   Visualisiert den Auflösungspfad (IDN -> Root -> TLD -> Auth-NS -> TLS/HTTP)"
@@ -2360,8 +2361,8 @@ function domq-release {
 }
 
 function domq-ui {
-    param([string]$Choice = '')
-    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-ui"; return }
+    param([Parameter(Position=0)][string]$Choice = '', [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    if ($Help -or $Choice -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-ui"; return }
     if ($script:DomQNested -and -not $Choice) { $Choice = '0' }
     $v = Get-DomQVersion
     while ($true) {
