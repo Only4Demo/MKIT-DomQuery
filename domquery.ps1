@@ -27,7 +27,8 @@ function domq-version {
 }
 
 function domq-card {
-    param([Parameter(Position=0)][string]$Domain = "domquery.de", [string]$Name = "", [string]$Role = "", [string]$Mail = "", [string]$Email = "", [string]$Phone = "", [string]$Org = "", [switch]$VCard, [switch]$Clean, [switch]$Help)
+    param([Parameter(Position=0)][string]$Domain = "domquery.de", [string]$Name = "", [string]$Role = "", [string]$Mail = "", [string]$Email = "", [string]$Phone = "", [string]$Org = "", [switch]$VCard, [switch]$Clean, [switch]$Help, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp \"domq-card\"; return }
     if ($Help) { Write-Host "🪪 domq-card <Domain> [-Name ...] [-Role ...] [-Email|-Mail ...] [-Phone ...] [-Org ...] [-VCard] [-Clean]" -ForegroundColor Cyan; return }
     if ($Domain -notmatch '\.') { $Domain = "$Domain.de" }; $Domain = $Domain.ToLower()
     if ($Email -and -not $Mail) { $Mail = $Email }; if (-not $Mail) { $Mail = "hallo@$Domain" }
@@ -2270,8 +2271,11 @@ function domq-check {
     [switch]$Social,
     [switch]$Typo,
     [switch]$Audit,
-    [switch]$Full
+    [switch]$Full,
+    [switch]$Help,
+    [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest
   )
+  if ($Help -or $Name -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp \"domq-check\"; return }
   if ($Full) { $Social = $true; $Typo = $true }
   if ([string]::IsNullOrWhiteSpace($Name)) { Write-Host "Verwendung: domq-check <Wunschname> [-Social] [-Typo] [-Full]" -ForegroundColor Yellow; return }
   $base = $Name.Split(".")[0]
@@ -2681,8 +2685,8 @@ function domq-expire {
 }
 
 function domq-bdio {
-    param([Parameter(Position=0)][string]$Domain = "mysamplename.de")
-    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-bdio"; return }
+    param([Parameter(Position=0)][string]$Domain = \"mysamplename.de\", [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp \"domq-bdio\"; return }
     $base = ($Domain -replace '^https?://','') -replace '/.*$',''
     $name = $base.Split('.')[0]
     $outdir = Join-Path $HOME "_\DomQuery"
@@ -2699,8 +2703,8 @@ function domq-bdio {
 }
 
 function domq-aimg {
-    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
-    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-aimg"; return }
+    param([switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    if ($Help -or ($ArgsList -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp \"domq-aimg\"; return }
     Write-Host "❌ domq-aimg ist ausschließlich für macOS auf Apple Silicon (arm64) vorgesehen." -ForegroundColor Yellow
     Write-Host "   Tipp unter Windows: Nutze 'domq-bdio <domain>' für sofortige SVG- & HTML-Brand-Drafts." -ForegroundColor Cyan
 }
