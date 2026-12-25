@@ -950,6 +950,102 @@ domq-wayback() {
   [[ "$st" == "OK" ]] && echo "🕰️  WAYBACK: $dom -> ✅ $cnt Monats-Snapshots ($f .. $l)" || echo "🕰️  WAYBACK: $dom -> $st"
 }
 
+domq-audit() {
+  local raw="" offline=0 json_out=0
+  for _aa in "$@"; do case "$_aa" in --help|-h) echo "🔎 domq-audit <domain|url> [--demo] [--json]"; return 0;; --demo) offline=1;; --json) json_out=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_aa";; esac; done
+  if [[ -z "$raw" ]]; then
+    echo "🔎 domq-audit <domain|url> [--demo] [--json]"
+    _domq_footer; return 1
+  fi
+  python3 - "$raw" "$offline" "$json_out" << 'PY'
+import sys, re, json, time, urllib.request, ssl
+from html.parser import HTMLParser
+
+raw, offline, json_out = sys.argv[1].strip(), sys.argv[2] == "1", sys.argv[3] == "1"
+url = raw if raw.startswith(("http://", "https://")) else f"https://{raw}"
+dom = re.sub(r"^https?://", "", url).split("/")[0]
+
+class MetaParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_title = False; self.title = ""; self.h1 = []; self.in_h1 = False
+        self.meta = {}; self.links = []; self.imgs = 0; self.imgs_alt = 0; self.lang = ""
+        self.jsonld = False
+    def handle_starttag(self, tag, attrs):
+        d = dict(attrs)
+        if tag == "html": self.lang = d.get("lang", "")
+        elif tag == "title": self.in_title = True
+        elif tag == "h1": self.in_h1 = True
+        elif tag == "meta":
+            k = (d.get("name") or d.get("property") or "").lower()
+            if k: self.meta[k] = d.get("content", "")
+        elif tag == "link": self.links.append(d.get("rel", ""))
+        elif tag == "img":
+            self.imgs += 1
+            if "alt" in d: self.imgs_alt += 1
+        elif tag == "script" and d.get("type") == "application/ld+json": self.jsonld = True
+    def handle_endtag(self, tag):
+        if tag == "title": self.in_title = False
+        elif tag == "h1": self.in_h1 = False
+    def handle_data(self, data):
+        if self.in_title: self.title += data.strip()
+        elif self.in_h1: self.h1.append(data.strip())
+
+if offline:
+    status, ms, hdrs = 200, 42, {"strict-transport-security": "max-age=31536000", "content-security-policy": "default-src 'self'", "x-frame-options": "SAMEORIGIN"}
+    html = f"<!doctype html><html lang='de'><head><title>{dom} – Demo Audit</title><meta name='description' content='Demo-Analyse'><meta name='viewport' content='width=device-width'><meta property='og:title' content='{dom}'><link rel='canonical' href='https://{dom}'><script type='application/ld+json'>{{}}</script></head><body><h1>{dom}</h1><img src='a.svg' alt='Logo'></body></html>"
+else:
+    t0 = time.time()
+    ctx = ssl.create_default_context()
+    req = urllib.request.Request(url, headers={"User-Agent": "MKIT-DomQuery-Audit/4.46"})
+    try:
+        with urllib.request.urlopen(req, timeout=8, context=ctx) as r:
+            status = r.getcode()
+            hdrs = {k.lower(): v for k, v in r.headers.items()}
+            html = r.read(250000).decode("utf-8", errors="replace")
+    except Exception as e:
+        if json_out: print(json.dumps({"domain": dom, "url": url, "error": str(e)}))
+        else: print(f"❌ Website-Audit für {url} fehlgeschlagen: {e}")
+        sys.exit(1)
+    ms = int((time.time() - t0) * 1000)
+
+p = MetaParser(); p.feed(html)
+checks = [
+    ("HTTPS & Status 200", url.startswith("https://") and status == 200, 15, "HTTPS-Verschlüsselung aktivieren und HTTP 200 sicherstellen."),
+    ("Antwortzeit < 800 ms", ms < 800, 10, f"TTFB/Ladezeit ({ms} ms) durch Caching/CDN optimieren."),
+    ("HTML <title> & Description", bool(p.title) and bool(p.meta.get("description")), 15, "Aussagekräftigen <title> und <meta name='description'> ergänzen."),
+    ("Semantik (lang & H1)", bool(p.lang) and len(p.h1) >= 1, 10, "<html lang='de'> und genau eine klare <h1>-Hauptüberschrift setzen."),
+    ("Mobile Viewport", "viewport" in p.meta, 10, "<meta name='viewport' content='width=device-width, initial-scale=1'> einbinden."),
+    ("SEO-Signale (OG & Canonical)", any(k.startswith("og:") for k in p.meta) and ("canonical" in str(p.links)), 10, "OpenGraph-Tags (og:title/description) und rel='canonical' pflegen."),
+    ("Strukturierte Daten (JSON-LD)", p.jsonld, 10, "Schema.org JSON-LD für KI-Suchmaschinen & Rich Snippets ergänzen."),
+    ("Security-Header (HSTS/CSP/XFO)", sum(1 for h in ("strict-transport-security", "content-security-policy", "x-frame-options") if h in hdrs) >= 2, 10, "HSTS, Content-Security-Policy und X-Frame-Options im Webserver setzen."),
+    ("Barrierefreiheit (Alt-Texte)", p.imgs == 0 or p.imgs_alt == p.imgs, 10, f"Fehlende alt-Attribute bei Bildern ergänzen ({p.imgs_alt}/{p.imgs})."),
+]
+score = sum(pts for _, ok, pts, _ in checks if ok)
+tips = [tip for _, ok, _, tip in checks if not ok]
+if "ai generated" not in html.lower() and "eu ai act" not in html.lower():
+    tips.append("Zukunftshinweis (EU AI Act Art. 50): Transparenzhinweis bei KI-generierten Inhalten/Grafiken ergänzen.")
+if not tips:
+    tips.append("Top-Basis! Nächster Schritt: Core Web Vitals, llms.txt für KI-Crawler & automatisiertes Monitoring (domq-fav).")
+
+res = {"domain": dom, "url": url, "status": status, "response_ms": ms, "score": score, "checks": [{"name": n, "ok": ok, "points": pts} for n, ok, pts, _ in checks], "recommendations": tips}
+if json_out:
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+else:
+    print(f"══════════════════════════════════════════════════════════════════════")
+    print(f"🔎 LIVE-WEBSITE-AUDIT & ZUKUNFTS-CHECK: {dom} ({status} · {ms} ms)")
+    print(f"══════════════════════════════════════════════════════════════════════")
+    for n, ok, pts, _ in checks:
+        print(f"  {'✅' if ok else '⚠️ '} {n:<34} ({pts if ok else 0}/{pts} Pkt.)")
+    print(f"──────────────────────────────────────────────────────────────────────")
+    print(f"🏆 WEBSITE-READINESS-SCORE: {score}/100 Punkte")
+    print(f"🚀 ZUKUNFTSHINWEISE & OPTIMIERUNG:")
+    for t in tips:
+        print(f"   • {t}")
+PY
+  _domq_footer
+}
+
 domq-trace() {
   local raw="" offline=0 json_out=0 _ta
   for _ta in "$@"; do case "$_ta" in --help|-h) echo "🧭 domq-trace <domain> [--demo] [--json]"; return 0;; --demo) offline=1;; --json) json_out=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_ta";; esac; done
@@ -1740,7 +1836,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ MKIT-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-bdio domq-card domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-wayback domq-whois domq-price domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-test domq-th domq-trace domq-relax domq-sha256 domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-audit domq-bdio domq-card domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-wayback domq-whois domq-price domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-test domq-th domq-trace domq-relax domq-sha256 domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -3079,7 +3175,7 @@ _domq_live_test_core() {
   local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
   local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
-  local cmds=(domq-aimg domq-all domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  local cmds=(domq-aimg domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--help" || "$1" == "-h" || "$1" == "--list" || "$1" == "list" ]]; then
     echo "🎬 Verfügbare Live-Test-Szenarien (42 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
@@ -3197,6 +3293,7 @@ mkit-live-file99.li
       domq-version)   out=$(domq-version 2>&1) && [[ "$out" == *"MKIT-DomQuery"* ]] ;;
       domq-relax)     out=$(domq-relax --demo 2>&1) && out2=$(domq-relax --blocks --demo 2>&1) && [[ "$out" == *"MKIT-DomQuery"* && "$out2" == *"DOMAIN-STACKER"* ]] ;;
       domq-sha256)    out=$(domq-sha256 mysamplename.de --demo --avalanche 2>&1) && [[ "$out" == *"256-Bit Digest"* && "$out" == *"Avalanche-Effekt"* ]] ;;
+      domq-audit)     out=$(domq-audit domquery.de --demo 2>&1) && [[ "$out" == *"WEBSITE-READINESS-SCORE"* ]] ;;
       domq-trace)     out=$(domq-trace domquery.de --demo 2>&1) && [[ "$out" == *"DOMAIN-TRACE PIPELINE"* ]] ;;
       domq-score)     out=$(domq-score domquery.de --demo 2>&1) && [[ "$out" == *"DOMAIN-READINESS-SCORE"* ]] ;;
       domq-qr)        out=$(domq-qr domquery.de --demo 2>&1) && [[ "$out" == *"TERMINAL QR-CODE"* ]] ;;
@@ -3353,13 +3450,14 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-relax (ANSI-Blockgrafik & --blocks)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-relax --demo >/dev/null && domq-relax --blocks --demo >/dev/null'
   _run_t "domq-qr (Unicode Terminal-QR-Code)" domq-qr domquery.de --demo
   _run_t "domq-score (0-100 Marken-Score)" domq-score domquery.de --demo
+  _run_t "domq-audit (--demo & --json)" domq-audit domquery.de --demo --json
   _run_t "domq-trace (--demo & --json)" domq-trace domquery.de --demo --json
   _run_t "domq-score (--demo & --json)" domq-score domquery.de --demo --json
   _run_t "domq-sha256 (5-Phasen-Demo & --avalanche)" domq-sha256 mysamplename.de --demo --avalanche
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
   _run_t "domq-wayback domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de
   _run_t "domq-wayback domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
-  _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' || return 1; local _hc; for _hc in domq-aimg domq-all domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do "$_hc" --help >/dev/null 2>&1 || return 1; done; }
+  _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' || return 1; local _hc; for _hc in domq-aimg domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do "$_hc" --help >/dev/null 2>&1 || return 1; done; }
   _run_t "cmd_meta.json & --help (42 Befehle)" _domq_t_meta
 
   echo "" | tee -a "$testlog"
@@ -4084,7 +4182,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       zstyle ':completion:*:*:domq-*:*' group-name ''
       zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
       compdef _domq_zsh_commands -command- 2>/dev/null || true
-      compdef _domq_zsh_args domq-aimg domq-all domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-wayback domq-whois 2>/dev/null || true
+      compdef _domq_zsh_args domq-aimg domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-wayback domq-whois 2>/dev/null || true
     fi
   }
   _domq_register_zsh_comp
@@ -4126,7 +4224,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --watch --word --icao --real --check --github --purge" -- "$cur"))
   }
   complete -I -F _domq_bash_cmd_complete 2>/dev/null || true
-  complete -F _domq_bash_complete domq-aimg domq-all domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-wayback domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-aimg domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-wayback domq-whois 2>/dev/null
 fi
 
 # ------------------------------------------------------------------------------
@@ -4277,3 +4375,6 @@ elif warning_cnt > 0:
 sys.exit(0)
 PYEOF
 }
+
+# Optionaler lokaler Initiator-Layer
+[ -f "${HOME}/.domquery/private.zsh" ] && source "${HOME}/.domquery/private.zsh"

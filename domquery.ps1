@@ -136,6 +136,60 @@ function domq-wayback {
     if ($Demo) { if ($Json) { [PSCustomObject]@{ domain=$dom; archived=$true; snapshots=42 } | ConvertTo-Json -Compress; return }; Write-Host "🕰️  WAYBACK: $dom [DEMO] -> ✅ 42 Snapshots (2015-04-12 .. 2026-11-03)"; return }
     try { $r = Invoke-RestMethod -Uri "https://archive.org" -TimeoutSec 8; if ($r.Count -gt 1) { Write-Host "🕰️  WAYBACK: $dom -> ✅ $($r.Count-1) Monats-Snapshots ($($r[1][0]) .. $($r[$r.Count-1][0]))" } else { Write-Host "🕰️  WAYBACK: $dom -> NONE" } } catch { Write-Host "🕰️  WAYBACK: $dom -> ERR" }
 }
+function domq-audit {
+    param([string]$Domain = "", [switch]$Demo, [switch]$Json, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    if ($Help -or $Domain -match "^(?i)(--help|-h|-help)$" -or ($Rest -match "^(?i)(--help|-h|-help)$")) { Show-DomQCmdHelp "domq-audit"; return }
+    if ($Rest -match "^(?i)(--demo|-demo)$") { $Demo = $true }
+    if ($Rest -match "^(?i)(--json|-json)$") { $Json = $true }
+    if ([string]::IsNullOrWhiteSpace($Domain)) { Write-Host "🔎 domq-audit <Domain|URL> [-Demo] [-Json]" -ForegroundColor Cyan; return }
+    $url = if ($Domain -match "^https?://") { $Domain.Trim() } else { "https://$($Domain.Trim())" }
+    $dom = ($url -replace "^https?://", "").Split("/")[0]
+    $status = 200; $ms = 42; $hdrs = @{}; $html = ""
+    if ($Demo) {
+        $hdrs = @{ "strict-transport-security"="max-age=31536000"; "content-security-policy"="default-src self"; "x-frame-options"="SAMEORIGIN" }
+        $html = "<!doctype html><html lang=`"de`"><head><title>$dom - Demo</title><meta name=`"description`" content=`"Demo`"><meta name=`"viewport`" content=`"width=device-width`"><meta property=`"og:title`" content=`"$dom`"><link rel=`"canonical`" href=`"https://$dom`"><script type=`"application/ld+json`">{}</script></head><body><h1>$dom</h1><img src=`"a.svg`" alt=`"Logo`"></body></html>"
+    } else {
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        try {
+            $resp = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 8 -UserAgent "MKIT-DomQuery-Audit/4.46"
+            $status = [int]$resp.StatusCode; $html = [string]$resp.Content
+            foreach ($k in $resp.Headers.Keys) { $hdrs[$k.ToLower()] = [string]$resp.Headers[$k] }
+        } catch {
+            if ($Json) { @{ domain=$dom; url=$url; error=$_.Exception.Message } | ConvertTo-Json -Depth 3; return }
+            Write-Host "❌ Website-Audit für $url fehlgeschlagen: $($_.Exception.Message)" -ForegroundColor Red; return
+        }
+        $sw.Stop(); $ms = [int]$sw.ElapsedMilliseconds
+    }
+    $secCount = 0; foreach ($h in @("strict-transport-security","content-security-policy","x-frame-options")) { if ($hdrs.ContainsKey($h)) { $secCount++ } }
+    $checks = @(
+        @{ name="HTTPS & Status 200"; ok=($url.StartsWith("https://") -and $status -eq 200); pts=15; tip="HTTPS aktivieren und HTTP 200 sicherstellen." },
+        @{ name="Antwortzeit < 800 ms"; ok=($ms -lt 800); pts=10; tip="Ladezeit ($ms ms) durch Caching/CDN optimieren." },
+        @{ name="HTML <title> & Description"; ok=(($html -match "(?is)<title[^>]*>.+?</title>") -and ($html -match "(?i)name=[`"']description[`"']")); pts=15; tip="<title> und <meta name=description> ergänzen." },
+        @{ name="Semantik (lang & H1)"; ok=(($html -match "(?i)<html[^>]+lang=") -and ($html -match "(?is)<h1[^>]*>.+?</h1>")); pts=10; tip="<html lang=de> und genau eine <h1>-Überschrift setzen." },
+        @{ name="Mobile Viewport"; ok=($html -match "(?i)name=[`"']viewport[`"']"); pts=10; tip="<meta name=viewport> für Mobilgeräte einbinden." },
+        @{ name="SEO-Signale (OG & Canonical)"; ok=(($html -match "(?i)property=[`"']og:") -and ($html -match "(?i)rel=[`"']canonical[`"']")); pts=10; tip="OpenGraph-Tags und rel=canonical pflegen." },
+        @{ name="Strukturierte Daten (JSON-LD)"; ok=($html -match "(?i)application/ld\+json"); pts=10; tip="Schema.org JSON-LD für KI-Suchmaschinen ergänzen." },
+        @{ name="Security-Header (HSTS/CSP/XFO)"; ok=($secCount -ge 2); pts=10; tip="HSTS, CSP und X-Frame-Options im Webserver setzen." },
+        @{ name="Barrierefreiheit (Alt-Texte)"; ok=(($html -notmatch "(?i)<img") -or ($html -match "(?i)<img[^>]*alt=")); pts=10; tip="Fehlende alt-Attribute bei Bildern ergänzen." }
+    )
+    $score = 0; $tips = @()
+    foreach ($c in $checks) { if ($c.ok) { $score += $c.pts } else { $tips += $c.tip } }
+    if ($html -notmatch "(?i)(ai generated|eu ai act)") { $tips += "Zukunftshinweis (EU AI Act Art. 50): Transparenzhinweis bei KI-Inhalten ergänzen." }
+    if ($tips.Count -eq 0) { $tips += "Top-Basis! Nächster Schritt: Core Web Vitals, llms.txt & Monitoring (domq-fav)." }
+    if ($Json) { @{ domain=$dom; url=$url; status=$status; response_ms=$ms; score=$score; recommendations=$tips } | ConvertTo-Json -Depth 4; return }
+    Write-Host ("=" * 70) -ForegroundColor DarkCyan
+    Write-Host "🔎 LIVE-WEBSITE-AUDIT & ZUKUNFTS-CHECK: $dom ($status · $ms ms)" -ForegroundColor Cyan
+    Write-Host ("=" * 70) -ForegroundColor DarkCyan
+    foreach ($c in $checks) {
+        $icon = if ($c.ok) { "✅" } else { "⚠️ " }; $got = if ($c.ok) { $c.pts } else { 0 }
+        Write-Host ("  {0} {1,-34} ({2}/{3} Pkt.)" -f $icon, $c.name, $got, $c.pts)
+    }
+    Write-Host ("-" * 70) -ForegroundColor DarkGray
+    Write-Host "🏆 WEBSITE-READINESS-SCORE: $score/100 Punkte" -ForegroundColor Yellow
+    Write-Host "🚀 ZUKUNFTSHINWEISE & OPTIMIERUNG:" -ForegroundColor Green
+    foreach ($t in $tips) { Write-Host "   • $t" }
+}
+
 function domq-trace {
     param([Parameter(Position=0)][string]$Domain = "domquery.de", [switch]$Demo, [switch]$Json, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
     if ($Domain -eq "--json" -or ($Rest -contains "--json")) { $Json = $true; if ($Domain -eq "--json") { $Domain = "domquery.de" } }
@@ -1935,6 +1989,7 @@ function Invoke-domqlivetestCore {
                 "domq-version"   { $r = domq-version 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Version fehlt" }; $r }
                 "domq-relax"     { $r = domq-relax -Demo -Seconds 1 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Relax fehlt" }; $r }
                 "domq-sha256"    { $r = domq-sha256 mysamplename.de -Demo -Avalanche 6>&1 | Out-String; if ($r -notmatch "256-Bit Digest") { throw "SHA256 fehlt" }; $r }
+                "domq-audit"     { $r = domq-audit domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "WEBSITE-READINESS-SCORE") { throw "Audit fehlt" }; $r }
                 "domq-trace"     { $r = domq-trace domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "DOMAIN-TRACE PIPELINE") { throw "Trace fehlt" }; $r }
                 "domq-score"     { $r = domq-score domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "DOMAIN-READINESS-SCORE") { throw "Score fehlt" }; $r }
                 "domq-qr"        { $r = domq-qr domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "TERMINAL QR-CODE") { throw "QR fehlt" }; $r }
@@ -2042,12 +2097,13 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-relax" { domq-relax -Demo | Out-Null }
     Invoke-SingleTest "domq-qr" { domq-qr domquery.de -Demo | Out-Null }
     Invoke-SingleTest "domq-score" { domq-score domquery.de -Demo | Out-Null }
+    Invoke-SingleTest "domq-audit" { domq-audit domquery.de -Demo | Out-Null }
     Invoke-SingleTest "domq-trace" { domq-trace domquery.de -Demo | Out-Null }
     Invoke-SingleTest "domq-sha256" { domq-sha256 mysamplename.de -Demo -Avalanche | Out-Null }
     Invoke-SingleTest "domq-version" { domq-version | Out-Null }
     Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
     Invoke-SingleTest "domq-whois (-Expiry)" { Invoke-domqwhoisCore -Expiry "$baseName.de" }
-    Invoke-SingleTest "cmd_meta.json & -Help (42 Befehle)" { $m = Get-Content (Join-Path $env:USERPROFILE ".domquery\cmd_meta.json") -Raw | ConvertFrom-Json; if (($m.PSObject.Properties | Measure-Object).Count -lt 41) { throw "cmd_meta < 41" }; foreach ($hc in @('domq-aimg','domq-all','domq-bdio','domq-card','domq-check','domq-combo','domq-de','domq-diff','domq-dns','domq-dpma','domq-expire','domq-export','domq-expose','domq-fav','domq-file','domq-gen','domq-help','domq-history','domq-info','domq-market','domq-matrix','domq-price','domq-qr','domq-relax','domq-release','domq-rollback','domq-score','domq-set','domq-sha256','domq-social','domq-ssl','domq-stats','domq-test','domq-th','domq-trace','domq-typo','domq-ui','domq-uninstall','domq-update','domq-version','domq-wayback','domq-whois')) { & $hc --help | Out-Null } }
+    Invoke-SingleTest "cmd_meta.json & -Help (42 Befehle)" { $m = Get-Content (Join-Path $env:USERPROFILE ".domquery\cmd_meta.json") -Raw | ConvertFrom-Json; if (($m.PSObject.Properties | Measure-Object).Count -lt 41) { throw "cmd_meta < 41" }; foreach ($hc in @('domq-aimg','domq-all','domq-audit','domq-bdio','domq-card','domq-check','domq-combo','domq-de','domq-diff','domq-dns','domq-dpma','domq-expire','domq-export','domq-expose','domq-fav','domq-file','domq-gen','domq-help','domq-history','domq-info','domq-market','domq-matrix','domq-price','domq-qr','domq-relax','domq-release','domq-rollback','domq-score','domq-set','domq-sha256','domq-social','domq-ssl','domq-stats','domq-test','domq-th','domq-trace','domq-typo','domq-ui','domq-uninstall','domq-update','domq-version','domq-wayback','domq-whois')) { & $hc --help | Out-Null } }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     if ($script:TestFail -gt 0) { Write-TestLog "❌ Fehlgeschlagene Tests ($($script:TestFail)): $($script:TestFailedNames -join ', ')" }
@@ -2346,7 +2402,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-aimg,domq-all,domq-bdio,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-aimg,domq-all,domq-audit,domq-bdio,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   $c = "$cmd"; if ($c -notmatch '^domq-') { $c = "domq-$c" }
   $opts = @('-Help','--help')

@@ -23,6 +23,11 @@
       "--help"
     ]
   ],
+  "domq-audit": [
+    "domq-audit <Domain|URL> [--demo] [--json]",
+    "Live-Website-Analyse (Struktur, SEO, Security, A11y, 0-100 Score) & Zukunftshinweise",
+    "domq-audit domquery.de"
+  ],
   "domq-bdio": [
     "domq-bdio <Domain|Marke> [--open] [--clean]",
     "Brand Draft I/O: SVG-Logo & HTML-Markenblatt offline",
