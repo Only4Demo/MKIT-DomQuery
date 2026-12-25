@@ -1927,7 +1927,7 @@ function Invoke-domqtestCore {
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
     $testLog = Join-Path $outDir "testlauf_test_${ts}.log"
     $script:TestOk = 0; $script:TestFail = 0; $script:TestFailedNames = [System.Collections.Generic.List[string]]::new()
-    $script:TestIdx = 0; $script:TestTotal = 41
+    $script:TestIdx = 0; $script:TestTotal = 47
     function Write-TestLog([string]$msg) { Write-Host $msg; Add-Content -Path $testLog -Value $msg -Encoding UTF8 }
     function Invoke-SingleTest([string]$Label, [scriptblock]$Sb) {
         $script:TestIdx++
