@@ -430,6 +430,15 @@
       "--help"
     ]
   ],
+  "domq-wayback": [
+    "domq-wayback <Domain> [--demo] [--json]",
+    "Wayback-Machine-Historie & Snapshot-Check",
+    [
+      "--demo",
+      "--json",
+      "--help"
+    ]
+  ],
   "domq-whois": [
     "domq-whois <Domain> [--raw]",
     "Klassischer Port-43 WHOIS-Lookup",

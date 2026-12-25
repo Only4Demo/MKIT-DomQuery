@@ -78,10 +78,10 @@ domq-update
 - **Standalone (falls das Toolkit nicht geladen ist):** `bash uninstall.sh` (macOS/Linux) bzw. `powershell -ExecutionPolicy Bypass -File uninstall.ps1` (Windows).
 
 <a id="befehlsuebersicht"></a>
-## 🛠 Befehlsübersicht nach Kategorien (41 Befehle)
+## 🛠 Befehlsübersicht nach Kategorien (42 Befehle)
 
 > **Schnellnavigation:**  
-> [🌐 Domain-Checks (11)](#kat-checks) · [🛡️ Analyse & Sicherheit (11)](#kat-analyse) · [🧬 Generator & Serien (3)](#kat-generator) · [👁️ Watchlist & Automation (4)](#kat-watchlist) · [⚙️ Verwaltung & System (12)](#kat-system)
+> [🌐 Domain-Checks (11)](#kat-checks) · [🛡️ Analyse & Sicherheit (12)](#kat-analyse) · [🧬 Generator & Serien (3)](#kat-generator) · [👁️ Watchlist & Automation (4)](#kat-watchlist) · [⚙️ Verwaltung & System (12)](#kat-system)
 
 ---
 
@@ -105,7 +105,7 @@ domq-update
 ---
 
 <a id="kat-analyse"></a>
-### 🛡️ Analyse & Sicherheit (11)
+### 🛡️ Analyse & Sicherheit (12)
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
@@ -119,7 +119,7 @@ domq-update
 | **19** | **`domq-ssl`** `<domain1.tld> [domain2 ...] [--audit]` | Prüft HTTP→HTTPS Redirect-Kette, TLS-Protokoll/Cipher, CA-Aussteller, SANs & Restlaufzeit | `domq-ssl domquery.de github.com` |
 | **20** | **`domq-trace`** `<domain.tld>` | Visualisiert den Auflösungspfad (IDN/Punycode → Root → TLD → Auth-NS → TLS/HTTP) | `domq-trace domquery.de` |
 | **21** | **`domq-typo`** `<domain1.tld> [domain2 ...] [--limit <n>]` | Prüft Typosquatting- & Phishing-Varianten (Dreher, Auslassungen, Tastatur-Nachbarn) | `domq-typo domquery.de --limit 25` |
-| **22** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--expiry] [--raw]` | Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, Ablaufdatum, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de --expiry` |
+| **23** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--expiry] [--raw]` | Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, Ablaufdatum, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de --expiry` |
 
 ---
 
@@ -128,9 +128,9 @@ domq-update
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
-| **23** | **`domq-combo`** `"<w1,w2>" "<w3,w4>" "<tld>" [--all] [--delay <sek>]` | Kombiniert Wortlisten und prüft alle Varianten | `domq-combo "smart,cloud,pro" "app,hub,lab" "de"` |
-| **24** | **`domq-gen`** `<länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]` | Generiert deutsche/englische Wörter (`de_words.txt` / `en_words.txt` via `--en`), Kunstwörter oder ICAO/DIN-Codes | `domq-gen --word dom 10 de --check` |
-| **25** | **`domq-th`** `"<präfix>" "<suffix>" "<tld>" [--all] [--delay <sek>]` | Serienabfrage mit Fortschritt und Export nach `~/_/DomQuery` | `domq-th "{{a..z},{0..9}}" "th" "de"` |
+| **24** | **`domq-combo`** `"<w1,w2>" "<w3,w4>" "<tld>" [--all] [--delay <sek>]` | Kombiniert Wortlisten und prüft alle Varianten | `domq-combo "smart,cloud,pro" "app,hub,lab" "de"` |
+| **25** | **`domq-gen`** `<länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]` | Generiert deutsche/englische Wörter (`de_words.txt` / `en_words.txt` via `--en`), Kunstwörter oder ICAO/DIN-Codes | `domq-gen --word dom 10 de --check` |
+| **26** | **`domq-th`** `"<präfix>" "<suffix>" "<tld>" [--all] [--delay <sek>]` | Serienabfrage mit Fortschritt und Export nach `~/_/DomQuery` | `domq-th "{{a..z},{0..9}}" "th" "de"` |
 
 ---
 
@@ -139,10 +139,10 @@ domq-update
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
-| **26** | **`domq-diff`** `[--watch\|--reset] [name1 ...]` | Vergleicht aktuelle Prüfungen mit früheren Läufen & zeigt neu freie/belegte Domains | `domq-diff --watch` |
-| **27** | **`domq-expire`** `[TAGE] [--all] [--json]` | Expiry- & Drop-Radar für Watchlist-Domains via RDAP & WHOIS-Fallback | `domq-expire 30 --all` |
-| **28** | **`domq-export`** `<csv\|json\|md\|html\|pdf> <domq-befehl ...>` | Speichert Prüfergebnisse als CSV, JSON, Markdown, HTML-Pitch-Report oder PDF nach `~/_/DomQuery` | `domq-export html domq-set mysamplename` |
-| **29** | **`domq-fav`** `<add\|list\|check\|watch\|schedule\|unschedule\|del\|clear> [domain ...]` | Verwaltet & prüft deine dauerhafte Domain-Merkliste (`favorites.txt`) | `domq-fav add wunschname.de && domq-fav check` |
+| **27** | **`domq-diff`** `[--watch\|--reset] [name1 ...]` | Vergleicht aktuelle Prüfungen mit früheren Läufen & zeigt neu freie/belegte Domains | `domq-diff --watch` |
+| **28** | **`domq-expire`** `[TAGE] [--all] [--json]` | Expiry- & Drop-Radar für Watchlist-Domains via RDAP & WHOIS-Fallback | `domq-expire 30 --all` |
+| **29** | **`domq-export`** `<csv\|json\|md\|html\|pdf> <domq-befehl ...>` | Speichert Prüfergebnisse als CSV, JSON, Markdown, HTML-Pitch-Report oder PDF nach `~/_/DomQuery` | `domq-export html domq-set mysamplename` |
+| **30** | **`domq-fav`** `<add\|list\|check\|watch\|schedule\|unschedule\|del\|clear> [domain ...]` | Verwaltet & prüft deine dauerhafte Domain-Merkliste (`favorites.txt`) | `domq-fav add wunschname.de && domq-fav check` |
 
 ---
 
@@ -151,18 +151,18 @@ domq-update
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
-| **30** | **`domq-help`** | Zeigt die farbige Befehlsübersicht im Terminal | `domq-help` |
-| **31** | **`domq-history`** `[suchbegriff\|--free\|--open]` | Durchsucht & filtert lokale Prüfverläufe nach freien Domains oder öffnet den Ordner | `domq-history --free` |
-| **32** | **`domq-relax`** `[--game\|--blocks]` | ANSI-Blockgrafik-Screensaver (`▀▄█░▒▓`), TLD-Catcher & Domain-Stacker Block-Puzzle | `domq-relax --game` |
-| **33** | **`domq-release`** `<version> [nachricht]` | *(Entwicklungs-Mac)* Aktualisiert Version/Doku, baut, testet, pusht & archiviert | `domq-release v4.41.7 "Doku-Update"` |
-| **34** | **`domq-rollback`** `[version]` | Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v4.41.6` |
-| **35** | **`domq-sha256`** `[text] [--avalanche] [--file <pfad>] [--self]` | Demonstriert den SHA-256-Algorithmus (5 Phasen & Avalanche-Effekt) & prüft Toolkit-Integrität | `domq-sha256 mysamplename.de --avalanche` |
-| **36** | **`domq-stats`** `[--export\|--reset]` | Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
-| **37** | **`domq-test`** `[basisname\|--live [befehl1 ...\|--all]\|--log]` | Führt den automatischen Selbsttest & Live-Tests über alle 41 Befehle aus | `domq-test mysamplename` |
-| **38** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 41 Befehle in 5 Kategorien) | `domq-ui` |
-| **39** | **`domq-uninstall`** `[-Purge\|--purge]` | Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
-| **40** | **`domq-update`** `[/pfad\|--github\|-Github]` | Aktualisiert das Toolkit vom NAS/lokalen Ordner oder GitHub (inkl. SHA256-Check) | `domq-update` |
-| **41** | **`domq-version`** | Zeigt die installierte Toolkit-Version an | `domq-version` |
+| **31** | **`domq-help`** | Zeigt die farbige Befehlsübersicht im Terminal | `domq-help` |
+| **32** | **`domq-history`** `[suchbegriff\|--free\|--open]` | Durchsucht & filtert lokale Prüfverläufe nach freien Domains oder öffnet den Ordner | `domq-history --free` |
+| **33** | **`domq-relax`** `[--game\|--blocks]` | ANSI-Blockgrafik-Screensaver (`▀▄█░▒▓`), TLD-Catcher & Domain-Stacker Block-Puzzle | `domq-relax --game` |
+| **34** | **`domq-release`** `<version> [nachricht]` | *(Entwicklungs-Mac)* Aktualisiert Version/Doku, baut, testet, pusht & archiviert | `domq-release v4.41.7 "Doku-Update"` |
+| **35** | **`domq-rollback`** `[version]` | Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v4.41.6` |
+| **36** | **`domq-sha256`** `[text] [--avalanche] [--file <pfad>] [--self]` | Demonstriert den SHA-256-Algorithmus (5 Phasen & Avalanche-Effekt) & prüft Toolkit-Integrität | `domq-sha256 mysamplename.de --avalanche` |
+| **37** | **`domq-stats`** `[--export\|--reset]` | Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
+| **38** | **`domq-test`** `[basisname\|--live [befehl1 ...\|--all]\|--log]` | Führt den automatischen Selbsttest & Live-Tests über alle 42 Befehle aus | `domq-test mysamplename` |
+| **39** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 42 Befehle in 5 Kategorien) | `domq-ui` |
+| **40** | **`domq-uninstall`** `[-Purge\|--purge]` | Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
+| **41** | **`domq-update`** `[/pfad\|--github\|-Github]` | Aktualisiert das Toolkit vom NAS/lokalen Ordner oder GitHub (inkl. SHA256-Check) | `domq-update` |
+| **42** | **`domq-version`** | Zeigt die installierte Toolkit-Version an | `domq-version` |
 
 ### ⚡ Globale Flags, RDAP-Cache & Fortschrittsanzeige (`--cache` / `--compact` / `--live` / `--belegt` / `--nolog`)
 
@@ -171,7 +171,7 @@ domq-update
 - **`--live`:** Erzwingt die Live-Statuszeile auch in nicht-interaktiven Umgebungen oder bei umgeleiteter Ausgabe.
 - **`--belegt` / `-Belegt`:** Blendet `BELEGT`-Meldungen in der Protokolldatei aus (im Terminal bleiben alle Meldungen sichtbar).
 - **`--nolog` / `-NoLog`:** Deaktiviert die automatische Datei-Protokollierung unter `~/_/DomQuery/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log`.
-- **Tab-Completion:** `domq-` + `Tab` gruppiert alle 41 Befehle übersichtlich nach den 5 Kategorien.
+- **Tab-Completion:** `domq-` + `Tab` gruppiert alle 42 Befehle übersichtlich nach den 5 Kategorien.
 
 
 ## 📄 Lizenz
