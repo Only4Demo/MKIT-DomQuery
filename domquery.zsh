@@ -4377,4 +4377,4 @@ PYEOF
 }
 
 # Optionaler lokaler Initiator-Layer
-[ -f "${HOME}/.domquery/private.zsh" ] && source "${HOME}/.domquery/private.zsh"
+if [ -f "${HOME}/.domquery/private.zsh" ]; then source "${HOME}/.domquery/private.zsh"; fi
