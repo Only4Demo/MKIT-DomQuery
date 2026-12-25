@@ -54,3 +54,7 @@
 
 ## 📈 Engineering- & Release-Evolution
 ![MKIT-DomQuery Engineering & Release Evolution (AI GENERATED)](https://domquery.de)
+
+
+### Phase 8 · Live-Website-Audit & Zukunfts-Check (`domq-audit`)
+- Prüft produktive Websites auf HTTPS, Antwortzeit, Semantik (`lang`, `<h1>`), Mobile Viewport, SEO (`og:*`, `canonical`), Schema.org `JSON-LD`, Security-Header (`HSTS`, `CSP`, `X-Frame-Options`), Barrierefreiheit (`alt`-Texte) sowie EU AI Act Art. 50 Transparenz (0–100 Punkte).
