@@ -91,7 +91,10 @@ function domq-qr {
 }
 
 function domq-score {
-    param([Parameter(Position=0)][string]$Domain = "mysamplename.de", [switch]$Demo, [switch]$Help)
+    param([Parameter(Position=0)][string]$Domain = "mysamplename.de", [switch]$Demo, [switch]$Json, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-score"; return }
+    if ($Domain -eq "--json" -or ($Rest -contains "--json")) { $Json = $true; if ($Domain -eq "--json") { $Domain = "mysamplename.de" } }
+    if ($Domain -eq "--demo" -or ($Rest -contains "--demo")) { $Demo = $true; if ($Domain -eq "--demo") { $Domain = "mysamplename.de" } }
     if ($Help) {
         Write-Host "🏆 domq-score <Domain> [-Demo]" -ForegroundColor Cyan
         Write-Host "   Berechnet den Marken- & Domain-Readiness-Score (0–100 Punkte) mit Balkendiagramm"
@@ -111,6 +114,7 @@ function domq-score {
     $sBrand = if ($len -ge 4 -and $len -le 10) { 15 } else { 11 }
     $tot = $sLen + $sType + $sTld + $sInfra + $sBrand
     $grade = if ($tot -ge 85) { "A+ (Top-Brand)" } elseif ($tot -ge 75) { "A (Sehr stark)" } elseif ($tot -ge 60) { "B (Solide)" } else { "C (Optimierbar)" }
+    if ($Json) { [PSCustomObject]@{ domain=$dom; score=$tot; grade=$grade; length=$sLen; type=$sType; tld=$sTld; infra=$sInfra; brand=$sBrand } | ConvertTo-Json -Compress; return }
     $bar = { param($p,$m) $f = [int]($p * 20 / $m); ("█" * $f) + ("░" * (20 - $f)) }
     Write-Host ("═" * 70) -ForegroundColor Cyan
     Write-Host "🏆 DOMAIN-READINESS-SCORE: $dom -> $tot / 100 Punkte [$grade]" -ForegroundColor White
@@ -133,7 +137,9 @@ function domq-wayback {
     try { $r = Invoke-RestMethod -Uri "https://archive.org" -TimeoutSec 8; if ($r.Count -gt 1) { Write-Host "🕰️  WAYBACK: $dom -> ✅ $($r.Count-1) Monats-Snapshots ($($r[1][0]) .. $($r[$r.Count-1][0]))" } else { Write-Host "🕰️  WAYBACK: $dom -> NONE" } } catch { Write-Host "🕰️  WAYBACK: $dom -> ERR" }
 }
 function domq-trace {
-    param([Parameter(Position=0)][string]$Domain = "domquery.de", [switch]$Demo, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    param([Parameter(Position=0)][string]$Domain = "domquery.de", [switch]$Demo, [switch]$Json, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    if ($Domain -eq "--json" -or ($Rest -contains "--json")) { $Json = $true; if ($Domain -eq "--json") { $Domain = "domquery.de" } }
+    if ($Domain -eq "--demo" -or ($Rest -contains "--demo")) { $Demo = $true; if ($Domain -eq "--demo") { $Domain = "domquery.de" } }
     if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-trace"; return }
     if ($Help) {
         Write-Host "🧭 domq-trace <Domain> [-Demo]" -ForegroundColor Cyan
@@ -145,6 +151,7 @@ function domq-trace {
     $tld = $dom.Split('.')[-1]
     $idn = [System.Globalization.IdnMapping]::new()
     $ace = try { $idn.GetAscii($dom) } catch { $dom }
+    if ($Json -and $Demo) { [PSCustomObject]@{ domain=$dom; ace=$ace; tld=$tld; mode="demo"; http="TLSv1.3 HTTP 200 OK" } | ConvertTo-Json -Compress; return }
     Write-Host ("═" * 70) -ForegroundColor Cyan
     Write-Host "🧭 DOMAIN-TRACE PIPELINE: $dom (ACE: $ace)" -ForegroundColor White
     Write-Host ("═" * 70) -ForegroundColor Cyan
