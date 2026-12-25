@@ -219,7 +219,9 @@ function domq-sha256 {
 }
 
 function domq-relax {
-    param([switch]$Game, [switch]$Blocks, [switch]$Demo, [int]$Seconds = 0, [switch]$Help)
+    param([Parameter(Position=0)][string]$Arg0 = "", [switch]$Game, [switch]$Blocks, [switch]$Demo, [int]$Seconds = 0, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    if ($Help -or $Arg0 -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-relax"; return }
+    if ($Arg0 -match '^\d+$') { $Seconds = [int]$Arg0 }
     if ($Help) {
         Write-Host "🎮 domq-relax [-Game] [-Blocks] [-Demo] [-Seconds <n>]" -ForegroundColor Cyan
         Write-Host "   Standard: ANSI-Blockgrafik-Screensaver (▀▄█░▒▓) · Beenden mit 'q'"
