@@ -1700,6 +1700,7 @@ Set-Alias -Name domq-market -Value Invoke-domqmarketCore -Scope Global
 
 function Invoke-domqexposeCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $deepMode = ($ArgsList -match "^(?i)--?deep$").Count -gt 0
     $doms = @($ArgsList | Where-Object { $_ -and $_ -notmatch "^-" })
     if ($doms.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3]" -ForegroundColor Yellow; return }
     if ($doms.Count -gt 3) { Write-Host ("❌ Maximal 3 Domains pro Exposé-Abfrage erlaubt (übergeben: {0})." -f $doms.Count) -ForegroundColor Red; return }
@@ -1716,6 +1717,7 @@ function Invoke-domqexposeCore {
         $r5 = (Invoke-domqsslCore -Audit $dom 6>&1 | Out-String).Trim(); $r6 = (Invoke-domqdpmaCore $base 6>&1 | Out-String).Trim()
         $r7 = (Invoke-domqmarketCore $dom 6>&1 | Out-String).Trim(); $r8 = (Invoke-domqsocialCore $base 6>&1 | Out-String).Trim()
         $r9 = (Invoke-domqtypoCore $dom -Limit 5 6>&1 | Out-String).Trim()
+        if ($deepMode) { $r9 += "nn" + ((domq-score $dom 6>&1 | Out-String).Trim()) + "nn" + ((domq-wayback $dom 6>&1 | Out-String).Trim()) + "nn" + ((domq-trace $dom 6>&1 | Out-String).Trim()) }
         $st = if ($r1 -match "ist FREI") { "FREI / TECHNISCH VERFÜGBAR" } elseif ($r1 -match "ist BELEGT") { "BELEGT / REGISTRIERT" } else { "MANUELLE PRÜFUNG" }
         $sc = if ($r1 -match "ist FREI") { "#16a34a" } elseif ($r1 -match "ist BELEGT") { "#dc2626" } else { "#d97706" }
         $bl = $base.ToLower(); $n = $bl.Length

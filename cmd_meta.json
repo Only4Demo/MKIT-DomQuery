@@ -144,12 +144,11 @@
     ]
   ],
   "domq-expose": [
-    "domq-expose <Domain1..3> [--open] [--clean]",
+    "domq-expose [--deep] [--open] <Domain1> [Domain2] [Domain3]",
     "Full-Service Domain-Exposé (HTML & PDF + QR)",
     [
+      "--deep",
       "--open",
-      "--clean",
-      "--cache",
       "--help"
     ]
   ],
