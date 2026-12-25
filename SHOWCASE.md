@@ -8,7 +8,7 @@
 ## 🎯 Projektidee & Entstehung (Zero-Budget Engineering)
 **MKIT-DomQuery** ([DomQuery.de](https://domquery.de)) wurde als Privatprojekt in einer beruflichen Übergangsphase konzipiert, entwickelt und veröffentlicht – als praktischer Nachweis für saubere Software-Architektur, Automatisierung und hohen Qualitätsanspruch.
 - **Budget:** **0 €** (keine Kapitalmittel, keine bezahlten KI-Abos – lediglich Strom & Internetanschluss auf über Jahrzehnte gewachsener Bestandshardware).
-- **Ergebnis:** Ein produktionsreifes Open-Source-CLI-Toolkit mit **42 Befehlen**, **46 automatisierten Selbsttests**, kryptografischer Update-Verifikation und Paketmanager-Integration.
+- **Ergebnis:** Ein produktionsreifes Open-Source-CLI-Toolkit mit **43 Befehlen**, **46 automatisierten Selbsttests**, kryptografischer Update-Verifikation und Paketmanager-Integration.
 
 ---
 
@@ -30,3 +30,7 @@
 - **Website & Live-Konfigurator:** [https://domquery.de](https://domquery.de)
 - **GitHub Repository:** [https://github.com/Only4Demo/MKIT-DomQuery](https://github.com/Only4Demo/MKIT-DomQuery)
 - **5-Folien Pitch-Deck:** [https://github.com/Only4Demo/MKIT-DomQuery/blob/main/PITCH.md](https://github.com/Only4Demo/MKIT-DomQuery/blob/main/PITCH.md)
+
+
+### Phase 8 · Live-Website-Audit & Zukunfts-Check (`domq-audit`)
+- Prüft produktive Websites auf HTTPS, Antwortzeit, Semantik (`lang`, `<h1>`), Mobile Viewport, SEO (`og:*`, `canonical`), Schema.org `JSON-LD`, Security-Header (`HSTS`, `CSP`, `X-Frame-Options`), Barrierefreiheit (`alt`-Texte) sowie EU AI Act Art. 50 Transparenz (0–100 Punkte).

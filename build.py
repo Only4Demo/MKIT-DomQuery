@@ -110,7 +110,7 @@ def sync_prompt_fortsetzung():
         "3. **Selbsttest & Live-Tests:** Nach jedem Build `domq-test` sowie gezielte `domq-test --live <befehle>` ausführen; alle Syntax-Checks (`zsh -n`, `bash -n`, `node --check`) müssen grün sein.",
         "4. **Release-Automatisierung:** Versionen werden ausschließlich über `domq-release <patch|minor|major>` gepflegt (aktualisiert `VERSION`, `README.md`, `landingpage_domquery/*`, `PROMPT_FORTSETZUNG.md`, `SHA256SUMS`, Git-Tag und GitHub-Release).",
         "5. **Recht & Compliance:** Disclaimer-Footer (Markenrecht, Registry-Limits, Datenschutz & Lizenz) sowie Rate-Limiting / Whois-Schutz bleiben unverändert aktiv.",
-        "6. **Kontext-Sicherung:** `PROMPT_FORTSETZUNG.md` wird bei jedem `python3 build.py` automatisch mit aktueller Version, Befehlsliste und diesen Regeln generiert.\n7. **Tab-Übergabe (Anti-Token-Limit):** In neue Chat-Tabs ausschließlich `PROMPT_FORTSETZUNG.md` (~3 KB) hochladen – niemals `domquery.zsh` oder `domquery.ps1` im Ganzen anhängen.\n8. **NAS-Web-Staging (DS220+):** Web-Stände werden über `./deploy.sh nas-web` getrennt nach `/Volumes/web/_staging/` (`http://M1K3HOME/_staging/`, Port 80) synchronisiert; `domq-release` prüft das NAS-Staging automatisch (mit Localhost-Fallback).",
+        "6. **Kontext-Sicherung:** `PROMPT_FORTSETZUNG.md` wird bei jedem `python3 build.py` automatisch mit aktueller Version, Befehlsliste und diesen Regeln generiert.\n7. **Tab-Übergabe (Anti-Token-Limit):** In neue Chat-Tabs ausschließlich `PROMPT_FORTSETZUNG.md` (~3 KB) hochladen – niemals `domquery.zsh` oder `domquery.ps1` im Ganzen anhängen.\n8. **NAS-Web-Staging (DS220+):** Web-Stände werden über `./deploy.sh nas-web` getrennt nach `/Volumes/web/_/` (`DS220+ NAS Web-Staging (/_/)`, Port 80) synchronisiert; `domq-release` prüft das NAS-Staging automatisch (mit Localhost-Fallback).",
     ]
     (ROOT / "PROMPT_FORTSETZUNG.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"📝 PROMPT_FORTSETZUNG.md auf {ver} ({len(cmds)} Befehle) aktualisiert.")
@@ -200,3 +200,12 @@ assert _zc == _pc, f"❌ domq-help Paritätsfehler! Nur Zsh: {sorted(_zc - _pc)}
 
 print(f"✅ Paritäts-Check (Zsh vs. PS1): {len(_zf)} Funktionen, {len(_za)} Aliase & domq-help synchron.")
 
+
+# 4. Leak-Guard: Interne Initiator-Begriffe dürfen niemals in öffentlichen Doku-/Meta-Dateien stehen
+_forbidden = ("mkit-" + "sitegen", "mkit-" + "add", "mkit-" + "catalog", "M1K3" + "HOME", "_MKIT-DomQuery" + "_Private")
+for _pub in ["README.md", "SHOWCASE.md", "PITCH.md", "domquery.ps1", "cmd_meta.json"]:
+    if Path(_pub).exists():
+        _txt = Path(_pub).read_text(encoding="utf-8")
+        for _bad in _forbidden:
+            assert _bad not in _txt, f"❌ LEAK-GUARD: Interner Begriff {_bad} in öffentlicher Datei {_pub} gefunden!"
+print("🛡️  Leak-Guard: Keine internen Initiator-Daten in öffentlichen Repo-Dateien.")
