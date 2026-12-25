@@ -886,7 +886,9 @@ _domq_bar20() {
 }
 
 domq-score() {
-  local raw="${1:-mysamplename.de}" demo=0
+  local raw="" demo=0 json_out=0 _sa
+  for _sa in "$@"; do case "$_sa" in --help|-h) echo "🏆 domq-score <domain> [--demo] [--json]"; return 0;; --demo) demo=1;; --json) json_out=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_sa";; esac; done
+  [[ -z "$raw" ]] && raw="mysamplename.de"
   [[ "$raw" == "--help" || "$raw" == "-h" ]] && {
     echo "🏆 domq-score <domain> [--demo]"
     echo "   Berechnet den Marken- & Domain-Readiness-Score (0–100 Punkte) mit ANSI-Balkendiagramm"
@@ -923,6 +925,7 @@ domq-score() {
   (( total >= 85 )) && grade="A+ (Top-Brand)"
   (( total >= 75 && total < 85 )) && grade="A (Sehr stark)"
   (( total < 60 )) && grade="C (Optimierbar)"
+  if (( json_out == 1 )); then printf "{\"domain\":\"%s\",\"score\":%d,\"grade\":\"%s\",\"length\":%d,\"type\":%d,\"tld\":%d,\"infra\":%d,\"brand\":%d}\n" "$dom" "$total" "$grade" "$s_len" "$s_type" "$s_tld" "$s_infra" "$s_brand"; return 0; fi
   echo "══════════════════════════════════════════════════════════════════════"
   echo "🏆 DOMAIN-READINESS-SCORE: $dom -> $total / 100 Punkte [$grade]"
   echo "══════════════════════════════════════════════════════════════════════"
@@ -948,7 +951,9 @@ domq-wayback() {
 }
 
 domq-trace() {
-  local raw="${1:-domquery.de}" offline=0
+  local raw="" offline=0 json_out=0 _ta
+  for _ta in "$@"; do case "$_ta" in --help|-h) echo "🧭 domq-trace <domain> [--demo] [--json]"; return 0;; --demo) offline=1;; --json) json_out=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_ta";; esac; done
+  [[ -z "$raw" ]] && raw="domquery.de"
   [[ "$raw" == "--help" || "$raw" == "-h" ]] && {
     echo "🧭 domq-trace <domain> [--demo]"
     echo "   Visualisiert den Auflösungspfad (IDN -> Root -> TLD-NS -> Auth-NS -> TLS/HTTP)"
@@ -960,6 +965,9 @@ domq-trace() {
   local tld="${dom##*.}" ace="$dom"
   if command -v python3 >/dev/null 2>&1; then
     ace="$(python3 -c 'import sys; print(sys.argv[1].encode("idna").decode("ascii"))' "$dom" 2>/dev/null || echo "$dom")"
+  fi
+  if (( json_out == 1 )); then
+    if (( offline == 1 )); then printf "{\"domain\":\"%s\",\"ace\":\"%s\",\"tld\":\"%s\",\"mode\":\"demo\",\"http\":\"TLSv1.3 HTTP 200 OK\"}\n" "$dom" "$ace" "$tld"; return 0; fi
   fi
   echo "══════════════════════════════════════════════════════════════════════"
   echo "🧭 DOMAIN-TRACE PIPELINE: $dom (ACE: $ace)"
@@ -989,6 +997,7 @@ domq-trace() {
   if command -v curl >/dev/null 2>&1; then
     http_info="$(curl -sI -o /dev/null --max-time 5 -w 'HTTP %{http_code} · DNS %{time_namelookup}s · TLS %{time_appconnect}s · Gesamt %{time_total}s' "https://${ace}/" 2>/dev/null || echo 'Kein HTTPS-Endpunkt')"
   fi
+  if (( json_out == 1 )); then printf "{\"domain\":\"%s\",\"ace\":\"%s\",\"tld\":\"%s\",\"ns_tld\":\"%s\",\"ns_auth\":\"%s\",\"ips\":\"%s\",\"http\":\"%s\"}\n" "$dom" "$ace" "$tld" "$ns_tld" "$ns_auth" "$ips" "$http_info"; return 0; fi
   echo "5️⃣  TLS / HTTP:      $http_info"
   echo "══════════════════════════════════════════════════════════════════════"
 }
@@ -3320,7 +3329,8 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-relax (ANSI-Blockgrafik & --blocks)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-relax --demo >/dev/null && domq-relax --blocks --demo >/dev/null'
   _run_t "domq-qr (Unicode Terminal-QR-Code)" domq-qr domquery.de --demo
   _run_t "domq-score (0-100 Marken-Score)" domq-score domquery.de --demo
-  _run_t "domq-trace (DNS/TLS Auflösungspfad)" domq-trace domquery.de --demo
+  _run_t "domq-trace (--demo & --json)" domq-trace domquery.de --demo --json
+  _run_t "domq-score (--demo & --json)" domq-score domquery.de --demo --json
   _run_t "domq-sha256 (5-Phasen-Demo & --avalanche)" domq-sha256 mysamplename.de --demo --avalanche
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
   _run_t "domq-wayback domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de

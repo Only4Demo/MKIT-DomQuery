@@ -383,10 +383,11 @@
     ]
   ],
   "domq-trace": [
-    "domq-trace <Domain> [--demo]",
+    "domq-trace <Domain> [--demo] [--json]",
     "DNS-, IDN/Punycode-, Redirect- & TLS-Auflösungspfad",
     [
       "--demo",
+      "--json",
       "--help"
     ]
   ],
