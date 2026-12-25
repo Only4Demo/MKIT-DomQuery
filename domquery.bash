@@ -2740,8 +2740,8 @@ _domq_step() {
   cat "$tmpf"; rm -f "$tmpf"
 }
 _domq_expose_core() {
-  local domains=() do_open_pdf=0
-  while [ $# -gt 0 ]; do case "$1" in --open) do_open_pdf=1 ;; -*) ;; *) domains+=("$1") ;; esac; shift; done
+  local domains=() do_open_pdf=0 deep_mode=0
+  while [ $# -gt 0 ]; do case "$1" in --open) do_open_pdf=1 ;; --deep) deep_mode=1 ;; -*) ;; *) domains+=("$1") ;; esac; shift; done
   if [ ${#domains[@]} -eq 0 ]; then echo "Verwendung: domq-expose [--open] <domain1> [domain2] [domain3]"; return 1; fi
   if [ ${#domains[@]} -gt 3 ]; then echo "❌ Maximal 3 Domains pro Exposé-Abfrage erlaubt (übergeben: ${#domains[@]})."; return 1; fi
   local outdir="$HOME/_/DomQuery"; mkdir -p "$outdir"
@@ -2777,6 +2777,15 @@ _domq_expose_core() {
     r7=$(_domq_step 6 10 "Handelsplätze (Sedo/Dan/Afternic/Nicsell)" "_domq_market_core \"$dom\"")
     r8=$(_domq_step 7 10 "Social-Media-Handles prüfen" "_domq_social_core \"$base\"")
     r9=$(_domq_step 8 10 "Typosquatting-Varianten (Top 5)" "_domq_typo_core \"$dom\" --limit 5")
+    if [ "$deep_mode" -eq 1 ]; then
+      r9="${r9}
+
+$(domq-score "$dom" 2>/dev/null)
+
+$(domq-wayback "$dom" 2>/dev/null)
+
+$(domq-trace "$dom" 2>/dev/null)"
+    fi
     _domq_exp_py() {
     python3 - "$dom" "$base" "$tld" "$ts_h" "$ver" "$hf" "$pf" "$r1" "$r2" "$r3" "$r4" "$r5" "$r6" "$r7" "$r8" "$r9" "$1" << 'PYE'
 import sys, re, html, os, shutil, subprocess, base64
