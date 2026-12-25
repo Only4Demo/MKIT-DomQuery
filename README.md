@@ -119,6 +119,7 @@ domq-update
 | **19** | **`domq-ssl`** `<domain1.tld> [domain2 ...] [--audit]` | Prüft HTTP→HTTPS Redirect-Kette, TLS-Protokoll/Cipher, CA-Aussteller, SANs & Restlaufzeit | `domq-ssl domquery.de github.com` |
 | **20** | **`domq-trace`** `<domain.tld>` | Visualisiert den Auflösungspfad (IDN/Punycode → Root → TLD → Auth-NS → TLS/HTTP) | `domq-trace domquery.de` |
 | **21** | **`domq-typo`** `<domain1.tld> [domain2 ...] [--limit <n>]` | Prüft Typosquatting- & Phishing-Varianten (Dreher, Auslassungen, Tastatur-Nachbarn) | `domq-typo domquery.de --limit 25` |
+| **22** | **`domq-wayback`** `<domain.tld> [--demo] [--json]` | Prüft die Wayback-Machine-Archivhistorie (Erst-/Letzt-Snapshot & Anzahl via CDX API) | `domq-wayback domquery.de` |
 | **23** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--expiry] [--raw]` | Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, Ablaufdatum, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de --expiry` |
 
 ---
