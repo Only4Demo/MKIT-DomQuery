@@ -161,7 +161,7 @@ try:
     <circle cx="270" cy="182" r="7" fill="#38bdf8"/><text x="270" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v2.x</text><text x="270" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">DNS/SSL &amp; DPMA</text>
     <circle cx="475" cy="182" r="7" fill="#34d399"/><text x="475" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v3.x</text><text x="475" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">Matrix &amp; Exposé</text>
     <circle cx="680" cy="182" r="7" fill="#34d399"/><text x="680" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v4.27</text><text x="680" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">Windows PS &amp; Live-UI</text>
-    <circle cx="865" cy="182" r="8" fill="#fbbf24"/><text x="865" y="204" text-anchor="middle" fill="#fbbf24" font-weight="700">{latest_tag}</text><text x="865" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">40 Cmds &amp; Cache</text>
+    <circle cx="865" cy="182" r="8" fill="#fbbf24"/><text x="865" y="204" text-anchor="middle" fill="#fbbf24" font-weight="700">{latest_tag}</text><text x="865" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">41 Cmds &amp; Cache</text>
     <text x="28" y="255" fill="#cbd5e1">Codebasis ({tot_loc:,} Zeilen): macOS Zsh ({loc_zsh:,}) · Linux Bash ({loc_bash:,}) · Windows PowerShell ({loc_ps1:,})</text>
     <rect x="28" y="268" width="864" height="14" rx="7" fill="#1e293b"/>
     <rect x="28" y="268" width="864" height="14" rx="7" fill="url(#bar)"/>
@@ -179,11 +179,24 @@ print("🚀 Build komplett!")
 import re as _re
 _z = open("domquery.zsh", encoding="utf-8").read()
 _p = open("domquery.ps1", encoding="utf-8").read()
-_zh = _z[_z.index("domq-help()"):_z.index("\n}", _z.index("domq-help()"))]
+
+# 1. Echte Funktionsdefinitionen abgleichen
+_zf = set(_re.findall(r"^(domq-[a-z0-9-]+)\(\)", _z, flags=_re.M))
+_pf = set(_re.findall(r"^function\s+(domq-[a-z0-9-]+)\b", _p, flags=_re.M | _re.I))
+assert _zf == _pf, f"❌ Funktions-Paritätsfehler! Fehlt in PS1: {sorted(_zf - _pf)} | Fehlt in Zsh: {sorted(_pf - _zf)}"
+
+# 2. Aliase (dq*) abgleichen
+_za = set(_re.findall(r"^\s*alias\s+(dq[a-z0-9-]+)=", _z, flags=_re.M))
+_pa = set(_re.findall(r"Set-Alias\s+(?:-Name\s+)?(dq[a-z0-9-]+)\b", _p, flags=_re.I))
+if _za != _pa:
+    print(f"⚠️ Alias-Abweichung: Fehlt in PS1: {sorted(_za - _pa)} | Fehlt in Zsh: {sorted(_pa - _za)}")
+
+# 3. domq-help Einträge abgleichen
+_zh = _z[_z.index("_domq_help_core()"):_z.index("\n}\n", _z.index("_domq_help_core()"))]
 _ph = _p[_p.index("function domq-help"):_p.index("\nfunction ", _p.index("function domq-help") + 10)]
-_zc = set(_re.findall(r"\bdomq-[a-z0-9]+\b", _zh))
-_pc = set(_re.findall(r"\bdomq-[a-z0-9]+\b", _ph))
-_miss = sorted(_zc - _pc)
-assert not _miss, f"❌ domq-help Paritätsfehler! Fehlt in domquery.ps1: {_miss}"
-print(f"✅ Paritäts-Check (domq-help Zsh vs. PS1): {len(_zc)} Befehle synchron.")
+_zc = set(_re.findall(r"\bdomq-[a-z0-9-]+\b", _zh)) & _zf
+_pc = set(_re.findall(r"\bdomq-[a-z0-9-]+\b", _ph)) & _pf
+assert _zc == _pc, f"❌ domq-help Paritätsfehler! Nur Zsh: {sorted(_zc - _pc)} | Nur PS1: {sorted(_pc - _zc)}"
+
+print(f"✅ Paritäts-Check (Zsh vs. PS1): {len(_zf)} Funktionen, {len(_za)} Aliase & domq-help synchron.")
 
