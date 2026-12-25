@@ -2213,12 +2213,12 @@ _domq_release_core() {
       local _nas_web_ok=0
       if [ -d "/Volumes/web" ] && [ -x "$proj/deploy.sh" ]; then
         (cd "$proj" && ./deploy.sh nas-web >/dev/null 2>&1) || true
-        if curl -fsS --max-time 4 "http://M1K3HOME/_staging/web_live/index.html" | command grep "buildA4Sheet" >/dev/null 2>&1; then
-          curl -fsS --max-time 5 "http://M1K3HOME/_staging/web_live/api.php?action=check&domain=domquery.de" >/dev/null 2>&1 || true
+        if curl -fsS --max-time 4 "http://M1K3HOME/_/web_live/index.html" | command grep "buildA4Sheet" >/dev/null 2>&1; then
+          curl -fsS --max-time 5 "http://M1K3HOME/_/web_live/api.php?action=check&domain=domquery.de" >/dev/null 2>&1 || true
           _nas_web_ok=1
-          echo "🌐 NAS-Staging Server-Test (http://M1K3HOME/_staging/ auf Port 80) erfolgreich."
+          echo "🌐 NAS-Staging Server-Test (http://M1K3HOME/_/ auf Port 80) erfolgreich."
         else
-          echo "⚠️  NAS-Staging (http://M1K3HOME/_staging/) nicht erreichbar – wechsle auf Localhost-Fallback..."
+          echo "⚠️  NAS-Staging (http://M1K3HOME/_/) nicht erreichbar – wechsle auf Localhost-Fallback..."
         fi
       else
         echo "ℹ️  /Volumes/web nicht gemountet – nutze Localhost-Fallback für Web-Live-Test..."
