@@ -28,7 +28,7 @@ function domq-version {
 
 function domq-card {
     param([Parameter(Position=0)][string]$Domain = "domquery.de", [string]$Name = "", [string]$Role = "", [string]$Mail = "", [string]$Email = "", [string]$Phone = "", [string]$Org = "", [switch]$VCard, [switch]$Clean, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
-    if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-card"; return }
+    if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp \"domq-card\"; return }
     if ($Help) { Write-Host "🪪 domq-card <Domain> [-Name ...] [-Role ...] [-Email|-Mail ...] [-Phone ...] [-Org ...] [-VCard] [-Clean]" -ForegroundColor Cyan; return }
     if ($Domain -notmatch '\.') { $Domain = "$Domain.de" }; $Domain = $Domain.ToLower()
     if ($Email -and -not $Mail) { $Mail = $Email }; if (-not $Mail) { $Mail = "hallo@$Domain" }
@@ -59,7 +59,6 @@ function domq-card {
 
 function domq-qr {
     param([Parameter(Position=0)][string]$Target = "https://domquery.de", [switch]$Demo, [switch]$Help)
-    if (($args -match '^(?i)(--help|-h|-help)$') -or ($Target -match '^(?i)(--help|-h|-help)$') -or ($Demo -match '^(?i)(--help|-h|-help)$') -or ($Help -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-qr"; return }
     if ($Help) {
         Write-Host "📱 domq-qr <Domain|URL> [-Demo]" -ForegroundColor Cyan
         Write-Host "   Rendert einen scannbaren Unicode-QR-Code (▀▄█ ) direkt im Terminal"
@@ -93,7 +92,6 @@ function domq-qr {
 
 function domq-score {
     param([Parameter(Position=0)][string]$Domain = "mysamplename.de", [switch]$Demo, [switch]$Help)
-    if (($args -match '^(?i)(--help|-h|-help)$') -or ($Domain -match '^(?i)(--help|-h|-help)$') -or ($Demo -match '^(?i)(--help|-h|-help)$') -or ($Help -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-score"; return }
     if ($Help) {
         Write-Host "🏆 domq-score <Domain> [-Demo]" -ForegroundColor Cyan
         Write-Host "   Berechnet den Marken- & Domain-Readiness-Score (0–100 Punkte) mit Balkendiagramm"
@@ -127,7 +125,6 @@ function domq-score {
 
 function domq-trace {
     param([Parameter(Position=0)][string]$Domain = "domquery.de", [switch]$Demo, [switch]$Help)
-    if (($args -match '^(?i)(--help|-h|-help)$') -or ($Domain -match '^(?i)(--help|-h|-help)$') -or ($Demo -match '^(?i)(--help|-h|-help)$') -or ($Help -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-trace"; return }
     if ($Help) {
         Write-Host "🧭 domq-trace <Domain> [-Demo]" -ForegroundColor Cyan
         Write-Host "   Visualisiert den Auflösungspfad (IDN -> Root -> TLD -> Auth-NS -> TLS/HTTP)"
@@ -172,7 +169,6 @@ function Get-DomQSha256Hex([byte[]]$Bytes) {
 
 function domq-sha256 {
     param([Parameter(Position=0)][string]$Text = "mysamplename.de", [switch]$Avalanche, [string]$File, [switch]$Self, [switch]$Fast, [switch]$Demo, [switch]$Help)
-    if (($args -match '^(?i)(--help|-h|-help)$') -or ($Text -match '^(?i)(--help|-h|-help)$') -or ($Avalanche -match '^(?i)(--help|-h|-help)$') -or ($File -match '^(?i)(--help|-h|-help)$') -or ($Self -match '^(?i)(--help|-h|-help)$') -or ($Fast -match '^(?i)(--help|-h|-help)$') -or ($Demo -match '^(?i)(--help|-h|-help)$') -or ($Help -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-sha256"; return }
     if ($Help) {
         Write-Host "🔐 domq-sha256 [Text] [-Avalanche] [-File <Pfad>] [-Self] [-Fast]" -ForegroundColor Cyan
         Write-Host "   Demonstriert das SHA-256-Verfahren in 5 Phasen (Ref: sha256algorithm.com)"
@@ -224,7 +220,6 @@ function domq-sha256 {
 
 function domq-relax {
     param([switch]$Game, [switch]$Blocks, [switch]$Demo, [int]$Seconds = 0, [switch]$Help)
-    if (($args -match '^(?i)(--help|-h|-help)$') -or ($Game -match '^(?i)(--help|-h|-help)$') -or ($Blocks -match '^(?i)(--help|-h|-help)$') -or ($Demo -match '^(?i)(--help|-h|-help)$') -or ($Seconds -match '^(?i)(--help|-h|-help)$') -or ($Help -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-relax"; return }
     if ($Help) {
         Write-Host "🎮 domq-relax [-Game] [-Blocks] [-Demo] [-Seconds <n>]" -ForegroundColor Cyan
         Write-Host "   Standard: ANSI-Blockgrafik-Screensaver (▀▄█░▒▓) · Beenden mit 'q'"
@@ -482,6 +477,7 @@ function _domq_http_rdap {
 
 function Invoke-domqdeCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
+    if ($Domains -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-diff"; return }
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-de <domain1[.de]> [domain2 ...]"; return }
     $idn = New-Object System.Globalization.IdnMapping
     $favFile = Join-Path (Join-Path $HOME ".domquery") "favorites.txt"
@@ -910,7 +906,6 @@ function domq-export {
         [Parameter(Position=0)][string]$Format,
         [Parameter(Position=1)][scriptblock]$Command
     )
-    if (($args -match '^(?i)(--help|-h|-help)$') -or ($Format -match '^(?i)(--help|-h|-help)$') -or ($Command -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-export"; return }
     $fmt = if ($Format) { $Format.ToLower().Trim() } else { "" }
     if (($fmt -notin @("csv","json","md","html","pdf")) -or -not $Command) {
         Write-Host "Verwendung: domq-export <csv|json|md|html|pdf> { <domq-befehl> }"
@@ -1054,7 +1049,6 @@ function domq-dpma {
   param(
     [Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList
   )
-    if (($args -match '^(?i)(--help|-h|-help)$') -or ($ArgsList -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-dpma"; return }
     $terms = @()
   $Open = $false; $De = $false; $Eu = $false; $Ir = $false; $Hr = $false; $All = $false
   foreach ($a in $ArgsList) {
@@ -2134,10 +2128,8 @@ function Invoke-DomQRun {
     $script:DomQLastLog = ""
 }
 
-function domq-de      {
-    if ($args -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-de"; return } Invoke-DomQRun ${function:Invoke-domqdeCore} $args "de" }
-function domq-all     {
-    if ($args -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-all"; return } Invoke-DomQRun ${function:Invoke-domqallCore} $args "all" }
+function domq-de      { Invoke-DomQRun ${function:Invoke-domqdeCore} $args "de" }
+function domq-all     { Invoke-DomQRun ${function:Invoke-domqallCore} $args "all" }
 function domq-set     { Invoke-DomQRun ${function:Invoke-domqsetCore} $args "set" }
 function domq-info    { Invoke-DomQRun ${function:Invoke-domqinfoCore} $args "info" }
 function domq-social  { Invoke-DomQRun ${function:Invoke-domqsocialCore} $args "social" }
@@ -2145,12 +2137,9 @@ function domq-ssl     { Invoke-DomQRun ${function:Invoke-domqsslCore} $args "ssl
 function domq-matrix  { Invoke-DomQRun ${function:Invoke-domqmatrixCore} $args "matrix" }
 function domq-history {
     foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-history"; return } } $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqhistoryCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
-function domq-typo    {
-    if ($args -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-typo"; return } Invoke-DomQRun ${function:Invoke-domqtypoCore} $args "typo" }
-function domq-whois   {
-    if ($args -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-whois"; return } Invoke-DomQRun ${function:Invoke-domqwhoisCore} $args "whois" }
-function domq-price   {
-    if ($args -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-price"; return } Invoke-DomQRun ${function:Invoke-domqpriceCore} $args "price" }
+function domq-typo    { Invoke-DomQRun ${function:Invoke-domqtypoCore} $args "typo" }
+function domq-whois   { Invoke-DomQRun ${function:Invoke-domqwhoisCore} $args "whois" }
+function domq-price   { Invoke-DomQRun ${function:Invoke-domqpriceCore} $args "price" }
 function domq-dns     { Invoke-DomQRun ${function:Invoke-domqdnsCore} $args "dns" }
 function domq-combo   { Invoke-DomQRun ${function:Invoke-domqcomboCore} $args "combo" }
 function domq-th      { Invoke-DomQRun ${function:Invoke-domqthCore} $args "th" }
@@ -2178,7 +2167,6 @@ function domq-uninstall {
 function domq-update  {
     foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-update"; return } } $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqupdateCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
 function domq-help {
-    if ($args -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-help"; return }
     Write-Host "🌐 MKIT-DomQuery ($(Get-DomQVersion)) – BEFEHLE NACH KATEGORIEN (41 Befehle · AI GENERATED)" -ForegroundColor Cyan
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor DarkGray
@@ -2353,7 +2341,6 @@ function domq-stats {
 
 function domq-release {
     param([string]$Version = '', [string]$Message = '', [switch]$Help, [switch]$SkipTest)
-    if (($args -match '^(?i)(--help|-h|-help)$') -or ($Version -match '^(?i)(--help|-h|-help)$') -or ($Message -match '^(?i)(--help|-h|-help)$') -or ($Help -match '^(?i)(--help|-h|-help)$') -or ($SkipTest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-release"; return }
     Write-Host "▶ domq-release" -ForegroundColor Cyan
     if ($Help -or $Version -in @('--help', '-h', '')) {
         Write-Host "  Verwendung: domq-release <patch|minor|major|vX.Y.Z> [commit-nachricht] [--skip-test]"
@@ -2627,6 +2614,7 @@ Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
 
 function domq-diff {
     param([string]$Domain, [switch]$Reset, [switch]$Watch)
+    if ($Help -or ($args -match '^(?i)(--help|-h|-help)$') -or ($Domains -match '^(?i)(--help|-h|-help)$') -or ($Name -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-diff"; return }
     if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-diff"; return }
     Write-Host "▶ domq-diff" -ForegroundColor Cyan
     $snapDir = Join-Path $env:USERPROFILE "_\DomQuery\snapshots"
@@ -2662,7 +2650,6 @@ function domq-diff {
 }
 
 function domq-expire {
-    if ($args -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-expire"; return }
     [CmdletBinding()]
     param([int]$Days = 60, [switch]$All, [switch]$Json)
     $favFile = if ($env:DOMQUERY_FAV_FILE) { $env:DOMQUERY_FAV_FILE } else { Join-Path $HOME ".domquery_favorites" }
@@ -2699,8 +2686,7 @@ function domq-expire {
 }
 
 function domq-bdio {
-    param([Parameter(Position=0)
-    if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($args -match '^(?i)(--help|-h|-help)$') -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp \"domq-bdio\"; return }][string]$Domain = "mysamplename.de", [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    param([Parameter(Position=0)][string]$Domain = "mysamplename.de", [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
     if ($Help -or $Domain -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-bdio"; return }
     $base = ($Domain -replace '^https?://','') -replace '/.*$',''
     $name = $base.Split('.')[0]
