@@ -93,5 +93,5 @@ Damit bei Erweiterungen keine veralteten Zähler oder Manifeste stehen bleiben, 
    - `packaging/winget/Only4Demo.MKIT-DomQuery.yaml` (WinGet – `PackageVersion`, `RelativeFilePath`, `InstallerUrl`, `InstallerSha256`)
    - `SHA256SUMS` via `python3 build.py` neu erzeugen
 3. **Landingpages & Web-Teaser:**
-   - `landingpage_domquery/` (`index.html`, `demo-domq.html` – wird durch `build.py` / `domq-release` geprüft und synchronisiert)
+   - `landingpage_domquery/` (`index.html`, `demo-domq.html` – bei neuen/geänderten Befehlen `python3 sync_demo_page.py` ausführen; `build.py` prüft 100% Befehls-Parität zu `cmd_meta.json`)
    - Lokaler Web-Ordner `_MKIT-Web/index.html` (`MKIT.de` Teaser: Befehlsanzahl & Fallback-Version, nicht im Git-Repo)
