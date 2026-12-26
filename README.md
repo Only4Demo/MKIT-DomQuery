@@ -87,7 +87,7 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 ## 🛠 Befehlsübersicht nach Kategorien (43 Befehle)
 
 > **Schnellnavigation:**  
-> [🌐 Domain-Checks (11)](#kat-checks) · [🛡️ Analyse & Sicherheit (12)](#kat-analyse) · [🧬 Generator & Serien (3)](#kat-generator) · [👁️ Watchlist & Automation (4)](#kat-watchlist) · [⚙️ Verwaltung & System (12)](#kat-system)
+> [🌐 Domain-Checks (11)](#kat-checks) · [🛡️ Analyse & Sicherheit (12)](#kat-analyse) · [🧬 Generator & Serien (3)](#kat-generator) · [👁️ Watchlist & Automation (4)](#kat-watchlist) · [⚙️ Verwaltung & System (13)](#kat-system)
 
 ---
 
@@ -154,7 +154,7 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 ---
 
 <a id="kat-system"></a>
-### ⚙️ Verwaltung & System (12)
+### ⚙️ Verwaltung & System (13)
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
