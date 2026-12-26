@@ -137,21 +137,23 @@ function domq-wayback {
     try { $r = Invoke-RestMethod -Uri "https://archive.org" -TimeoutSec 8; if ($r.Count -gt 1) { Write-Host "🕰️  WAYBACK: $dom -> ✅ $($r.Count-1) Monats-Snapshots ($($r[1][0]) .. $($r[$r.Count-1][0]))" } else { Write-Host "🕰️  WAYBACK: $dom -> NONE" } } catch { Write-Host "🕰️  WAYBACK: $dom -> ERR" }
 }
 function domq-audit {
-    param([string]$Domain = "", [switch]$Demo, [switch]$Json, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    param([string]$Domain = "", [switch]$Demo, [switch]$Json, [switch]$Compact, [switch]$Detail, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
     if ($Help -or $Domain -match "^(?i)(--help|-h|-help)$" -or ($Rest -match "^(?i)(--help|-h|-help)$")) { Show-DomQCmdHelp "domq-audit"; return }
     if ($Rest -match "^(?i)(--demo|-demo)$") { $Demo = $true }
     if ($Rest -match "^(?i)(--json|-json)$") { $Json = $true }
-    if ([string]::IsNullOrWhiteSpace($Domain)) { Write-Host "🔎 domq-audit <Domain|URL> [-Demo] [-Json]" -ForegroundColor Cyan; return }
+    if ($Rest -match "^(?i)(--compact|-compact|-c)$") { $Compact = $true }
+    if ($Rest -match "^(?i)(--detail|-detail|-v)$") { $Detail = $true }
+    if ([string]::IsNullOrWhiteSpace($Domain)) { Write-Host "🔎 domq-audit <Domain|URL> [-Detail] [-Compact] [-Demo] [-Json]" -ForegroundColor Cyan; return }
     $url = if ($Domain -match "^https?://") { $Domain.Trim() } else { "https://$($Domain.Trim())" }
     $dom = ($url -replace "^https?://", "").Split("/")[0]
     $status = 200; $ms = 42; $hdrs = @{}; $html = ""
     if ($Demo) {
         $hdrs = @{ "strict-transport-security"="max-age=31536000"; "content-security-policy"="default-src self"; "x-frame-options"="SAMEORIGIN" }
-        $html = "<!doctype html><html lang=`"de`"><head><title>$dom - Demo</title><meta name=`"description`" content=`"Demo`"><meta name=`"viewport`" content=`"width=device-width`"><meta property=`"og:title`" content=`"$dom`"><link rel=`"canonical`" href=`"https://$dom`"><script type=`"application/ld+json`">{}</script></head><body><h1>$dom</h1><img src=`"a.svg`" alt=`"Logo`"></body></html>"
+        $html = "<!doctype html><html lang=`"de`"><head><title>$dom - Demo Audit Check</title><meta name=`"description`" content=`"Demo-Analyse fuer technische SEO- und Security-Readiness.`"><meta name=`"viewport`" content=`"width=device-width`"><meta property=`"og:title`" content=`"$dom`"><link rel=`"canonical`" href=`"https://$dom`"><script type=`"application/ld\+json`">{}</script></head><body><h1>$dom</h1><img src=`"a.svg`" alt=`"Logo`"></body></html>"
     } else {
         $sw = [System.Diagnostics.Stopwatch]::StartNew()
         try {
-            $resp = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 8 -UserAgent "MKIT-DomQuery-Audit/4.46"
+            $resp = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 8 -UserAgent "MKIT-DomQuery-Audit/4.47"
             $status = [int]$resp.StatusCode; $html = [string]$resp.Content
             foreach ($k in $resp.Headers.Keys) { $hdrs[$k.ToLower()] = [string]$resp.Headers[$k] }
         } catch {
@@ -160,36 +162,52 @@ function domq-audit {
         }
         $sw.Stop(); $ms = [int]$sw.ElapsedMilliseconds
     }
-    $secCount = 0; foreach ($h in @("strict-transport-security","content-security-policy","x-frame-options")) { if ($hdrs.ContainsKey($h)) { $secCount++ } }
+    $titleTxt = if ($html -match "(?is)<title[^>]*>(.*?)</title>") { $Matches[1].Trim() } else { "" }
+    $descTxt = if ($html -match "(?i)<meta[^>]+name=[`"']description[`"'][^>]+content=[`"']([^`"']*)") { $Matches[1].Trim() } elseif ($html -match "(?i)<meta[^>]+content=[`"']([^`"']*)[`"'][^>]+name=[`"']description[`"']") { $Matches[1].Trim() } else { "" }
+    $h1Count = ([regex]::Matches($html, "(?is)<h1[^>]*>.*?</h1>")).Count
+    $jsonLdOk = $false
+    $jMatches = [regex]::Matches($html, "(?is)<script[^>]+type=[`"']application/ld\+json[`"'][^>]*>(.*?)</script>")
+    if ($jMatches.Count -gt 0) {
+        try { foreach ($m in $jMatches) { $null = $m.Groups[1].Value.Trim() | ConvertFrom-Json }; $jsonLdOk = $true } catch { $jsonLdOk = $false }
+    }
+    $imgsAll = ([regex]::Matches($html, "(?is)<img[^>]*>")).Count
+    $imgsAlt = ([regex]::Matches($html, "(?is)<img[^>]*alt=[`"'][^`"'\s][^`"']*[`"']")).Count
+    $secCount = 0; foreach ($h in @("strict-transport-security","content-security-policy","x-frame-options","x-content-type-options")) { if ($hdrs.ContainsKey($h)) { $secCount++ } }
     $checks = @(
-        @{ name="HTTPS & Status 200"; ok=($url.StartsWith("https://") -and $status -eq 200); pts=15; tip="HTTPS aktivieren und HTTP 200 sicherstellen." },
-        @{ name="Antwortzeit < 800 ms"; ok=($ms -lt 800); pts=10; tip="Ladezeit ($ms ms) durch Caching/CDN optimieren." },
-        @{ name="HTML <title> & Description"; ok=(($html -match "(?is)<title[^>]*>.+?</title>") -and ($html -match "(?i)name=[`"']description[`"']")); pts=15; tip="<title> und <meta name=description> ergänzen." },
-        @{ name="Semantik (lang & H1)"; ok=(($html -match "(?i)<html[^>]+lang=") -and ($html -match "(?is)<h1[^>]*>.+?</h1>")); pts=10; tip="<html lang=de> und genau eine <h1>-Überschrift setzen." },
-        @{ name="Mobile Viewport"; ok=($html -match "(?i)name=[`"']viewport[`"']"); pts=10; tip="<meta name=viewport> für Mobilgeräte einbinden." },
-        @{ name="SEO-Signale (OG & Canonical)"; ok=(($html -match "(?i)property=[`"']og:") -and ($html -match "(?i)rel=[`"']canonical[`"']")); pts=10; tip="OpenGraph-Tags und rel=canonical pflegen." },
-        @{ name="Strukturierte Daten (JSON-LD)"; ok=($html -match "(?i)application/ld\+json"); pts=10; tip="Schema.org JSON-LD für KI-Suchmaschinen ergänzen." },
-        @{ name="Security-Header (HSTS/CSP/XFO)"; ok=($secCount -ge 2); pts=10; tip="HSTS, CSP und X-Frame-Options im Webserver setzen." },
-        @{ name="Barrierefreiheit (Alt-Texte)"; ok=(($html -notmatch "(?i)<img") -or ($html -match "(?i)<img[^>]*alt=")); pts=10; tip="Fehlende alt-Attribute bei Bildern ergänzen." }
+        @{ name="HTTPS & Status 200"; ok=($url.StartsWith("https://") -and $status -eq 200); pts=15; metric="HTTP $status"; tip="HTTPS aktivieren und HTTP 200 sicherstellen." },
+        @{ name="Antwortzeit < 800 ms"; ok=($ms -lt 800); pts=10; metric="$ms ms"; tip="Ladezeit ($ms ms) durch Caching/CDN optimieren." },
+        @{ name="HTML <title> & Description"; ok=(($titleTxt.Length -ge 10) -and ($descTxt.Length -ge 30)); pts=15; metric="Title $($titleTxt.Length) Z. · Desc $($descTxt.Length) Z."; tip="Aussagekräftigen <title> ($($titleTxt.Length) Z.) und Description ($($descTxt.Length) Z.) ergänzen." },
+        @{ name="Semantik (lang & 1x H1)"; ok=(($html -match "(?i)<html[^>]+lang=") -and ($h1Count -eq 1)); pts=10; metric="H1: ${h1Count}x"; tip="<html lang=de> und genau eine <h1>-Überschrift setzen (gefunden: $h1Count)." },
+        @{ name="Mobile Viewport"; ok=($html -match "(?i)name=[`"']viewport[`"']"); pts=10; metric=$(if ($html -match "(?i)name=[`"']viewport[`"']"){"vorhanden"}else{"fehlt"}); tip="<meta name=viewport> für Mobilgeräte einbinden." },
+        @{ name="SEO-Signale (OG & Canonical)"; ok=(($html -match "(?i)property=[`"']og:") -and ($html -match "(?i)rel=[`"']canonical[`"']")); pts=10; metric="OG + Canonical"; tip="OpenGraph-Tags und rel=canonical pflegen." },
+        @{ name="Valides JSON-LD (Schema.org)"; ok=$jsonLdOk; pts=10; metric="$($jMatches.Count) Block(s)"; tip="Valides Schema.org JSON-LD für KI-Suchmaschinen ergänzen." },
+        @{ name="Security-Header (HSTS/CSP/XFO)"; ok=($secCount -ge 2); pts=10; metric="$secCount/4 Header"; tip="Mind. 2 Security-Header (HSTS, CSP, XFO, XCTO) im Webserver setzen." },
+        @{ name="Barrierefreiheit (Alt-Texte)"; ok=(($imgsAll -eq 0) -or ($imgsAlt -eq $imgsAll)); pts=10; metric="$imgsAlt/$imgsAll Bilder"; tip="Nicht-leere alt-Attribute bei Bildern ergänzen ($imgsAlt/$imgsAll)." }
     )
     $score = 0; $tips = @()
     foreach ($c in $checks) { if ($c.ok) { $score += $c.pts } else { $tips += $c.tip } }
     if ($html -notmatch "(?i)(ai generated|eu ai act)") { $tips += "Zukunftshinweis (EU AI Act Art. 50): Transparenzhinweis bei KI-Inhalten ergänzen." }
     if ($tips.Count -eq 0) { $tips += "Top-Basis! Nächster Schritt: Core Web Vitals, llms.txt & Monitoring (domq-fav)." }
-    if ($Json) { @{ domain=$dom; url=$url; status=$status; response_ms=$ms; score=$score; recommendations=$tips } | ConvertTo-Json -Depth 4; return }
+    if ($Json) { @{ domain=$dom; url=$url; status=$status; response_ms=$ms; score=$score; checks=$checks; recommendations=$tips } | ConvertTo-Json -Depth 4; return }
+    if ($Compact) {
+        Write-Host "🔎 $dom -> $score/100 Pkt. ($status · $ms ms)" -ForegroundColor Cyan
+        foreach ($c in $checks) { if (-not $c.ok) { Write-Host "   ⚠️ $($c.name) (0/$($c.pts) Pkt.): $($c.tip)" -ForegroundColor Yellow } }
+        return
+    }
     Write-Host ("=" * 70) -ForegroundColor DarkCyan
     Write-Host "🔎 LIVE-WEBSITE-AUDIT & ZUKUNFTS-CHECK: $dom ($status · $ms ms)" -ForegroundColor Cyan
     Write-Host ("=" * 70) -ForegroundColor DarkCyan
     foreach ($c in $checks) {
-        $icon = if ($c.ok) { "✅" } else { "⚠️ " }; $got = if ($c.ok) { $c.pts } else { 0 }
-        Write-Host ("  {0} {1,-34} ({2}/{3} Pkt.)" -f $icon, $c.name, $got, $c.pts)
+        $mark = if ($c.ok) { "✅" } else { "⚠️ " }
+        $got = if ($c.ok) { $c.pts } else { 0 }
+        $extra = if ($Detail) { " [$($c.metric)]" } else { "" }
+        Write-Host ("  {0} {1,-34} ({2,2}/{3} Pkt.){4}" -f $mark, $c.name, $got, $c.pts, $extra)
     }
     Write-Host ("-" * 70) -ForegroundColor DarkGray
-    Write-Host "🏆 WEBSITE-READINESS-SCORE: $score/100 Punkte" -ForegroundColor Yellow
-    Write-Host "🚀 ZUKUNFTSHINWEISE & OPTIMIERUNG:" -ForegroundColor Green
+    Write-Host "🏆 WEBSITE-READINESS-SCORE: $score/100 Punkte" -ForegroundColor Green
+    Write-Host "🚀 ZUKUNFTSHINWEISE & OPTIMIERUNG:" -ForegroundColor Yellow
     foreach ($t in $tips) { Write-Host "   • $t" }
 }
-
 function domq-trace {
     param([Parameter(Position=0)][string]$Domain = "domquery.de", [switch]$Demo, [switch]$Json, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
     if ($Domain -eq "--json" -or ($Rest -contains "--json")) { $Json = $true; if ($Domain -eq "--json") { $Domain = "domquery.de" } }

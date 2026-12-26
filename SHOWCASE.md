@@ -8,6 +8,7 @@
 ## 🎯 Projektidee & Entstehung (Zero-Budget Engineering)
 **MKIT-DomQuery** ([DomQuery.de](https://domquery.de)) wurde als Privatprojekt in einer beruflichen Übergangsphase konzipiert, entwickelt und veröffentlicht – als praktischer Nachweis für saubere Software-Architektur, Automatisierung und hohen Qualitätsanspruch.
 - **Budget:** **0 €** (keine Kapitalmittel, keine bezahlten KI-Abos – lediglich Strom & Internetanschluss auf über Jahrzehnte gewachsener Bestandshardware).
+- **Alltagstauglichkeit & Dogfooding:** Einheitliche Flag-Ergonomie (`--compact`, `--detail`, `--json`, `--demo`, `--help`) und täglicher Praxiseinsatz zur Qualitätssicherung eigener Web- und Domain-Projekte.
 - **Ergebnis:** Ein produktionsreifes Open-Source-CLI-Toolkit mit **43 Befehlen**, **46 automatisierten Selbsttests**, kryptografischer Update-Verifikation und Paketmanager-Integration.
 
 ---

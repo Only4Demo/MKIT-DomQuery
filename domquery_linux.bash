@@ -951,17 +951,17 @@ domq-wayback() {
 }
 
 domq-audit() {
-  local raw="" offline=0 json_out=0
-  for _aa in "$@"; do case "$_aa" in --help|-h) echo "🔎 domq-audit <domain|url> [--demo] [--json]"; return 0;; --demo) offline=1;; --json) json_out=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_aa";; esac; done
+  local raw="" offline=0 json_out=0 compact=0 detail=0
+  for _aa in "$@"; do case "$_aa" in --help|-h) echo "🔎 domq-audit <domain|url> [--detail] [--compact] [--demo] [--json]"; return 0;; --demo) offline=1;; --json) json_out=1;; --compact|-c) compact=1;; --detail|-v) detail=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_aa";; esac; done
   if [[ -z "$raw" ]]; then
-    echo "🔎 domq-audit <domain|url> [--demo] [--json]"
+    echo "🔎 domq-audit <domain|url> [--detail] [--compact] [--demo] [--json]"
     _domq_footer; return 1
   fi
-  python3 - "$raw" "$offline" "$json_out" << 'PY'
+  python3 - "$raw" "$offline" "$json_out" "$compact" "$detail" << 'PY'
 import sys, re, json, time, urllib.request, ssl
 from html.parser import HTMLParser
 
-raw, offline, json_out = sys.argv[1].strip(), sys.argv[2] == "1", sys.argv[3] == "1"
+raw, offline, json_out, compact, detail = sys.argv[1].strip(), sys.argv[2] == "1", sys.argv[3] == "1", sys.argv[4] == "1", sys.argv[5] == "1"
 url = raw if raw.startswith(("http://", "https://")) else f"https://{raw}"
 dom = re.sub(r"^https?://", "", url).split("/")[0]
 
@@ -970,7 +970,7 @@ class MetaParser(HTMLParser):
         super().__init__()
         self.in_title = False; self.title = ""; self.h1 = []; self.in_h1 = False
         self.meta = {}; self.links = []; self.imgs = 0; self.imgs_alt = 0; self.lang = ""
-        self.jsonld = False
+        self.jsonld_blocks = []; self.in_jsonld = False; self.cur_j = ""
     def handle_starttag(self, tag, attrs):
         d = dict(attrs)
         if tag == "html": self.lang = d.get("lang", "")
@@ -982,22 +982,26 @@ class MetaParser(HTMLParser):
         elif tag == "link": self.links.append(d.get("rel", ""))
         elif tag == "img":
             self.imgs += 1
-            if "alt" in d: self.imgs_alt += 1
-        elif tag == "script" and d.get("type") == "application/ld+json": self.jsonld = True
+            if d.get("alt", "").strip(): self.imgs_alt += 1
+        elif tag == "script" and d.get("type") == "application/ld+json":
+            self.in_jsonld = True; self.cur_j = ""
     def handle_endtag(self, tag):
         if tag == "title": self.in_title = False
         elif tag == "h1": self.in_h1 = False
+        elif tag == "script" and self.in_jsonld:
+            self.in_jsonld = False; self.jsonld_blocks.append(self.cur_j.strip())
     def handle_data(self, data):
         if self.in_title: self.title += data.strip()
         elif self.in_h1: self.h1.append(data.strip())
+        elif self.in_jsonld: self.cur_j += data
 
 if offline:
     status, ms, hdrs = 200, 42, {"strict-transport-security": "max-age=31536000", "content-security-policy": "default-src 'self'", "x-frame-options": "SAMEORIGIN"}
-    html = f"<!doctype html><html lang='de'><head><title>{dom} – Demo Audit</title><meta name='description' content='Demo-Analyse'><meta name='viewport' content='width=device-width'><meta property='og:title' content='{dom}'><link rel='canonical' href='https://{dom}'><script type='application/ld+json'>{{}}</script></head><body><h1>{dom}</h1><img src='a.svg' alt='Logo'></body></html>"
+    html = f"<!doctype html><html lang='de'><head><title>{dom} – Demo Audit Check</title><meta name='description' content='Demo-Analyse fuer technische SEO- und Security-Readiness.'><meta name='viewport' content='width=device-width'><meta property='og:title' content='{dom}'><link rel='canonical' href='https://{dom}'><script type='application/ld+json'>{{}}</script></head><body><h1>{dom}</h1><img src='a.svg' alt='Logo'></body></html>"
 else:
     t0 = time.time()
     ctx = ssl.create_default_context()
-    req = urllib.request.Request(url, headers={"User-Agent": "MKIT-DomQuery-Audit/4.46"})
+    req = urllib.request.Request(url, headers={"User-Agent": "MKIT-DomQuery-Audit/4.47"})
     try:
         with urllib.request.urlopen(req, timeout=8, context=ctx) as r:
             status = r.getcode()
@@ -1010,42 +1014,57 @@ else:
     ms = int((time.time() - t0) * 1000)
 
 p = MetaParser(); p.feed(html)
+jsonld_ok = False
+if p.jsonld_blocks:
+    try:
+        for b in p.jsonld_blocks: json.loads(b)
+        jsonld_ok = True
+    except Exception:
+        jsonld_ok = False
+desc_txt = p.meta.get("description", "")
+sec_cnt = sum(1 for h in ("strict-transport-security", "content-security-policy", "x-frame-options", "x-content-type-options") if h in hdrs)
+
 checks = [
-    ("HTTPS & Status 200", url.startswith("https://") and status == 200, 15, "HTTPS-Verschlüsselung aktivieren und HTTP 200 sicherstellen."),
-    ("Antwortzeit < 800 ms", ms < 800, 10, f"TTFB/Ladezeit ({ms} ms) durch Caching/CDN optimieren."),
-    ("HTML <title> & Description", bool(p.title) and bool(p.meta.get("description")), 15, "Aussagekräftigen <title> und <meta name='description'> ergänzen."),
-    ("Semantik (lang & H1)", bool(p.lang) and len(p.h1) >= 1, 10, "<html lang='de'> und genau eine klare <h1>-Hauptüberschrift setzen."),
-    ("Mobile Viewport", "viewport" in p.meta, 10, "<meta name='viewport' content='width=device-width, initial-scale=1'> einbinden."),
-    ("SEO-Signale (OG & Canonical)", any(k.startswith("og:") for k in p.meta) and ("canonical" in str(p.links)), 10, "OpenGraph-Tags (og:title/description) und rel='canonical' pflegen."),
-    ("Strukturierte Daten (JSON-LD)", p.jsonld, 10, "Schema.org JSON-LD für KI-Suchmaschinen & Rich Snippets ergänzen."),
-    ("Security-Header (HSTS/CSP/XFO)", sum(1 for h in ("strict-transport-security", "content-security-policy", "x-frame-options") if h in hdrs) >= 2, 10, "HSTS, Content-Security-Policy und X-Frame-Options im Webserver setzen."),
-    ("Barrierefreiheit (Alt-Texte)", p.imgs == 0 or p.imgs_alt == p.imgs, 10, f"Fehlende alt-Attribute bei Bildern ergänzen ({p.imgs_alt}/{p.imgs})."),
+    ("HTTPS & Status 200", url.startswith("https://") and status == 200, 15, f"HTTP {status}", "HTTPS-Verschlüsselung aktivieren und HTTP 200 sicherstellen."),
+    ("Antwortzeit < 800 ms", ms < 800, 10, f"{ms} ms", f"TTFB/Ladezeit ({ms} ms) durch Caching/CDN optimieren."),
+    ("HTML <title> & Description", len(p.title) >= 10 and len(desc_txt) >= 30, 15, f"Title {len(p.title)} Z. · Desc {len(desc_txt)} Z.", f"Aussagekräftigen <title> ({len(p.title)} Z.) und Description ({len(desc_txt)} Z.) ergänzen."),
+    ("Semantik (lang & 1x H1)", bool(p.lang) and len(p.h1) == 1, 10, f"lang='{p.lang or '-'}' · H1: {len(p.h1)}x", f"<html lang='de'> und genau eine <h1>-Hauptüberschrift setzen (gefunden: {len(p.h1)})."),
+    ("Mobile Viewport", "viewport" in p.meta, 10, "vorhanden" if "viewport" in p.meta else "fehlt", "<meta name='viewport' content='width=device-width, initial-scale=1'> einbinden."),
+    ("SEO-Signale (OG & Canonical)", any(k.startswith("og:") for k in p.meta) and ("canonical" in str(p.links)), 10, "OG + Canonical", "OpenGraph-Tags (og:title/description) und rel='canonical' pflegen."),
+    ("Valides JSON-LD (Schema.org)", jsonld_ok, 10, f"{len(p.jsonld_blocks)} Block(s)", "Valides Schema.org JSON-LD für KI-Suchmaschinen & Rich Snippets ergänzen."),
+    ("Security-Header (HSTS/CSP/XFO)", sec_cnt >= 2, 10, f"{sec_cnt}/4 Header", "Mind. 2 Security-Header (HSTS, CSP, XFO, XCTO) im Webserver setzen."),
+    ("Barrierefreiheit (Alt-Texte)", p.imgs == 0 or p.imgs_alt == p.imgs, 10, f"{p.imgs_alt}/{p.imgs} Bilder", f"Nicht-leere alt-Attribute bei Bildern ergänzen ({p.imgs_alt}/{p.imgs})."),
 ]
-score = sum(pts for _, ok, pts, _ in checks if ok)
-tips = [tip for _, ok, _, tip in checks if not ok]
+score = sum(pts for _, ok, pts, _, _ in checks if ok)
+tips = [tip for _, ok, _, _, tip in checks if not ok]
 if "ai generated" not in html.lower() and "eu ai act" not in html.lower():
     tips.append("Zukunftshinweis (EU AI Act Art. 50): Transparenzhinweis bei KI-generierten Inhalten/Grafiken ergänzen.")
 if not tips:
     tips.append("Top-Basis! Nächster Schritt: Core Web Vitals, llms.txt für KI-Crawler & automatisiertes Monitoring (domq-fav).")
 
-res = {"domain": dom, "url": url, "status": status, "response_ms": ms, "score": score, "checks": [{"name": n, "ok": ok, "points": pts} for n, ok, pts, _ in checks], "recommendations": tips}
+res = {"domain": dom, "url": url, "status": status, "response_ms": ms, "score": score, "checks": [{"name": n, "ok": ok, "points": pts, "metric": m} for n, ok, pts, m, _ in checks], "recommendations": tips}
 if json_out:
     print(json.dumps(res, indent=2, ensure_ascii=False))
+elif compact:
+    print(f"🔎 {dom} -> {score}/100 Pkt. ({status} · {ms} ms)")
+    for n, ok, pts, _, tip in checks:
+        if not ok:
+            print(f"   ⚠️ {n} (0/{pts} Pkt.): {tip}")
 else:
-    print(f"══════════════════════════════════════════════════════════════════════")
+    print("══════════════════════════════════════════════════════════════════════")
     print(f"🔎 LIVE-WEBSITE-AUDIT & ZUKUNFTS-CHECK: {dom} ({status} · {ms} ms)")
-    print(f"══════════════════════════════════════════════════════════════════════")
-    for n, ok, pts, _ in checks:
-        print(f"  {'✅' if ok else '⚠️ '} {n:<34} ({pts if ok else 0}/{pts} Pkt.)")
-    print(f"──────────────────────────────────────────────────────────────────────")
+    print("══════════════════════════════════════════════════════════════════════")
+    for n, ok, pts, m, _ in checks:
+        extra = f" [{m}]" if detail else ""
+        print(f"  {'✅' if ok else '⚠️ '} {n:<34} ({pts if ok else 0:>2}/{pts} Pkt.){extra}")
+    print("──────────────────────────────────────────────────────────────────────")
     print(f"🏆 WEBSITE-READINESS-SCORE: {score}/100 Punkte")
-    print(f"🚀 ZUKUNFTSHINWEISE & OPTIMIERUNG:")
+    print("🚀 ZUKUNFTSHINWEISE & OPTIMIERUNG:")
     for t in tips:
         print(f"   • {t}")
 PY
   _domq_footer
 }
-
 domq-trace() {
   local raw="" offline=0 json_out=0 _ta
   for _ta in "$@"; do case "$_ta" in --help|-h) echo "🧭 domq-trace <domain> [--demo] [--json]"; return 0;; --demo) offline=1;; --json) json_out=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_ta";; esac; done

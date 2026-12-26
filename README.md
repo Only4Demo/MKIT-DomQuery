@@ -158,7 +158,7 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
-| **31** | **`domq-audit`** `<domain\|url> [--demo\|--json]` | Phase-8 Website-, SEO-, Accessibility-, Security- & Zukunfts-Audit | `domq-audit domquery.de` |
+| **31** | **`domq-audit`** `<domain\|url> [--detail\|--compact\|--demo\|--json]` | Phase-8 Website-, SEO-, JSON-LD-, Accessibility-, Security- & Zukunfts-Audit | `domq-audit domquery.de --compact` |
 | **32** | **`domq-help`** | Zeigt die farbige Befehlsübersicht im Terminal | `domq-help` |
 | **33** | **`domq-history`** `[suchbegriff\|--free\|--open]` | Durchsucht & filtert lokale Prüfverläufe nach freien Domains oder öffnet den Ordner | `domq-history --free` |
 | **34** | **`domq-relax`** `[--game\|--blocks]` | ANSI-Blockgrafik-Screensaver (`▀▄█░▒▓`), TLD-Catcher & Domain-Stacker Block-Puzzle | `domq-relax --game` |

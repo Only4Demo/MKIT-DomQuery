@@ -45,7 +45,8 @@
 
 
 
-## Folie 6: Hinter dem Projekt — 0 € Budget, 100 % Qualitätsanspruch
+## Folie 6: Hinter dem Projekt — 0 € Budget, 100 % Qualitätsanspruch & Alltagstauglichkeit
+- **Konsequente Alltagstauglichkeit:** Alle 43 Befehle folgen einer einheitlichen Bedienlogik (`--compact`, `--detail`, `--json`, `--help`) und werden im täglichen Einsatz selbst zur Qualitätssicherung genutzt.
 
 - **Gelebte Eigeninitiative statt Stillstand:** Entstanden als Privatprojekt in einer beruflichen Übergangsphase – mit dem klaren Anspruch zu zeigen, was sich mit strukturierter Architektur und Ausdauer erreichen lässt.
 - **0 € Kapital- & KI-Budget:** Entwicklung und KI-Unterstützung kamen komplett ohne bezahlte Lizenzen oder Kapital aus – die einzigen laufenden Kosten sind Strom und Internetanschluss.

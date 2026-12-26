@@ -1,3 +1,4 @@
+import sys
 import json, re, subprocess
 from pathlib import Path
 
@@ -19,7 +20,7 @@ old = {re.sub(r"^\d+\.\s*", "", x["id"]): x for x in json.loads(m.group(1))}
 
 demo_args = {
     "domq-aimg": "domquery.de --demo",
-    "domq-audit": "domquery.de --demo",
+    "domq-audit": "domquery.de --demo --compact",
     "domq-wayback": "domquery.de --demo",
     "domq-trace": "domquery.de --demo",
     "domq-score": "mysamplename.de --demo",
@@ -66,7 +67,11 @@ offline_fallbacks = {
 
 CATS = {"domq-aimg": "Domain-Checks", "domq-all": "Domain-Checks", "domq-bdio": "Domain-Checks", "domq-card": "Domain-Checks", "domq-check": "Domain-Checks", "domq-de": "Domain-Checks", "domq-expose": "Domain-Checks", "domq-file": "Domain-Checks", "domq-market": "Domain-Checks", "domq-matrix": "Domain-Checks", "domq-set": "Domain-Checks", "domq-dns": "Analyse & Sicherheit", "domq-dpma": "Analyse & Sicherheit", "domq-info": "Analyse & Sicherheit", "domq-price": "Analyse & Sicherheit", "domq-qr": "Analyse & Sicherheit", "domq-score": "Analyse & Sicherheit", "domq-social": "Analyse & Sicherheit", "domq-ssl": "Analyse & Sicherheit", "domq-trace": "Analyse & Sicherheit", "domq-typo": "Analyse & Sicherheit", "domq-wayback": "Analyse & Sicherheit", "domq-whois": "Analyse & Sicherheit", "domq-combo": "Generator & Serien", "domq-gen": "Generator & Serien", "domq-th": "Generator & Serien", "domq-diff": "Watchlist & Automation", "domq-expire": "Watchlist & Automation", "domq-export": "Watchlist & Automation", "domq-fav": "Watchlist & Automation"}
 items = []
-for cid in sorted(meta.keys()):
+cids = sorted(meta.keys())
+for idx, cid in enumerate(cids, 1):
+    bar = "█" * int(idx * 10 / len(cids)) + "░" * (10 - int(idx * 10 / len(cids)))
+    sys.stdout.write(f"\r\033[K{"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[idx%10]} sync_demo_page [{idx:02d}/{len(cids)}] {bar} {cid:<16}")
+    sys.stdout.flush()
     info = meta[cid]
     prev = old.get(cid, {})
     args = demo_args.get(cid, prev.get("args", "mysamplename.de"))
@@ -83,4 +88,5 @@ for cid in sorted(meta.keys()):
 new_html = html[:m.start(1)] + json.dumps(items, ensure_ascii=False) + html[m.end(1):]
 new_html = re.sub(r'version:"[0-9.]+"', f'version:"{ver}"', new_html)
 html_p.write_text(new_html, encoding="utf-8")
+sys.stdout.write("\r\033[K"); sys.stdout.flush()
 print(f"✅ demo-domq.html auf {len(items)} Befehle (v{ver}) ohne statische Nummerierung aktualisiert.")
