@@ -158,18 +158,19 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
-| **31** | **`domq-help`** | Zeigt die farbige Befehlsübersicht im Terminal | `domq-help` |
-| **32** | **`domq-history`** `[suchbegriff\|--free\|--open]` | Durchsucht & filtert lokale Prüfverläufe nach freien Domains oder öffnet den Ordner | `domq-history --free` |
-| **33** | **`domq-relax`** `[--game\|--blocks]` | ANSI-Blockgrafik-Screensaver (`▀▄█░▒▓`), TLD-Catcher & Domain-Stacker Block-Puzzle | `domq-relax --game` |
-| **34** | **`domq-release`** `<version> [nachricht]` | *(Entwicklungs-Mac)* Aktualisiert Version/Doku, baut, testet, pusht & archiviert | `domq-release v4.41.7 "Doku-Update"` |
-| **35** | **`domq-rollback`** `[version]` | Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v4.41.6` |
-| **36** | **`domq-sha256`** `[text] [--avalanche] [--file <pfad>] [--self]` | Demonstriert den SHA-256-Algorithmus (5 Phasen & Avalanche-Effekt) & prüft Toolkit-Integrität | `domq-sha256 mysamplename.de --avalanche` |
-| **37** | **`domq-stats`** `[--export\|--reset]` | Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
-| **38** | **`domq-test`** `[basisname\|--live [befehl1 ...\|--all]\|--log]` | Führt den automatischen Selbsttest & Live-Tests über alle 43 Befehle aus | `domq-test mysamplename` |
-| **39** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 43 Befehle in 5 Kategorien) | `domq-ui` |
-| **40** | **`domq-uninstall`** `[-Purge\|--purge]` | Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
-| **41** | **`domq-update`** `[/pfad\|--github\|-Github]` | Aktualisiert das Toolkit vom NAS/lokalen Ordner oder GitHub (inkl. SHA256-Check) | `domq-update` |
-| **42** | **`domq-version`** | Zeigt die installierte Toolkit-Version an | `domq-version` |
+| **31** | **`domq-audit`** `<domain\|url> [--demo\|--json]` | Phase-8 Website-, SEO-, Accessibility-, Security- & Zukunfts-Audit | `domq-audit domquery.de` |
+| **32** | **`domq-help`** | Zeigt die farbige Befehlsübersicht im Terminal | `domq-help` |
+| **33** | **`domq-history`** `[suchbegriff\|--free\|--open]` | Durchsucht & filtert lokale Prüfverläufe nach freien Domains oder öffnet den Ordner | `domq-history --free` |
+| **34** | **`domq-relax`** `[--game\|--blocks]` | ANSI-Blockgrafik-Screensaver (`▀▄█░▒▓`), TLD-Catcher & Domain-Stacker Block-Puzzle | `domq-relax --game` |
+| **35** | **`domq-release`** `<version> [nachricht]` | *(Entwicklungs-Mac)* Aktualisiert Version/Doku, baut, testet, pusht & archiviert | `domq-release v4.41.7 "Doku-Update"` |
+| **36** | **`domq-rollback`** `[version]` | Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v4.41.6` |
+| **37** | **`domq-sha256`** `[text] [--avalanche] [--file <pfad>] [--self]` | Demonstriert den SHA-256-Algorithmus (5 Phasen & Avalanche-Effekt) & prüft Toolkit-Integrität | `domq-sha256 mysamplename.de --avalanche` |
+| **38** | **`domq-stats`** `[--export\|--reset]` | Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
+| **39** | **`domq-test`** `[basisname\|--live [befehl1 ...\|--all]\|--log]` | Führt den automatischen Selbsttest & Live-Tests über alle 43 Befehle aus | `domq-test mysamplename` |
+| **40** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 43 Befehle in 5 Kategorien) | `domq-ui` |
+| **41** | **`domq-uninstall`** `[-Purge\|--purge]` | Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
+| **42** | **`domq-update`** `[/pfad\|--github\|-Github]` | Aktualisiert das Toolkit vom NAS/lokalen Ordner oder GitHub (inkl. SHA256-Check) | `domq-update` |
+| **43** | **`domq-version`** | Zeigt die installierte Toolkit-Version an | `domq-version` |
 
 ### ⚡ Globale Flags, RDAP-Cache & Fortschrittsanzeige (`--cache` / `--compact` / `--live` / `--belegt` / `--nolog`)
 
