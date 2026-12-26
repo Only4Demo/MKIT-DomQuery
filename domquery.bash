@@ -2293,10 +2293,22 @@ _domq_release_core() {
         (cd "$HOME/Developer/homebrew-mkit-domquery" && git add -A && git commit -m "Update formula to $ver" && git push) >/dev/null 2>&1 && echo "🍺 Homebrew-Tap aktualisiert ($ver)"
       fi
       if [ -d "$HOME/Developer/macports-mkit-domquery/.git" ]; then
-        cp "$proj/packaging/macports/sysutils/mkit-domquery/Portfile" "$HOME/Developer/macports-mkit-domquery/sysutils/mkit-domquery/"
+        cp "$proj/packaging/macports/sysutils/mkit-domquery/Portfile" "$HOME/Developer/macports/sysutils/mkit-domquery/"
         (cd "$HOME/Developer/macports-mkit-domquery" && git add -A && git commit -m "Update Portfile to $ver" && git push) >/dev/null 2>&1 && echo "🚢 MacPorts-Repo aktualisiert ($ver)"
       fi
     fi
+  fi
+  local zb="/tmp/mkit-domquery-${ver}.zip"
+  if curl -fsSL "${gh_base}/Only4Demo/MKIT-DomQuery/archive/refs/tags/${ver}.zip" -o "$zb" 2>/dev/null; then
+    local zsha=$(shasum -a 256 "$zb" | awk "{print toupper(\$1)}")
+    rm -f "$zb"
+    if [ -n "$zsha" ] && [ -f "$proj/packaging/winget/Only4Demo.MKIT-DomQuery.yaml" ]; then
+      python3 -c 'import re,sys; p,v,s,b=sys.argv[1:5]; t=open(p).read(); t=re.sub(r"PackageVersion:\s*\S+",f"PackageVersion: {v}",t); t=re.sub(r"MKIT-DomQuery-[0-9.]+/install\.ps1",f"MKIT-DomQuery-{v}/install.ps1",t); t=re.sub(r"InstallerUrl:\s*\S+",f"InstallerUrl: {b}/Only4Demo/MKIT-DomQuery/archive/refs/tags/v{v}.zip",t); t=re.sub(r"InstallerSha256:\s*\S+",f"InstallerSha256: {s}",t); open(p,"w").write(t)' "$proj/packaging/winget/Only4Demo.MKIT-DomQuery.yaml" "$vnum" "$zsha" "$gh_base"
+      echo "🪟 WinGet-Manifest aktualisiert ($ver)"
+    fi
+  fi
+  if [ -n "$(git -C "$proj" status --porcelain Formula/ packaging/ 2>/dev/null)" ]; then
+    (cd "$proj" && python3 build.py >/dev/null 2>&1 && git add Formula/ packaging/ SHA256SUMS && git commit -m "chore(pkg): sync Homebrew, MacPorts & WinGet manifests to $ver" && git push) >/dev/null 2>&1 && echo "📦 Paket-Manifeste im Repo synchronisiert ($ver)"
   fi
 
   echo "✅ Release $ver erfolgreich abgeschlossen!" 

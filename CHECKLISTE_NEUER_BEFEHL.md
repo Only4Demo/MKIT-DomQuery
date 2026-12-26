@@ -77,3 +77,21 @@ Diese Checkliste stellt sicher, dass jeder neue öffentliche CLI-Befehl vollstä
 - [ ] **Web-Demos & Live-Cockpit komplett abgleichen** (`landingpage_domquery/demo-domq.html` inkl. `--args`/`--out`, `landingpage_domquery/konfigurator.html` inkl. Preset, `web_live/index.html` Modal/Web-Terminal; bei `web_live/` stets Live-Server `api.php` vs. lokalem `file://`-Fallback getrennt beachten!)
 - **Lösch- & Überschreibschutz (`~/.Trash`):** Niemals `rm` verwenden – zu löschende Dateien immer per `mv <datei> ~/.Trash/` verschieben. Vor dem Überschreiben geänderter Dateien immer erst eine Kopie per `cp <datei> ~/.Trash/<datei>.bak_<zeitstempel>` sichern.
 - [ ] **Plattform-Parität `domq-help` (Zsh, Bash & PowerShell):** Identische Befehlsanzahl, lückenlose Nummerierung (`1..N`), Kategorie-Summen sowie Plattform-Flags (`--flag` vs. `-Flag`) abgeglichen.
+
+
+## Pflicht-Checkliste: Doku, Zähler & Paket-Sync (bei jedem neuen Befehl / Release)
+
+Damit bei Erweiterungen keine veralteten Zähler oder Manifeste stehen bleiben, müssen folgende Stellen mitgezogen werden:
+
+1. **Befehlszähler synchronisieren (`N` Befehle):**
+   - `domquery.zsh` & `domquery.ps1`: Header-Kommentar, `domq-help` (Gesamtzahl & Kategorie-Kopf) sowie `domq-ui` Hinweiszeile
+   - `domquery.zsh` & `domquery.ps1`: `_domq_test_core` / `Invoke-domqtestCore` (`total=<Tests>`, `domq-completion`, `cmd_meta.json & --help` und Live-Test-Assertions)
+   - `README.md`: Gesamtzahl in der Überschrift, Kategorie-Zähler in der Schnellnavigation + Kategorie-Überschrift sowie neue Tabellenzeile inkl. durchgehender Nummerierung (`1..N`)
+2. **Paket-Manifeste & Prüfsummen:**
+   - `Formula/mkit-domquery.rb` (Homebrew)
+   - `packaging/macports/sysutils/mkit-domquery/Portfile` (MacPorts)
+   - `packaging/winget/Only4Demo.MKIT-DomQuery.yaml` (WinGet – `PackageVersion`, `RelativeFilePath`, `InstallerUrl`, `InstallerSha256`)
+   - `SHA256SUMS` via `python3 build.py` neu erzeugen
+3. **Landingpages & Web-Teaser:**
+   - `landingpage_domquery/` (`index.html`, `demo-domq.html` – wird durch `build.py` / `domq-release` geprüft und synchronisiert)
+   - Lokaler Web-Ordner `_MKIT-Web/index.html` (`MKIT.de` Teaser: Befehlsanzahl & Fallback-Version, nicht im Git-Repo)
