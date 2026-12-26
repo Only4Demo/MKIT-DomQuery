@@ -64,12 +64,13 @@ offline_fallbacks = {
     "domq-update": "🔄 Prüfe Quelle & SHA256SUMS (16 Dateien) -> Toolkit v" + ver + " ist aktuell.",
 }
 
+CATS = {"domq-aimg": "Domain-Checks", "domq-all": "Domain-Checks", "domq-bdio": "Domain-Checks", "domq-card": "Domain-Checks", "domq-check": "Domain-Checks", "domq-de": "Domain-Checks", "domq-expose": "Domain-Checks", "domq-file": "Domain-Checks", "domq-market": "Domain-Checks", "domq-matrix": "Domain-Checks", "domq-set": "Domain-Checks", "domq-dns": "Analyse & Sicherheit", "domq-dpma": "Analyse & Sicherheit", "domq-info": "Analyse & Sicherheit", "domq-price": "Analyse & Sicherheit", "domq-qr": "Analyse & Sicherheit", "domq-score": "Analyse & Sicherheit", "domq-social": "Analyse & Sicherheit", "domq-ssl": "Analyse & Sicherheit", "domq-trace": "Analyse & Sicherheit", "domq-typo": "Analyse & Sicherheit", "domq-wayback": "Analyse & Sicherheit", "domq-whois": "Analyse & Sicherheit", "domq-combo": "Generator & Serien", "domq-gen": "Generator & Serien", "domq-th": "Generator & Serien", "domq-diff": "Watchlist & Automation", "domq-expire": "Watchlist & Automation", "domq-export": "Watchlist & Automation", "domq-fav": "Watchlist & Automation"}
 items = []
 for cid in sorted(meta.keys()):
     info = meta[cid]
     prev = old.get(cid, {})
     args = demo_args.get(cid, prev.get("args", "mysamplename.de"))
-    cat = info[0] if isinstance(info, list) and len(info) > 0 else prev.get("cat", "Allgemein")
+    cat = CATS.get(cid, "Verwaltung & System")
     desc = info[1] if isinstance(info, list) and len(info) > 1 else prev.get("desc", "")
     if cid in offline_fallbacks:
         out = offline_fallbacks[cid]
