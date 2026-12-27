@@ -1,7 +1,7 @@
 # Projekt-Transparenzbericht: Green IT, KI-Einsatz, Stack & Security
 
 > **Motto:** *Tue Gutes und rede darüber – nachvollziehbar, ehrlich und ohne Marketing-Ballast.*  
-> **Projekt:** MKIT-DomQuery (`v4.36.24`) · **Lizenz:** MIT · **Transparenz-Hinweis:** EU AI Act Art. 50
+> **Projekt:** MKIT-DomQuery (`v4.48.0`) · **Lizenz:** MIT · **Transparenz-Hinweis:** EU AI Act Art. 50
 
 Dieser Bericht fasst zusammen, wie **MKIT-DomQuery** entwickelt wurde, welche Ressourcen es im Betrieb verbraucht und welche Sicherheits- und Qualitätsstandards im Alltag gelebt werden.
 
@@ -54,3 +54,29 @@ Auch ohne formale ISO-27001-Zertifizierung orientiert sich die Architektur an et
 
 * **41 automatisierte Selbsttests (`domq-test`):** Prüfen alle Kernfunktionen inklusive PDF-Export, 15-Min-RDAP-Cache und DE/EN-Wortgenerator plattformübergreifend auf macOS, Linux und Windows.
 * **34 Echtzeit-Live-Szenarien (`domq-test --live`):** Verifizieren das Zusammenspiel mit realen RDAP-, DNS-, TLS/SSL- und WHOIS-Endpunkten.
+---
+
+## 6. Cybersicherheit vs. Nachhaltigkeit in der IT (Bestandshardware & Testlabor)
+
+![Cybersicherheit vs. Nachhaltigkeit in der IT – Bestandshardware & Multi-OS-Labor](https://domquery.de)
+
+Ein zentrales Leitmotiv dieses Low-Budget-Projekts lautet: **„Cybersicherheit vs. Nachhaltigkeit in der IT“**. Wer sich heute sicher im Internet bewegen möchte, stößt bei älterer Hardware schnell an harte Grenzen. Mit dem Ende des offiziellen Hersteller-Supports veralten nicht nur Leistung, Energieeffizienz und Thermik (Hitzeentwicklung, laute Lüfter), sondern vor allem die Software-Kette – von BIOS und Bootloader über das Betriebssystem bis hin zu Browsern und Apps. Fehlen aktuelle TLS/HTTPS-Zertifikate, moderne Verschlüsselungsprotokolle und Sicherheitsupdates, wird selbst alltägliches Arbeiten (Surfen, E-Mail, Messaging) im Netz zum Sicherheitsrisiko oder schlicht unmöglich.
+
+### Bestandshardware statt Neukauf
+
+Ein Großteil der Hardware, die in diesem Projekt sowohl für die tägliche Arbeit als auch für plattformübergreifende Tests eingesetzt wird, besteht aus älteren Apple-Computern (`MacBook`, `MacBook Air`, `MacBook Pro`, `Mac mini`, `iMac`, `Mac Pro`), die herstellerseitig längst aus dem macOS-Support gefallen sind.
+
+Durch die gezielte Kombination aus gebrauchter, hochwertiger Bestandshardware, geringfügigen Hardware-Upgrades (Arbeitsspeicher-Erweiterung, Wechsel von mechanischen Festplatten auf SSD-Technik) und dem Einsatz des **OpenCore Legacy Patcher (OCLP)** als aktiver Projekt-Unterstützer lassen sich aktuelle macOS-Versionen stabil betreiben. Dadurch bleiben moderne Sicherheitsstandards gewahrt, ohne auf teure Neuanschaffungen ausweichen zu müssen:
+
+* **75 % bis 90 % Kostenersparnis:** Durch den gezielten Zukauf und die eigene Aufrüstung über die letzten fünf Jahre konnten gegenüber vergleichbarer Neuware rund **75 % bis 90 % der Investitionskosten** eingespart werden.
+* **100 % eigenes Elektronik-Know-how:** Durch eine abgeschlossene Ausbildung im Elektronikbereich konnten sämtliche Hardware-Umbauten, Diagnosen und Systemanpassungen vollständig in Eigenregie umgesetzt werden – ohne Zukauf externer Dienstleistungen.
+
+### Multi-OS-Architektur & Real-World-Testumgebung
+
+Auf nahezu jedem dieser mindestens **zehn Jahre alten** Geräte läuft weit mehr als nur ein einzelnes Betriebssystem, was sie zu idealen Test- und Entwicklungsplattformen für `Zsh`, `Bash` und `PowerShell` macht:
+
+| Plattform / System | Hardware- & Refit-Ausstattung | Betriebssysteme & Einsatzzweck |
+| :--- | :--- | :--- |
+| **Apple iMac10,1 (2009 · Non-Metal)** | **16 GB RAM** (Vollausbau), Umbau von `3,5"-HDD` auf `2,5"-SSD` | **macOS Sequoia** (via OpenCore Legacy Patcher) – ältestes Produktivsystem im Dauereinsatz: gemächlich, aber absolut stabil |
+| **Apple Bestands-Macs (> 10 Jahre)** | `MacBook`, `Air`, `Pro`, `mini`, `Mac Pro` mit RAM- & SSD-Upgrade | **macOS** (OCLP) + natives Dual-Boot **Windows 11** (Boot Camp, Testlizenz) + kostenfreie Linux-VMs (**Debian, Ubuntu, Kali Linux, Mageia, Linux Mint**) |
+| **Single-Board & x86-Systeme** | **Raspberry Pi** (seit der 1. Generation) sowie diverse **Intel- & AMD-Notebooks** | Native Linux- & Windows-Tests für Paketmanager, Shell-Kompatibilität und Netzwerk-Diagnose |

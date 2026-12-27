@@ -198,7 +198,7 @@ Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE))
 
 ## Transparenz, Green IT & Security
 
-- 📊 **[TRANSPARENZ.md](TRANSPARENZ.md)** – Green IT & Energiebilanz, ehrlicher KI-Einsatz (EU AI Act Art. 50), Technologie-Stack & Security-by-Design
+- 📊 **[TRANSPARENZ.md](TRANSPARENZ.md)** – Green IT & Energiebilanz, Bestandshardware & OpenCore Legacy Patcher (75–90 % Kostenersparnis), ehrlicher KI-Einsatz (EU AI Act Art. 50) & Security-by-Design
 
 ## 🖨️ Community-Merch & 3D-Druck-Vorlagen (`3d-print/`)
 - Kostenlose STL-Vorlagen (`domq-laptop-badge.stl`, `domq-keychain.stl`, `domq-desk-plate.stl`) zum Selbstdrucken (2-Farben-Layer-Swap ab 1,2 mm).
