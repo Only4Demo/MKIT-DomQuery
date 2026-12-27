@@ -80,3 +80,15 @@ Auf nahezu jedem dieser mindestens **zehn Jahre alten** Geräte läuft weit mehr
 | **Apple iMac10,1 (2009 · Non-Metal)** | **16 GB RAM** (Vollausbau), Umbau von `3,5"-HDD` auf `2,5"-SSD` | **macOS Sequoia** (via OpenCore Legacy Patcher) – ältestes Produktivsystem im Dauereinsatz: gemächlich, aber absolut stabil |
 | **Apple Bestands-Macs (> 10 Jahre)** | `MacBook`, `Air`, `Pro`, `mini`, `Mac Pro` mit RAM- & SSD-Upgrade | **macOS** (OCLP) + natives Dual-Boot **Windows 11** (Boot Camp, Testlizenz) + kostenfreie Linux-VMs (**Debian, Ubuntu, Kali Linux, Mageia, Linux Mint**) |
 | **Single-Board & x86-Systeme** | **Raspberry Pi** (seit der 1. Generation) sowie diverse **Intel- & AMD-Notebooks** | Native Linux- & Windows-Tests für Paketmanager, Shell-Kompatibilität und Netzwerk-Diagnose |
+### Inventarisierte Mac-Testflotte (44 Systeme, anonymisiert)
+
+Aus der eigenen Hardware-Inventarisierung stammen **44 Mac-Systeme** (Baujahre **2007 bis 2024**, davon **40 Intel-Macs**), die vollständig ohne Seriennummern oder Personenbezug als reale Testmatrix dienen:
+
+| Modellfamilie | Identifier (Baujahre) | Anzahl | RAM- & SSD-Ausbau | OS-Spektrum & Einsatz |
+| :--- | :--- | :---: | :--- | :--- |
+| **Apple Silicon (M2 / M4 Max)** | `Mac16,6`, `Mac14,3`, `Mac14,2` (2022–2024) | **4** | 8 – 36 GB RAM, 512 GB – 2 TB SSD | Aktuelles macOS, Hauptentwicklung & Linux-VMs |
+| **MacBook Pro (16" i9 & Touch Bar)** | `MacBookPro16,1`, `14,3`, `14,1` (2017–2019) | **5** | 8 – 64 GB RAM, 256 GB – 1 TB SSD | macOS + Dual-Boot Windows 11 (Boot Camp) & Linux-VMs |
+| **MacBook Pro (Unibody & Retina)** | `MacBookPro11,1`, `10,2`, `9,2`, `8,1` (2011–2013) | **13** | 8 – 16 GB RAM, 128 GB – 1 TB SSD | macOS + OCLP & Apple-Bash-3.2-Kompatibilitätstests |
+| **Mac mini (Core 2 Duo bis Haswell)** | `Macmini7,1`, `6,2`, `6,1`, `5,2`, `4,1`, `2,1` (2007–2014) | **10** | 4 – 16 GB RAM, 256 GB – 1 TB SSD | OS X 10.7 Server bis macOS 12.7 / OCLP-Dauerläufer |
+| **iMac (2009 bis Late 2013)** | `iMac14,3`, `14,2`, `12,1`, `10,1` (2009–2013) | **6** | 16 – 32 GB RAM, 128 GB – 2 TB SSD | macOS 10.13 / 10.15 bis **macOS Sequoia via OCLP** (`iMac10,1`) |
+| **MacBook & MacBook Air** | `MacBookAir9,1`, `7,2`, `MacBook10,1`, `8,1`, `4,1` (2008–2020) | **6** | 4 – 16 GB RAM, 256 – 512 GB SSD | OS X 10.7 bis macOS 15.8 / 13.7, mobile Test- & OCLP-Systeme |
