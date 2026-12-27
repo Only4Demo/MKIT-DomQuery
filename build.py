@@ -218,3 +218,18 @@ for _pub in ["README.md", "SHOWCASE.md", "PITCH.md", "domquery.ps1", "cmd_meta.j
         for _bad in _forbidden:
             assert _bad not in _txt, f"❌ LEAK-GUARD: Interner Begriff {_bad} in öffentlicher Datei {_pub} gefunden!"
 print("🛡️  Leak-Guard: Keine internen Initiator-Daten in öffentlichen Repo-Dateien.")
+
+# 5. 43/43-Hilfe-Paritätstest (--help Box & cmd_meta.json Abgleich)
+import json as _json, subprocess as _sp
+_meta = _json.load(open("cmd_meta.json", encoding="utf-8"))
+assert set(_meta.keys()) == _zf, f"❌ cmd_meta.json Abweichung: {set(_meta.keys()) ^ _zf}"
+for _cc in ("domq-ssl", "domq-dns", "domq-whois"):
+    assert "--compact" in _meta[_cc][2], f"❌ --compact fehlt in cmd_meta.json für {_cc}"
+_cmds_sorted = sorted(_zf)
+_zsh_test = "mkdir -p /tmp/domq_ci_home/.domquery && cp -f cmd_meta.json /tmp/domq_ci_home/.domquery/ && HOME=/tmp/domq_ci_home source ./domquery.zsh && " + " && ".join(f"echo '===CMD:{c}===' && {c} --help" for c in _cmds_sorted)
+_out = _sp.check_output(["zsh", "-c", _zsh_test], text=True)
+for _c in _cmds_sorted:
+    _seg = _out.split(f"===CMD:{_c}===")[1].split("===CMD:")[0]
+    for _lbl in ("📘 Befehl:", "🧭 Syntax:", "📝 Zweck:", "⚙️  Optionen:"):
+        assert _lbl in _seg, f"❌ Hilfe-Box unvollständig bei {_c} --help (fehlt: {_lbl})"
+print(f"📘 Hilfe-Paritäts-Test: {len(_cmds_sorted)}/{len(_cmds_sorted)} Befehle mit 4-Zeilen-Hilfebox verifiziert!")

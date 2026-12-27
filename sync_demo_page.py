@@ -1,4 +1,5 @@
-import sys
+import threading, time
+import sys, time, threading
 import json, re, subprocess
 from pathlib import Path
 
@@ -66,12 +67,42 @@ offline_fallbacks = {
 }
 
 CATS = {"domq-aimg": "Domain-Checks", "domq-all": "Domain-Checks", "domq-bdio": "Domain-Checks", "domq-card": "Domain-Checks", "domq-check": "Domain-Checks", "domq-de": "Domain-Checks", "domq-expose": "Domain-Checks", "domq-file": "Domain-Checks", "domq-market": "Domain-Checks", "domq-matrix": "Domain-Checks", "domq-set": "Domain-Checks", "domq-dns": "Analyse & Sicherheit", "domq-dpma": "Analyse & Sicherheit", "domq-info": "Analyse & Sicherheit", "domq-price": "Analyse & Sicherheit", "domq-qr": "Analyse & Sicherheit", "domq-score": "Analyse & Sicherheit", "domq-social": "Analyse & Sicherheit", "domq-ssl": "Analyse & Sicherheit", "domq-trace": "Analyse & Sicherheit", "domq-typo": "Analyse & Sicherheit", "domq-wayback": "Analyse & Sicherheit", "domq-whois": "Analyse & Sicherheit", "domq-combo": "Generator & Serien", "domq-gen": "Generator & Serien", "domq-th": "Generator & Serien", "domq-diff": "Watchlist & Automation", "domq-expire": "Watchlist & Automation", "domq-export": "Watchlist & Automation", "domq-fav": "Watchlist & Automation"}
+z_code = (ROOT / "domquery.zsh").read_text(encoding="utf-8")
+p_code = (ROOT / "domquery.ps1").read_text(encoding="utf-8")
+def get_flags(cid):
+    w_s = z_code.find(cid + "()")
+    w_e = z_code.find("\ndomq-", w_s + 10)
+    w_blk = z_code[w_s:w_e] if w_s != -1 else ""
+    via_run = "_domq_run " in w_blk
+    c_fn = "_" + cid.replace("-", "_") + "_core"
+    c_s = z_code.find(c_fn)
+    c_e = z_code.find("\n_domq_", c_s + 10) if c_s != -1 else -1
+    blk = w_blk + (z_code[c_s:c_e] if c_s != -1 else "")
+    return {
+        "help": via_run or ("--help" in blk),
+        "json": via_run or ("--json" in blk),
+        "compact": "--compact" in blk,
+        "demo": ("--demo" in blk) or ("--offline" in blk),
+        "cache": via_run or ("--cache" in blk),
+        "nolog": via_run or ("--nolog" in blk),
+        "ps1": ("function " + cid) in p_code
+    }
+
 items = []
 cids = sorted(meta.keys())
+_st = {"idx": 0, "cid": "", "run": True}
+def _spin():
+    f = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"; t = 0
+    while _st["run"]:
+        i = _st["idx"]
+        if i > 0 and _st["cid"] != "domq-expose":
+            bar = "█" * int(i * 10 / len(cids)) + "░" * (10 - int(i * 10 / len(cids)))
+            sys.stdout.write(f"\r\033[K{f[t%10]} sync_demo_page [{i:02d}/{len(cids)}] {bar} {_st['cid']:<16}")
+            sys.stdout.flush()
+        t += 1; time.sleep(0.08)
+_thr = threading.Thread(target=_spin, daemon=True); _thr.start()
 for idx, cid in enumerate(cids, 1):
-    bar = "█" * int(idx * 10 / len(cids)) + "░" * (10 - int(idx * 10 / len(cids)))
-    sys.stdout.write(f"\r\033[K{"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[idx%10]} sync_demo_page [{idx:02d}/{len(cids)}] {bar} {cid:<16}")
-    sys.stdout.flush()
+    _st["idx"], _st["cid"] = idx, cid
     info = meta[cid]
     prev = old.get(cid, {})
     args = demo_args.get(cid, prev.get("args", "mysamplename.de"))
@@ -83,8 +114,10 @@ for idx, cid in enumerate(cids, 1):
         out = run_zsh(f"{cid} {args}") or f"▶ {cid} {args}\n✅ Ausführung erfolgreich (v{ver})."
     else:
         out = run_zsh(f"{cid} --help") or f"▶ {cid} {args}\n✅ {desc}"
-    items.append({"id": cid, "cat": cat, "name": cid, "win": cid, "args": args, "desc": desc, "out": out})
+    items.append({"id": cid, "cat": cat, "name": cid, "win": cid, "args": args, "desc": desc, "out": out, "flags": get_flags(cid)})
 
+_st["run"] = False; _thr.join(timeout=0.2)
+sys.stdout.write("\r\033[K"); sys.stdout.flush()
 new_html = html[:m.start(1)] + json.dumps(items, ensure_ascii=False) + html[m.end(1):]
 new_html = re.sub(r'version:"[0-9.]+"', f'version:"{ver}"', new_html)
 html_p.write_text(new_html, encoding="utf-8")

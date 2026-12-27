@@ -659,6 +659,7 @@ if vcard_mode and back_f:
 CPY
 }
 domq-card() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-card"; return 0; }; done
   local dom="" name="" role="" mail="" phone="" org="" theme="dark" clean=0 open_f=0 sheet_f=0 png_f=0 pdf_f=0 vcard_f=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -747,6 +748,7 @@ CPY2
 }
 
 domq-qr() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-qr"; return 0; }; done
   local raw="${1:-https://domquery.de}" demo=0
   [[ "$raw" == "--help" || "$raw" == "-h" ]] && {
     echo "📱 domq-qr <domain|url> [--demo]"
@@ -886,6 +888,7 @@ _domq_bar20() {
 }
 
 domq-score() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-score"; return 0; }; done
   local raw="" demo=0 json_out=0 _sa
   for _sa in "$@"; do case "$_sa" in --help|-h) echo "🏆 domq-score <domain> [--demo] [--json]"; return 0;; --demo) demo=1;; --json) json_out=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_sa";; esac; done
   [[ -z "$raw" ]] && raw="mysamplename.de"
@@ -938,19 +941,21 @@ domq-score() {
 }
 
 domq-wayback() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-wayback"; return 0; }; done
   local raw="" offline=0 json_out=0 a
   for a in "$@"; do case "$a" in --help|-h) echo "🕰️  domq-wayback <domain.tld> [--demo] [--json]"; return 0;; --demo) offline=1;; --json) json_out=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$a";; esac; done
-  [[ -z "$raw" ]] && raw="domquery.de"
+  [[ -z "$raw" ]] && { echo "🕰️  domq-wayback <domain.tld> [--demo] [--json]"; return 0; }
   local dom="${raw#http://}"; dom="${dom#https://}"; dom="${dom%%/*}"; dom="${dom:l}"; [[ "$dom" != *.* ]] && dom="${dom}.de"
   local ace="$(python3 -c "import sys;print(sys.argv[1].encode('idna').decode('ascii'))" "$dom" 2>/dev/null || echo "$dom")"
   if (( offline == 1 )); then (( json_out == 1 )) && printf "{\"domain\":\"%s\",\"archived\":true,\"snapshots\":42}\n" "$dom" && return 0; echo "🕰️  WAYBACK: $dom (ACE: $ace) [DEMO] -> ✅ 42 Snapshots (2015-04-12 .. 2026-11-03)"; return 0; fi
   local res="$(python3 -c "import sys,urllib.request,json;u='https://archive.org[1]+'&output=json&fl=timestamp&collapse=timestamp:6&limit=500';r=json.loads(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'MKIT-DomQuery/4.42'}),timeout=8).read())[1:];print('NONE|0||' if not r else f'OK|{len(r)}|{r[0][0][:8]}|{r[-1][0][:8]}')" "$ace" 2>/dev/null || echo "ERR|0||")"
   local st="${res%%|*}" rest="${res#*|}"; local cnt="${rest%%|*}"; rest="${rest#*|}"; local f="${rest%%|*}" l="${rest#*|}"
   (( json_out == 1 )) && printf "{\"domain\":\"%s\",\"status\":\"%s\",\"snapshots\":%s,\"first\":\"%s\",\"last\":\"%s\"}\n" "$dom" "$st" "${cnt:-0}" "$f" "$l" && return 0
-  [[ "$st" == "OK" ]] && echo "🕰️  WAYBACK: $dom -> ✅ $cnt Monats-Snapshots ($f .. $l)" || echo "🕰️  WAYBACK: $dom -> $st"
+  [[ "$st" == "OK" ]] && echo "🕰️  WAYBACK: $dom -> ✅ $cnt Monats-Snapshots ($f .. $l)" || echo "🕰️  WAYBACK: $dom -> ⚠️  $st (CDX API langsam/nicht erreichbar · Tipp: --demo)"
 }
 
 domq-audit() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-audit"; return 0; }; done
   local raw="" offline=0 json_out=0 compact=0 detail=0
   for _aa in "$@"; do case "$_aa" in --help|-h) echo "🔎 domq-audit <domain|url> [--detail] [--compact] [--demo] [--json]"; return 0;; --demo) offline=1;; --json) json_out=1;; --compact|-c) compact=1;; --detail|-v) detail=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_aa";; esac; done
   if [[ -z "$raw" ]]; then
@@ -1066,6 +1071,7 @@ PY
   _domq_footer
 }
 domq-trace() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-trace"; return 0; }; done
   local raw="" offline=0 json_out=0 _ta
   for _ta in "$@"; do case "$_ta" in --help|-h) echo "🧭 domq-trace <domain> [--demo] [--json]"; return 0;; --demo) offline=1;; --json) json_out=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_ta";; esac; done
   [[ -z "$raw" ]] && raw="domquery.de"
@@ -1131,6 +1137,7 @@ _domq_sha256_raw() {
 }
 
 domq-sha256() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-sha256"; return 0; }; done
   local input="mysamplename.de" fast=0 avalanche=0 check_self=0 file_path=""
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -1203,6 +1210,7 @@ domq-sha256() {
 }
 
 domq-relax() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-relax"; return 0; }; done
   local mode="saver" max_sec=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -1439,18 +1447,20 @@ PYEOF
 }
 
 _domq_dns_core() {
-  local audit_mode=0
-    if [[ $# -eq 0 ]]; then echo "Verwendung: domq-dns <domain1.tld> [domain2 ...]"; return 1; fi
-    for d in "$@"; do
+  local audit_mode=0 compact_mode=0
+  for _da in "$@"; do [[ "$_da" == "--compact" || "$_da" == "-c" ]] && compact_mode=1; done
+  if [[ $# -eq 0 ]]; then echo "Verwendung: domq-dns [--audit] [--compact] <domain1.tld> [domain2 ...]"; return 1; fi
+  for d in "$@"; do
+    [[ "$d" == -* ]] && continue
         local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | sed -E 's|^https?://||; s|/.*$||' | xargs)
         local ace="$dom"
         if command -v idn2 >/dev/null 2>&1; then ace=$(idn2 "$dom" 2>/dev/null || echo "$dom"); fi
-        echo "🌐 DNS & SSL-Check für $dom:"
-        python3 - "$ace" << 'PYEOF'
+        (( compact_mode == 0 )) && echo "🌐 DNS & SSL-Check für $dom:"
+        python3 - "$ace" "$dom" "$compact_mode" << 'PYEOF'
 import sys, socket, ssl, subprocess
 from datetime import datetime, timezone
 
-host = sys.argv[1]
+host, disp_dom, compact = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
 
 def dig_q(rtype):
     try:
@@ -1475,6 +1485,10 @@ if a_rec == "—" and aaaa_rec == "—":
     except Exception:
         pass
 
+if compact:
+    cnt = lambda r: 0 if r == "—" else len(r.split(", "))
+    print(f"🌐 {disp_dom}: A={cnt(a_rec)} · AAAA={cnt(aaaa_rec)} · MX={cnt(mx_rec)} · NS={cnt(ns_rec)}")
+    sys.exit(0)
 print(f"   IPv4 (A):     {a_rec}")
 print(f"   IPv6 (AAAA):  {aaaa_rec}")
 print(f"   Mail (MX):    {mx_rec}")
@@ -1509,6 +1523,7 @@ except ssl.SSLCertVerificationError as e:
 except Exception:
     print("   SSL-Status:   — Kein HTTPS/Port 443 erreichbar")
 PYEOF
+        (( compact_mode == 1 )) && continue
         # SPF, DMARC, DKIM & Web-Header
         local spf="" dmarc="" dkim=""
         if command -v dig >/dev/null 2>&1; then
@@ -2445,12 +2460,14 @@ if ns: print("   Nameserver:  ", ", ".join(ns))
 # 11e. SSL-Zertifikats- & Redirect-Inspektor (domq-ssl)
 _domq_ssl_core() {
   [ $# -eq 0 ] && { echo "Verwendung: domq-ssl [--audit] <domain1.tld> [domain2 ...]"; return 1; }
+  local compact_mode=0 _ca
+  for _ca in "$@"; do [[ "$_ca" == "--compact" || "$_ca" == "-c" ]] && compact_mode=1; done
   local raw_d d http_info http_code final_url hops rest s_out tls_ver cipher cert_info issuer subject enddate san_list days_left
   for raw_d in "$@"; do
-    [[ "$raw_d" == --* ]] && continue
+    [[ "$raw_d" == -* ]] && continue
     d=$(printf "%s" "$raw_d" | sed -E "s|^https?://||; s|/.*$||; s|:[0-9]+$||" | tr "[:upper:]" "[:lower:]")
     [ -z "$d" ] && continue
-    echo -e "🔒 ${C_BOLD}SSL- & Redirect-Inspektor für ${d}:${C_RESET}"
+    (( compact_mode == 0 )) && echo -e "🔒 ${C_BOLD}SSL- & Redirect-Inspektor für ${d}:${C_RESET}"
 
     http_info=$(curl -sS -o /dev/null -L --max-redirs 5 --max-time 6 -A "Mozilla/5.0" -w "%{http_code}|%{url_effective}|%{num_redirects}" "http://${d}" 2>/dev/null)
     http_code="${http_info%%|*}"
@@ -2459,12 +2476,12 @@ _domq_ssl_core() {
     hops="${rest##*|}"
     if [[ -n "$http_code" && "$http_code" != "000" ]]; then
       if [[ "$final_url" == https://* ]]; then
-        echo -e "   ✅ HTTP-Redirect:  http://${d} -> ${final_url} (HTTP ${http_code}, ${hops} Hop(s))"
+        (( compact_mode == 0 )) && echo -e "   ✅ HTTP-Redirect:  http://${d} -> ${final_url} (HTTP ${http_code}, ${hops} Hop(s))"
       else
-        echo -e "   ⚠️  HTTP-Redirect:  Bleibt unverschlüsselt auf ${final_url} (HTTP ${http_code})"
+        (( compact_mode == 0 )) && echo -e "   ⚠️  HTTP-Redirect:  Bleibt unverschlüsselt auf ${final_url} (HTTP ${http_code})"
       fi
     else
-      echo -e "   ℹ️  HTTP-Port 80:   Nicht erreichbar / blockiert (HTTPS wird direkt geprüft)"
+      (( compact_mode == 0 )) && echo -e "   ℹ️  HTTP-Port 80:   Nicht erreichbar / blockiert (HTTPS wird direkt geprüft)"
     fi
 
     if ! command -v openssl >/dev/null 2>&1; then
@@ -2492,6 +2509,11 @@ _domq_ssl_core() {
       days_left=$(python3 -c "import datetime; dt=datetime.datetime.strptime('$enddate', '%b %d %H:%M:%S %Y %Z'); print((dt - datetime.datetime.utcnow()).days)" 2>/dev/null)
     fi
 
+    if (( compact_mode == 1 )); then
+      local _st="✅ HTTPS"; [[ "$final_url" != https://* ]] && _st="⚠️  HTTP"
+      echo "🔒 ${d}: ${_st} · ${tls_ver:-TLS} · ${days_left:+noch ${days_left} Tage gültig }(${issuer:-CA})"
+      continue
+    fi
     echo -e "   🔐 TLS-Protokoll:  ${tls_ver:-unbekannt} (Cipher: ${cipher:-unbekannt})"
     echo -e "   🏢 Aussteller/CA:  ${issuer:-unbekannt} (CN: ${subject:-$d})"
     if [[ -n "$days_left" ]]; then
@@ -2579,33 +2601,32 @@ _domq_typo_core() {
 # 11b. Klassischer WHOIS & RDAP-Lookup (domq-whois)
 _domq_whois_core() {
   if [ $# -eq 0 ]; then
-    echo "Verwendung: domq-ui (Interaktives Menü)
-22. domq-whois <domain1.tld> [domain2 ...] [--raw]"
+    echo "Verwendung: domq-whois <domain1.tld> [domain2 ...] [--expiry] [--raw]"
     return 1
   fi
-  local raw_mode=false expiry_mode=false watch_add=false domains=()
+  local raw_mode=false expiry_mode=false watch_add=false compact_mode=false domains=()
   for a in "$@"; do
     case "$a" in
       --raw|-raw) raw_mode=true ;;
       --expiry|-expiry) expiry_mode=true ;;
       --watch|-watch) expiry_mode=true; watch_add=true ;;
+      --compact|-c) compact_mode=true ;;
       *) domains+=("$a") ;;
     esac
   done
   if [ ${#domains[@]} -eq 0 ]; then
-    echo "Verwendung: domq-ui (Interaktives Menü)
-22. domq-whois <domain1.tld> [domain2 ...] [--raw]"
+    echo "Verwendung: domq-whois <domain1.tld> [domain2 ...] [--expiry] [--raw]"
     return 1
   fi
   local _w_idx=0
   for d in "${domains[@]}"; do
-    [ "$_w_idx" -gt 0 ] && echo "──────────────────────────────────────────────────────────────────────"
+    [ "$_w_idx" -gt 0 ] && [ "$compact_mode" = false ] && echo "──────────────────────────────────────────────────────────────────────"
     _w_idx=$((_w_idx + 1))
     local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | sed -E 's|^https?://||; s|/.*$||; s|^www\.||' | xargs)
     [[ "$dom" != *.* ]] && dom="${dom}.de"
     local ace="$dom"
     if command -v idn2 >/dev/null 2>&1; then ace=$(idn2 "$dom" 2>/dev/null || echo "$dom"); fi
-    echo "📜 WHOIS-Abfrage für ${dom}:"
+    [ "$compact_mode" = false ] && echo "📜 WHOIS-Abfrage für ${dom}:"
     local w_out=""
     if command -v whois >/dev/null 2>&1; then
       w_out=$(whois "$ace" 2>/dev/null || true)
@@ -2614,9 +2635,10 @@ _domq_whois_core() {
       if [ "$raw_mode" = true ]; then
         printf "%s\n" "$w_out"
       else
-        python3 - "$dom" "$w_out" "$expiry_mode" << 'WPY'
+        python3 - "$dom" "$w_out" "$expiry_mode" "$compact_mode" << 'WPY'
 import sys, re
 dom, raw = sys.argv[1], sys.argv[2]
+compact = len(sys.argv) > 4 and sys.argv[4] == "true"
 raw_clean = raw
 for marker in ("\nDomain Name:", "\nDomain:", "\ndomain:"):
     idx = raw.rfind(marker)
@@ -2625,21 +2647,21 @@ for marker in ("\nDomain Name:", "\nDomain:", "\ndomain:"):
         break
 lines = [l.strip() for l in raw_clean.splitlines() if l.strip() and not l.strip().startswith(("%", "#", ">>>", "NOTICE:", "TERMS OF USE:"))]
 if any(re.search(r"(?i)^(no match|not found|no entries found|nothing found|domain not found|status:\\s*(free|available)|is free)", l) for l in lines):
-    print("   Status:       ✅ Domain ist FREI (kein WHOIS-Eintrag)")
+    print(f"📜 {dom}: ✅ FREI (kein WHOIS-Eintrag)" if compact else "   Status:       ✅ Domain ist FREI (kein WHOIS-Eintrag)")
     sys.exit(0)
 keys = re.compile(r"^(Domain Name|Domain|Registrar|Registrar IANA ID|Registrar Abuse Contact Email|Creation Date|Created|Registered|Updated Date|Last Updated|Changed|Registry Expiry Date|Registrar Registration Expiration Date|Expiry Date|Expiration Date|Paid-till|Domain Status|Status|Name Server|Nserver|DNSSEC|Holder|Registrant Organization|Registrant Country)\s*:", re.I)
 matched = [l for l in lines if keys.match(l)]
 exp_val = ""
-if matched:
+if matched and not compact:
     for m in matched[:22]:
         k, _, v = m.partition(":")
         print(f"   {k.strip()+':':<16} {v.strip()}")
         if re.search(r"(expiry|expiration|paid-till)", k, re.I) and not exp_val:
             exp_val = v.strip()
-else:
+elif not compact:
     for l in lines[:18]:
         print(f"   {l}")
-if exp_val:
+if exp_val and not compact:
     dm = re.search(r"(\d{4}-\d{2}-\d{2})", exp_val)
     if dm:
         import datetime
@@ -2650,8 +2672,21 @@ if exp_val:
             print(f"   ⏰ Ablauf-Monitor: ⚠️  Noch {days} Tage bis {dm.group(1)} (Bald frei/Verlängerung prüfen!)")
         else:
             print(f"   📅 Ablauf-Monitor: ✅ Noch {days} Tage gültig (bis {dm.group(1)})")
-elif len(sys.argv) > 3 and sys.argv[3] == "true":
+elif len(sys.argv) > 3 and sys.argv[3] == "true" and not compact:
     print("   ℹ️  Ablauf-Monitor: Registry gibt kein öffentliches Expiry-Datum aus (z. B. DENIC .de).")
+if compact:
+    st_v, reg_v, upd_v = "—", "—", "—"
+    for m in matched:
+        k, _, v = m.partition(":")
+        kl, vs = k.strip().lower(), v.strip()
+        if kl in ("domain status", "status") and st_v == "—": st_v = vs.split()[0]
+        elif kl == "registrar" and reg_v == "—": reg_v = vs
+        elif kl in ("changed", "updated date", "last updated") and upd_v == "—":
+            dm = re.search(r"(\d{4}-\d{2}-\d{2})", vs); upd_v = dm.group(1) if dm else vs
+    dm_e = re.search(r"(\d{4}-\d{2}-\d{2})", exp_val) if exp_val else None
+    tail = f" · Ablauf: {dm_e.group(1)}" if dm_e else (f" · Update: {upd_v}" if upd_v != "—" else "")
+    if reg_v != "—": tail += f" · {reg_v}"
+    print(f"📜 {dom}: status={st_v}{tail}")
 WPY
         if [ "$watch_add" = true ]; then
           _domq_fav_core add "$dom" >/dev/null 2>&1
@@ -3683,7 +3718,9 @@ domq-dns()     { _domq_run _domq_dns_core "$@"; }
 domq-fav()     { _domq_run _domq_fav_core "$@"; }
 domq-file()    { _domq_run _domq_file_core "$@"; }
 domq-gen()     { _domq_run _domq_gen_core "$@"; }
-domq-help()    { local rc=0; _DOMQ_NESTED=1 _domq_help_core "$@" || rc=$?; _domq_footer; return $rc; }
+domq-help() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-help"; return 0; }; done
+  local rc=0; _DOMQ_NESTED=1 _domq_help_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-info()    { _domq_run _domq_info_core "$@"; }
 domq-price()   { _domq_run _domq_price_core "$@"; }
 _domq_release_usage() {
@@ -3694,6 +3731,7 @@ _domq_release_usage() {
 }
 
 domq-release() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-release"; return 0; }; done
     local _rel_help=0 _rel_a
     for _rel_a in "$@"; do
         if [ "$_rel_a" = "--help" ] || [ "$_rel_a" = "-h" ]; then
@@ -3734,7 +3772,9 @@ _domq_rollback_core() {
 
 domq-rollback() { _domq_run _domq_rollback_core "$@"; }
 domq-set()     { _domq_run _domq_set_core "$@"; }
-domq-test()    { local rc=0; _DOMQ_LAST_LOG=""; _DOMQ_NESTED=1 _domq_test_core "$@" || rc=$?; _domq_footer; _DOMQ_LAST_LOG=""; return $rc; }
+domq-test() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-test"; return 0; }; done
+  local rc=0; _DOMQ_LAST_LOG=""; _DOMQ_NESTED=1 _domq_test_core "$@" || rc=$?; _domq_footer; _DOMQ_LAST_LOG=""; return $rc; }
 domq-th()      { _domq_run _domq_th_core "$@"; }
 domq-uninstall() { _domq_uninstall_core "$@"; }
 domq-update()  { local rc=0; _DOMQ_NESTED=1 _domq_update_core "$@" || rc=$?; _domq_footer; return $rc; }
@@ -3918,7 +3958,9 @@ PYEOF
 domq-diff()    { _domq_run _domq_diff_core "$@"; }
 
 domq-ssl()     { _domq_run _domq_ssl_core "$@"; if [[ " $* " == *" "* ]]; then for _d in "$@"; do [[ "$_d" == -* ]] || _domq_ssl_audit_block "$_d"; done; fi; }
-domq-history() { local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _domq_footer; return $rc; }
+domq-history() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-history"; return 0; }; done
+  local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-matrix()  { _domq_run _domq_matrix_core "$@"; }
 domq-market()  { _domq_run _domq_market_core "$@"; }
 domq-expose()  { _domq_run _domq_expose_core "$@"; }
@@ -3943,13 +3985,16 @@ domq-aimg() { _domq_run _domq_aimg_core "$@"; }
 
 domq-bdio()  {
     local r1 r2 r3 r4 r5 r6 r7 r8 r9; _domq_run _domq_bdio_core "$@"; }
-domq-stats()   { local rc=0; _DOMQ_NESTED=1 _domq_stats_core "$@" || rc=$?; _domq_footer; return $rc; }
+domq-stats() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-stats"; return 0; }; done
+  local rc=0; _DOMQ_NESTED=1 _domq_stats_core "$@" || rc=$?; _domq_footer; return $rc
+}
 domq-typo()    { _domq_run _domq_typo_core "$@"; }
 domq-whois()   { _domq_run _domq_whois_core "$@"; }
 
 
 domq-check() {
-  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-check"; return 0; }
+  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-stats"; return 0; }
   local name="" social=0 typo=0
   for arg in "$@"; do
     case "$arg" in
@@ -4262,6 +4307,7 @@ fi
 # domq-expire: Domain-Drop- & Expiry-Radar für die Watchlist
 # ------------------------------------------------------------------------------
 domq-expire() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-expire"; return 0; }; done
   local max_days=60
   local show_all=0
   local json_mode=0

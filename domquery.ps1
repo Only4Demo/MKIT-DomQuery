@@ -952,18 +952,19 @@ function Invoke-domqpriceCore {
 
 function Invoke-domqdnsCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
-    $auditMode = $false; $Domains = @($Domains | Where-Object { if ($_ -match '^(?i)--?audit$') { $auditMode = $true; $false } else { $true } })
+    $auditMode = $false; $compactMode = $false; $Domains = @($Domains | Where-Object { if ($_ -match "^(?i)--?audit$") { $auditMode = $true; $false } elseif ($_ -match "^(?i)(--compact|-c)$") { $compactMode = $true; $false } else { $true } })
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-dns <domain1.tld> [domain2 ...]"; return }
     $idn = New-Object System.Globalization.IdnMapping
     foreach ($d in $Domains) {
         $dom = ($d.ToLower().Trim() -replace '^https?://', '' -replace '/.*$', '')
         $ace = $idn.GetAscii($dom)
-        Write-Host "🌐 DNS & SSL-Check für ${dom}:"
+        if (-not $compactMode) { Write-Host "🌐 DNS & SSL-Check für ${dom}:" }
         $aRec = try { ((Resolve-DnsName -Name $ace -Type A -ErrorAction Stop | Where-Object { $_.IPAddress }).IPAddress) -join ", " } catch { "" }
         $aaaaRec = try { ((Resolve-DnsName -Name $ace -Type AAAA -ErrorAction Stop | Where-Object { $_.IPAddress }).IPAddress) -join ", " } catch { "" }
         $mxRec = try { ((Resolve-DnsName -Name $ace -Type MX -ErrorAction Stop | Where-Object { $_.NameExchange }).NameExchange) -join ", " } catch { "" }
         $nsRec = try { ((Resolve-DnsName -Name $ace -Type NS -ErrorAction Stop | Where-Object { $_.NameHost }).NameHost) -join ", " } catch { "" }
 
+        if ($compactMode) { $cA = if ($aRec) { ($aRec -split ", ").Count } else { 0 }; $cAA = if ($aaaaRec) { ($aaaaRec -split ", ").Count } else { 0 }; $cMX = if ($mxRec) { ($mxRec -split ", ").Count } else { 0 }; $cNS = if ($nsRec) { ($nsRec -split ", ").Count } else { 0 }; Write-Host "🌐 ${dom}: A=$cA · AAAA=$cAA · MX=$cMX · NS=$cNS"; continue }
         Write-Host ("   IPv4 (A):     " + $(if ($aRec) { $aRec } else { "—" }))
         Write-Host ("   IPv6 (AAAA):  " + $(if ($aaaaRec) { $aaaaRec } else { "—" }))
         Write-Host ("   Mail (MX):    " + $(if ($mxRec) { $mxRec } else { "—" }))
@@ -1259,8 +1260,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-ssl domquery.de github.com" -ForegroundColor Yellow
     Write-Host (" 16. ") -NoNewline; Write-Host "domq-typo" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...] [--limit <n>]"
     Write-Host "     Beispiel: domq-typo domquery.de --limit 25" -ForegroundColor Yellow
-    Write-Host (" 17. ") -NoNewline; Write-Host "domq-wayback" -ForegroundColor Cyan -NoNewline; Write-Host " <domain.tld> [--demo] [--json]"; Write-Host "   " -NoNewline; Write-Host "domq-wayback" -ForegroundColor Cyan -NoNewline; Write-Host " <domain.tld> [--demo] [--json]"
-    Write-Host (" 17. ") -NoNewline; Write-Host "domq-wayback" -ForegroundColor Cyan -NoNewline; Write-Host " <domain.tld> [--demo] [--json]"; Write-Host "   " -NoNewline; Write-Host "domq-whois" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...] [--raw]"
+    Write-Host "   " -NoNewline; Write-Host "domq-whois" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...] [--raw]"
     Write-Host "     Beispiel: domq-whois domquery.de github.com" -ForegroundColor Yellow
     Write-Host "`n🧬  -> Generator & Serien (3)" -ForegroundColor Magenta
     Write-Host (" 18. ") -NoNewline; Write-Host "domq-combo" -ForegroundColor Cyan -NoNewline; Write-Host " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [--all] [--delay <sek>]"
@@ -1515,12 +1515,12 @@ function Invoke-domqinfoCore {
 
 function Invoke-domqsslCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
-    $domains = @($ArgsList | Where-Object { $_ -and $_ -notlike "-*" })
+    $compactMode = $false; $domains = @($ArgsList | Where-Object { if ($_ -match "^(?i)(--compact|-c)$") { $compactMode = $true; $false } elseif ($_ -and $_ -notlike "-*") { $true } else { $false } })
     if ($domains.Count -eq 0) { Write-Host "Verwendung: domq-ssl <domain1.tld> [domain2 ...]" -ForegroundColor Yellow; return }
     foreach ($raw in $domains) {
         $d = ($raw -replace "^https?://", "" -replace "/.*$", "" -replace ":[0-9]+$", "").ToLower()
         if (-not $d) { continue }
-        Write-Host "🔒 SSL- & Redirect-Inspektor fuer ${d}:" -ForegroundColor Cyan
+        if (-not $compactMode) { Write-Host "🔒 SSL- & Redirect-Inspektor fuer ${d}:" -ForegroundColor Cyan }
         try {
             $resp = Invoke-WebRequest -Uri "http://$d" -MaximumRedirection 5 -TimeoutSec 6 -UseBasicParsing -ErrorAction Stop
             $final = $resp.BaseResponse.ResponseUri.AbsoluteUri
@@ -1541,6 +1541,7 @@ function Invoke-domqsslCore {
             $ssl.AuthenticateAsClient($d)
             $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($ssl.RemoteCertificate)
             $days = [int](($cert.NotAfter.ToUniversalTime() - [DateTime]::UtcNow).TotalDays)
+            if ($compactMode) { $ca = if ($cert.Issuer -match "O=([^,]+)") { $Matches[1].Trim('"') } else { $cert.Issuer }; Write-Host "🔒 ${d}: ✅ HTTPS · $($ssl.SslProtocol) · noch $days Tage gueltig ($ca)"; $ssl.Close(); $tcp.Close(); continue }
             Write-Host "   🔐 TLS-Protokoll:  $($ssl.SslProtocol) (Cipher: $($ssl.CipherAlgorithm))" -ForegroundColor Gray
             Write-Host "   🏢 Aussteller/CA:  $($cert.Issuer)" -ForegroundColor Gray
             if ($days -lt 0) {
@@ -1611,10 +1612,11 @@ function Invoke-domqtypoCore {
 }
 function Invoke-domqwhoisCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
-    $expiryMode = $false; $ArgsList = @($ArgsList | Where-Object { if ($_ -match '^(?i)--?expiry$') { $expiryMode = $true; $false } else { $true } })
-    $rawMode = $false; $expiryMode = $false; $domains = @()
+    $rawMode = $false; $expiryMode = $false; $compactMode = $false; $domains = @()
     foreach ($a in $ArgsList) {
-        if ($a -match '^(?i)--?raw$') { $rawMode = $true }
+        if ($a -match "^(?i)--?raw$") { $rawMode = $true }
+        elseif ($a -match "^(?i)--?expiry$") { $expiryMode = $true }
+        elseif ($a -match "^(?i)(--compact|-c)$") { $compactMode = $true }
         elseif ($a) { $domains += $a }
     }
     if ($domains.Count -eq 0) { Write-Host "Verwendung: domq-whois <domain1.tld> [domain2 ...] [-Raw]"; return }
@@ -1641,7 +1643,7 @@ function Invoke-domqwhoisCore {
             "nl" { "whois.domain-registry.nl" }
             default { "whois.iana.org" }
         }
-        Write-Host "📜 WHOIS-Abfrage für ${dom} ($wh):"
+        if (-not $compactMode) { Write-Host "📜 WHOIS-Abfrage für ${dom} ($wh):" }
         try {
             $tcp = New-Object System.Net.Sockets.TcpClient
             $iar = $tcp.BeginConnect($wh, 43, $null, $null)
@@ -1664,7 +1666,7 @@ function Invoke-domqwhoisCore {
                     Write-Host "   Status:       ✅ Domain ist FREI (kein WHOIS-Eintrag)"
                 } else {
                     $matched = @($lines | Where-Object { $_ -match '^(?i)(Domain Name|Domain|Registrar|Creation Date|Created|Registered|Updated Date|Changed|Registry Expiry Date|Expiry Date|Expiration Date|Domain Status|Status|Name Server|Nserver|DNSSEC|Holder)\s*:' })
-                    if ($matched.Count -gt 0) {
+                    if ($compactMode) { Write-Host ("📜 ${dom}: " + (($matched | Select-Object -First 2) -join " · ")) } elseif ($matched.Count -gt 0) {
                         $matched | Select-Object -First 20 | ForEach-Object { Write-Host "   $_" }
                     } else {
                         $lines | Select-Object -First 15 | ForEach-Object { Write-Host "   $_" }

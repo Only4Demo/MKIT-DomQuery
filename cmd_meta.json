@@ -24,9 +24,15 @@
     ]
   ],
   "domq-audit": [
-    "domq-audit <Domain|URL> [--demo] [--json]",
-    "Live-Website-Analyse (Struktur, SEO, Security, A11y, 0-100 Score) & Zukunftshinweise",
-    "domq-audit domquery.de"
+    "domq-audit <domain|url> [--detail|--compact|--demo|--json]",
+    "Live-Website-Audit (100 Pkt.): HTTP/TTFB, Title/Desc-Länge, 1x H1, JSON-LD-Validierung, Security-Header & Alt-Texte",
+    [
+      "--detail",
+      "--compact",
+      "--demo",
+      "--json",
+      "--help"
+    ]
   ],
   "domq-bdio": [
     "domq-bdio <Domain|Marke> [--open] [--clean]",
@@ -111,10 +117,10 @@
     "domq-dns <Domain> [--json] [--nolog]",
     "DNS-, Mail- (SPF/DMARC/DKIM) & HTTP-Header-Check",
     [
-      "--json",
-      "--nolog",
       "--compact",
-      "--help"
+      "--help",
+      "--json",
+      "--nolog"
     ]
   ],
   "domq-dpma": [
@@ -350,10 +356,10 @@
     "domq-ssl <Domain> [--json] [--nolog]",
     "SSL/TLS-Zertifikat, Security-Header & Redirect-Inspektor",
     [
-      "--json",
-      "--nolog",
       "--compact",
-      "--help"
+      "--help",
+      "--json",
+      "--nolog"
     ]
   ],
   "domq-stats": [
@@ -436,7 +442,7 @@
     ]
   ],
   "domq-wayback": [
-    "domq-wayback <Domain> [--demo] [--json]",
+    "domq-wayback <domain.tld> [--demo] [--json]",
     "Wayback-Machine-Historie & Snapshot-Check",
     [
       "--demo",
@@ -448,9 +454,10 @@
     "domq-whois <Domain> [--raw]",
     "Klassischer Port-43 WHOIS-Lookup",
     [
-      "--raw",
+      "--compact",
+      "--help",
       "--nolog",
-      "--help"
+      "--raw"
     ]
   ]
 }
