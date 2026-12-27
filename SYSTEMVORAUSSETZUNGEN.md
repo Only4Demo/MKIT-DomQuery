@@ -4,9 +4,9 @@ Wer einen Mac, Linux-PC oder Windows-Rechner komplett neu aufgesetzt hat, brauch
 
 | Plattform | Must-Haves (Sofort-Start) | Nice-to-Haves (Komfort & PDF/IDN-Extras) |
 | :--- | :--- | :--- |
-| **macOS** | Keine Zusatzinstallation nötig (`zsh`, `curl`, `openssl` sind vorinstalliert) | Homebrew oder MacPorts: `brew install whois jq libidn2 qrencode` (bzw. `sudo port install whois jq libidn2 qrencode`) + Chrome/Edge (für PDF-Export) |
+| **macOS** | Keine Zusatzinstallation nötig (`zsh`, `curl`, `openssl` sind vorinstalliert) | Homebrew oder MacPorts: `brew install whois jq libidn2 qrencode pngquant` (bzw. `sudo port install whois jq libidn2 qrencode pngquant`) + Chrome/Edge (für PDF-Export) |
 | **ChromeOS / ChromeOS Flex (Crostini)** | Linux-Entwicklungsumgebung aktivieren + `sudo apt install -y curl dnsutils openssl` | `sudo apt install -y whois jq idn2 qrencode python3` |
-| **Linux (Ubuntu/Debian/Mint)** | `sudo apt update && sudo apt install -y curl dnsutils openssl` | `sudo apt install -y whois jq idn2 qrencode python3 chromium` |
+| **Linux (Ubuntu/Debian/Mint)** | `sudo apt update && sudo apt install -y curl dnsutils openssl` | `sudo apt install -y whois jq idn2 qrencode pngquant python3 chromium` |
 | **Windows 10 / 11** | Keine Zusatzinstallation nötig (PowerShell 5.1/7+ & `curl.exe` integriert) | Windows Terminal (`winget install Microsoft.WindowsTerminal`), PowerShell 7, Edge/Chrome, `qrencode` (optional für `domq-qr`) |
 
 # 📋 Systemvoraussetzungen – MKIT-DomQuery (Alle Plattformen)
@@ -33,3 +33,6 @@ Diese Checkliste beschreibt alle Voraussetzungen für den regulären Betrieb von
 - [ ] **PowerShell 5.1** (vorinstalliert) oder **PowerShell 7+** (`pwsh`).
 - [ ] **Python 3.9+** im `PATH` (optional für erweiterte Exposé- und Entwurfs-Funktionen).
 - [ ] **Microsoft Edge** oder **Google Chrome** (vorinstalliert für den automatischen PDF-Export).
+
+## 5. Entwicklungsrechner & Portfolio-Asset-Pipeline (MKIT-Sitegen)
+- [ ] **`pngquant` (Lossy PNG-Kompressor mit vollem Alpha-Kanal):** Komprimiert `-land.png`, `-port.png`, `-dom.png`, `-quad.png`, `-butt.png`, `-card.png` und `-icon.png` automatisch um 60–80 % (macOS: `brew install pngquant` / `sudo port install pngquant` · Linux: `sudo apt install -y pngquant` · Windows: Binary von [pngquant.org](https://pngquant.org/) im `PATH`).

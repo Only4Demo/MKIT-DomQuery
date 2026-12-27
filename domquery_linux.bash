@@ -2284,6 +2284,9 @@ _domq_release_core() {
   )
 
   if [ -d "$nas_base" ]; then
+    local nas_bare="${nas_base}/_MKIT-DomQuery.git"
+    [ -d "$nas_bare" ] || git init --bare "$nas_bare"
+    (cd "$proj" && (git remote get-url nas &>/dev/null || git remote add nas "$nas_bare") && git push nas main && git push -f nas "$ver") && echo "🗄️  NAS Git-Historie aktualisiert ($nas_bare)"
     echo "🗄️  Synchronisiere NAS-Live-Ordner ($nas_live)..."
     mkdir -p "$nas_live" "$nas_rel"
     /usr/bin/rsync -a --delete --exclude='.git' --exclude='.DS_Store' "$proj/" "$nas_live/"
