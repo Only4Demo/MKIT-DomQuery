@@ -226,8 +226,11 @@ assert set(_meta.keys()) == _zf, f"❌ cmd_meta.json Abweichung: {set(_meta.keys
 for _cc in ("domq-ssl", "domq-dns", "domq-whois"):
     assert "--compact" in _meta[_cc][2], f"❌ --compact fehlt in cmd_meta.json für {_cc}"
 _cmds_sorted = sorted(_zf)
-_zsh_test = "mkdir -p /tmp/domq_ci_home/.domquery && cp -f cmd_meta.json /tmp/domq_ci_home/.domquery/ && HOME=/tmp/domq_ci_home source ./domquery.zsh && " + " && ".join(f"echo '===CMD:{c}===' && {c} --help" for c in _cmds_sorted)
-_out = _sp.check_output(["zsh", "-c", _zsh_test], text=True)
+import shutil as _sh
+_sh_bin = "zsh" if _sh.which("zsh") else "bash"
+_sh_src = "./domquery.zsh" if _sh_bin == "zsh" else "./domquery.bash"
+_sh_cmd = f"mkdir -p /tmp/domq_ci_home/.domquery && cp -f cmd_meta.json /tmp/domq_ci_home/.domquery/ && HOME=/tmp/domq_ci_home source {_sh_src} && " + " && ".join(f"echo '===CMD:{c}===' && {c} --help" for c in _cmds_sorted)
+_out = _sp.check_output([_sh_bin, "-c", _sh_cmd], text=True)
 for _c in _cmds_sorted:
     _seg = _out.split(f"===CMD:{_c}===")[1].split("===CMD:")[0]
     for _lbl in ("📘 Befehl:", "🧭 Syntax:", "📝 Zweck:", "⚙️  Optionen:"):
