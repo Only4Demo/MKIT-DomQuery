@@ -2330,7 +2330,7 @@ _domq_release_core() {
         (cd "$HOME/Developer/homebrew-mkit-domquery" && git add -A && git commit -m "Update formula to $ver" && git push) >/dev/null 2>&1 && echo "🍺 Homebrew-Tap aktualisiert ($ver)"
       fi
       if [ -d "$HOME/Developer/macports-mkit-domquery/.git" ]; then
-        cp "$proj/packaging/macports/sysutils/mkit-domquery/Portfile" "$HOME/Developer/macports/sysutils/mkit-domquery/"
+        cp "$proj/packaging/macports/sysutils/mkit-domquery/Portfile" "$HOME/Developer/macports-mkit-domquery/sysutils/mkit-domquery/"
         (cd "$HOME/Developer/macports-mkit-domquery" && git add -A && git commit -m "Update Portfile to $ver" && git push) >/dev/null 2>&1 && echo "🚢 MacPorts-Repo aktualisiert ($ver)"
       fi
     fi
