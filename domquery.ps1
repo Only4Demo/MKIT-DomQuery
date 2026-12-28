@@ -1110,7 +1110,7 @@ $trHtml</tbody></table>
 
 function Invoke-domqdpmaCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
-    $openBrowser = $false; $sDE = $false; $sEU = $false; $sIR = $false; $terms = @()
+    $openBrowser = $false; $sDE = $false; $sEU = $false; $sIR = $false; $sHR = $false; $terms = @()
     foreach ($a in $ArgsList) {
         if ($a -match '^(?i)--?open$') { $openBrowser = $true }
         elseif ($a -match '^(?i)--?de$') { $sDE = $true }
@@ -1119,8 +1119,8 @@ function Invoke-domqdpmaCore {
         elseif ($a -match '^(?i)--?all$') { $sDE = $true; $sEU = $true; $sIR = $true }
         elseif ($a) { $terms += $a }
     }
-    if ($terms.Count -eq 0) { Write-Host "Verwendung: domq-dpma <marke1> [marke2 ...] [-DE|-EU|-IR|-ALL] [-Open]"; return }
-    if (-not ($sDE -or $sEU -or $sIR)) { $sDE = $true; $sEU = $true; $sIR = $true }
+    if ($terms.Count -eq 0) { Write-Host "Verwendung: domq-dpma <marke1> [marke2 ...] [-DE|-EU|-IR|-HR|-ALL] [-Open]"; return }
+    if (-not ($sDE -or $sEU -or $sIR -or $sHR)) { $sDE = $true; $sEU = $true; $sIR = $true; $sHR = $true }
     $idx = 0
     foreach ($rawTerm in $terms) {
         if ($idx -gt 0) { Write-Host ("─" * 70) }
@@ -1135,6 +1135,7 @@ function Invoke-domqdpmaCore {
         if ($sDE) { Write-Host "   🇩🇪 DPMA (DE) · Deutsches Patent- und Markenamt (Begriff: $term)"; Write-Host "      🔗 $uDE"; $urls += $uDE }
         if ($sEU) { Write-Host "   🇪🇺 EUIPO (EU) · Amt der Europäischen Union für geistiges Eigentum"; Write-Host "      🔗 $uEU"; $urls += $uEU }
         if ($sIR) { Write-Host "   🌍 WIPO (IR/Int.) · Weltorganisation für geistiges Eigentum"; Write-Host "      🔗 $uIR"; $urls += $uIR }
+        if ($sHR) { Write-Host "   🏢 Handelsregister · Gemeinsames Registerportal der Länder (Begriff: $term)"; Write-Host "      🔗 $uHR"; $urls += $uHR }
         if ($sDE -and $terms.Count -eq 1) {
             try { Set-Clipboard -Value $term; Write-Host "   📋 '$term' wurde für DPMA in die Zwischenablage kopiert (Strg+V)." } catch {}
         }
@@ -1180,7 +1181,7 @@ function domq-dpma {
     }
   }
   if ($All) { $De = $true; $Eu = $true; $Ir = $true; $Hr = $true }
-  if (-not $De -and -not $Eu -and -not $Ir -and -not $Hr) { $De = $true; $Eu = $true; $Ir = $true }
+  if (-not $De -and -not $Eu -and -not $Ir -and -not $Hr) { $De = $true; $Eu = $true; $Ir = $true; $Hr = $true }
   if ($terms.Count -eq 0) {
     Write-Host "Verwendung: domq-dpma <Marke1> [<Marke2> ...] [-De|-Eu|-Ir|-Hr|-All] [-Open]" -ForegroundColor Yellow
     Show-DomQFooter
@@ -2422,7 +2423,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-aimg,domq-all,domq-audit,domq-bdio,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-audit,domq-bdio,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   $c = "$cmd"; if ($c -notmatch '^domq-') { $c = "domq-$c" }
   $opts = @('-Help','--help')
@@ -2837,4 +2838,20 @@ function domq-aimg {
     if ($Help -or ($ArgsList -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-aimg"; return }
     Write-Host "❌ domq-aimg ist ausschließlich für macOS auf Apple Silicon (arm64) vorgesehen." -ForegroundColor Yellow
     Write-Host "   Tipp unter Windows: Nutze 'domq-bdio <domain>' für sofortige SVG- & HTML-Brand-Drafts." -ForegroundColor Cyan
+}
+
+# NO_COLOR Standard (https://no-color.org) – Barrierefreiheit & Screenreader-Kompatibilität
+if (-not [string]::IsNullOrEmpty($env:NO_COLOR)) {
+    function script:Write-Host {
+        param(
+            [Parameter(Position=0, ValueFromPipeline=$true)][object]$Object,
+            [switch]$NoNewline,
+            [object]$Separator,
+            [ConsoleColor]$ForegroundColor,
+            [ConsoleColor]$BackgroundColor
+        )
+        $txt = ($Object -join ($Separator ?? " ")) -replace '\x1b\[[0-9;]*[a-zA-Z]', ''
+        if ($NoNewline) { Microsoft.PowerShell.Utility\Write-Host $txt -NoNewline }
+        else { Microsoft.PowerShell.Utility\Write-Host $txt }
+    }
 }

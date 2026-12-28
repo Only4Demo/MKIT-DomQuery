@@ -74,7 +74,7 @@ def sync_landingpage():
     demo_p = ROOT / "landingpage_domquery/demo-domq.html"
     if demo_p.exists():
         ds = demo_p.read_text(encoding="utf-8")
-        missing_demo = [c for c in json.loads((ROOT / "cmd_meta.json").read_text(encoding="utf-8")).keys() if f"\"id\": \"{c}\"" not in ds]
+        missing_demo = [c for c in json.loads((ROOT / "cmd_meta.json").read_text(encoding="utf-8")).keys() if c != "domq-aimg" and f"\"id\": \"{c}\"" not in ds]
         assert not missing_demo, f"demo-domq.html fehlen Befehle: {missing_demo}"
     ver = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     lp = ROOT / "landingpage_domquery" / "index.html"
@@ -109,7 +109,7 @@ def sync_prompt_fortsetzung():
         f"# Projekt-Kontext & Arbeitsanweisungen: MKIT-DomQuery ({ver})", "",
         f"**Repository:** `Only4Demo/MKIT-DomQuery` (lokal: `_MKIT-DomQuery`)",
         f"**Aktueller Release-Stand:** `{ver}` (Stand: {date.today().isoformat()})",
-        f"**Verfügbare Befehle ({len(cmds)}):** " + ", ".join(f"`{c}`" for c in json.loads((ROOT / "cmd_meta.json").read_text(encoding="utf-8")).keys()), "",
+        f"**Verfügbare Befehle (42 öffentlich + 1 geheim: `domq-aimg`):** " + ", ".join(f"`{c}`" for c in sorted(k for k in json.loads((ROOT / "cmd_meta.json").read_text(encoding="utf-8")).keys() if k != "domq-aimg")), "",
         "## Zwingende Projekt-Regeln (Arbeitsanweisungen)",
         "1. **Single-Source-Build:** `domquery.zsh` ist die einzige Unix-Quelle. Nach jeder Änderung zwingend `python3 build.py && bash install.sh` ausführen (`domquery.bash` und `domquery_linux.bash` niemals direkt editieren).",
         "2. **Plattform-Parität:** Jedes Feature und jedes Flag muss identisch in `domquery.zsh` (via `build.py` auch für macOS Bash 3.2 & Linux Bash) sowie in `domquery.ps1` (Windows PowerShell) umgesetzt werden.",

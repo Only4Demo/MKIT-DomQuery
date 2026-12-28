@@ -95,3 +95,5 @@ Damit bei Erweiterungen keine veralteten Zähler oder Manifeste stehen bleiben, 
 3. **Landingpages & Web-Teaser:**
    - `landingpage_domquery/` (`index.html`, `demo-domq.html` – bei neuen/geänderten Befehlen `python3 sync_demo_page.py` ausführen; `build.py` prüft 100% Befehls-Parität zu `cmd_meta.json`)
    - Lokaler Web-Ordner `_MKIT-Web/index.html` (`MKIT.de` Teaser: Befehlsanzahl & Fallback-Version, nicht im Git-Repo)
+
+> **Hinweis zu versteckten Spezialbefehlen (`domq-aimg`):** Geheime/undokumentierte Befehle werden im Zähler der öffentlichen Doku (`README.md`, `landingpage_domquery/*`, Tab-Completion) **nicht** mitgezählt (aktuell: **42 öffentliche Befehle** + 1 geheimer Spezialbefehl `domq-aimg`).

@@ -89,7 +89,7 @@ def get_flags(cid):
     }
 
 items = []
-cids = sorted(meta.keys())
+cids = sorted([k for k in meta.keys() if k != 'domq-aimg'], key=str.lower)
 _st = {"idx": 0, "cid": "", "run": True}
 def _spin():
     f = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"; t = 0
