@@ -197,7 +197,7 @@ Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE))
 
 ## Bedienungsanleitung & Dokumentation
 
-- 📘 **[BEDIENUNGSANLEITUNG.md](BEDIENUNGSANLEITUNG.md)** – Kompakte Anleitung für **Anwendung**, **Entwicklung** (Single-Source-Build & Tests) sowie **Sicherung, Updates & Rollback**
+- 📘 **[BEDIENUNGSANLEITUNG.md](BEDIENUNGSANLEITUNG.md)** – Anwenderhandbuch für **Installation**, **Alltags-Bedienung**, **Offline-Cache**, **Barrierefreiheit** sowie **Updates & Datensicherung**
 
 ## Transparenz, Green IT & Security
 
