@@ -195,6 +195,10 @@ Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE))
 - **Live-Verbindung nötig:** Echtzeit-Protokolle & externe Abfragen (`domq-dns`, `domq-ssl`, `domq-whois`, `domq-market`, `domq-social`, `domq-dpma`, `domq-price`, `domq-expire`, `domq-update`).
 
 
+## Bedienungsanleitung & Dokumentation
+
+- 📘 **[BEDIENUNGSANLEITUNG.md](BEDIENUNGSANLEITUNG.md)** – Kompakte Anleitung für **Anwendung**, **Entwicklung** (Single-Source-Build & Tests) sowie **Sicherung, Updates & Rollback**
+
 ## Transparenz, Green IT & Security
 
 - 📊 **[TRANSPARENZ.md](TRANSPARENZ.md)** – Green IT & Energiebilanz, Bestandshardware & OpenCore Legacy Patcher (75–90 % Kostenersparnis), ehrlicher KI-Einsatz (EU AI Act Art. 50) & Security-by-Design
