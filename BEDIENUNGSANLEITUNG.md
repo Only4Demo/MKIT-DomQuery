@@ -2,6 +2,9 @@
 
 Diese Anleitung beschreibt Installation, tägliche Nutzung, Offline-Funktionen, Barrierefreiheit sowie Updates und Datensicherung für Anwender auf **macOS**, **Linux** und **Windows**.
 
+
+![MKIT-DomQuery Anwender-Ablauf und Datenfluss (AI GENERATED)](assets/user-workflow.svg)
+
 ---
 
 ## 1. Installation & Erster Start
