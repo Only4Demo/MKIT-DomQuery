@@ -32,10 +32,10 @@ _domq_curl_rdap_raw() {
         cache_file="${cdir}/${key}.cache"
         if [[ -f "$cache_file" ]]; then
             local now=$(date +%s)
-            local mtime=$(date -r "$cache_file" +%s 2>/dev/null || stat -c %Y "$cache_file" 2>/dev/null | head -n 1); mtime="${mtime//[^0-9]/}"; [[ -z "$mtime" ]] && mtime=0
+            local mtime=$(head -n 1 "$cache_file" 2>/dev/null); mtime="${mtime//[^0-9]/}"; [[ -z "$mtime" ]] && mtime=0
             if (( now - mtime >= -5 && now - mtime <= cache_ttl )); then
                 [[ -n "${_DOMQ_CACHE_STAT_DIR:-}" ]] && : > "${_DOMQ_CACHE_STAT_DIR}/hit_${RANDOM}_$$"
-                cat "$cache_file"
+                tail -n +2 "$cache_file"
                 return 0
             fi
         fi
@@ -49,7 +49,7 @@ _domq_curl_rdap_raw() {
 '}"
         if [[ "$code" != "429" ]]; then
             rm -f "$hdr_file" 2>/dev/null
-            if [[ "$use_cache" == "1" && -n "$cache_file" && "$code" =~ ^(200|400|404)$ ]]; then [[ -n "${_DOMQ_CACHE_STAT_DIR:-}" ]] && : > "${_DOMQ_CACHE_STAT_DIR}/miss_${RANDOM}_$$"; printf "%s" "$raw" > "$cache_file" 2>/dev/null || true; fi
+            if [[ "$use_cache" == "1" && -n "$cache_file" && "$code" =~ ^(200|400|404)$ ]]; then [[ -n "${_DOMQ_CACHE_STAT_DIR:-}" ]] && : > "${_DOMQ_CACHE_STAT_DIR}/miss_${RANDOM}_$$"; printf "%s\n%s" "$(date +%s)" "$raw" > "$cache_file" 2>/dev/null || true; fi
             printf "%s" "$raw"
             return 0
         fi
