@@ -20,7 +20,7 @@ set -e
 # iPadOS / iSH (Alpine Linux) Paket-Check
 if [ -f /etc/alpine-release ] && ! command -v bash >/dev/null 2>&1; then
   echo "📱 iPadOS / Alpine erkannt – installiere Basis-Pakete (bash, curl, python3, whois, openssl, git)..."
-  apk add --no-cache bash curl python3 whois openssl git unzip 2>/dev/null || true
+  apk add --no-cache bash curl ca-certificates python3 whois openssl git unzip 2>/dev/null || true
   grep -q ".bashrc" "$HOME/.profile" 2>/dev/null || echo "[ -f ~/.bashrc ] && . ~/.bashrc" >> "$HOME/.profile"
   sed -i "s|/bin/ash|/bin/bash|" /etc/passwd 2>/dev/null || true
 fi
