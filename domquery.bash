@@ -4467,6 +4467,5 @@ PYEOF
 if [ -f "${HOME}/.domquery/private.zsh" ]; then source "${HOME}/.domquery/private.zsh"; fi
 
 # NO_COLOR Standard (https://no-color.org) – Barrierefreiheit & Screenreader-Kompatibilität
-if [[ -n "${NO_COLOR:-}" ]]; then
-  C_RESET=""; C_BOLD=""; C_DIM=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""; C_MAGENTA=""; C_CYAN=""; C_WHITE=""
-fi
+[ -n "${NO_COLOR:-}" ] && { C_RESET=""; C_BOLD=""; C_DIM=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""; C_MAGENTA=""; C_CYAN=""; C_WHITE=""; }
+true
