@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AI GENERATED (EU AI Act Art. 50) - MKIT-DomQuery Official Mascot "DomQ-Bot" -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" width="360" height="120" role="img" aria-label="MKIT-DomQuery Mascot Logo">
+  <defs>
+    <linearGradient id="dqBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1220"/><stop offset="100%" stop-color="#060913"/></linearGradient>
+    <linearGradient id="dqGlow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#10b981"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="356" height="116" rx="18" fill="url(#dqBg)" stroke="#1e293b" stroke-width="2"/>
+  <!-- Antenne & Kopf -->
+  <line x1="62" y1="12" x2="62" y2="23" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="62" cy="10" r="4" fill="#10b981"/>
+  <rect x="18" y="38" width="6" height="26" rx="3" fill="#38bdf8"/>
+  <rect x="100" y="38" width="6" height="26" rx="3" fill="#38bdf8"/>
+  <rect x="24" y="23" width="76" height="72" rx="18" fill="#060913" stroke="#38bdf8" stroke-width="3.5"/>
+  <!-- D & Q Augen -->
+  <path d="M36 42h9c7 0 11.5 4.5 11.5 11.5S52 65 45 65h-9V42zm5.5 5v13H45c3.8 0 5.8-2.3 5.8-6.5S48.8 47 45 47h-3.5z" fill="#38bdf8"/>
+  <circle cx="45.5" cy="53.5" r="2.7" fill="#f8fafc"/>
+  <circle cx="77" cy="53.5" r="11" fill="none" stroke="#38bdf8" stroke-width="5"/>
+  <circle cx="77" cy="53.5" r="3" fill="#f8fafc"/>
+  <path d="M82 60l6.5 6.5" stroke="#38bdf8" stroke-width="4.8" stroke-linecap="round"/>
+  <!-- Schmunzelnder Terminal-Mund -->
+  <path d="M43 76Q62 86 81 76" fill="none" stroke="#10b981" stroke-width="4.8" stroke-linecap="round"/>
+  <!-- Wortmarke -->
+  <text x="124" y="54" fill="#f8fafc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="25" font-weight="800">MKIT-<tspan fill="#38bdf8">DomQuery</tspan></text>
+  <text x="125" y="77" fill="#94a3b8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="13" font-weight="600">CLI Domain, RDAP &amp; DNS Toolkit</text>
+  <rect x="125" y="87" width="196" height="3" rx="1.5" fill="url(#dqGlow)"/>
+</svg>

@@ -58,7 +58,7 @@ Auch ohne formale ISO-27001-Zertifizierung orientiert sich die Architektur an et
 
 ## 6. Cybersicherheit vs. Nachhaltigkeit in der IT (Bestandshardware & Testlabor)
 
-![Cybersicherheit vs. Nachhaltigkeit in der IT – Bestandshardware & Multi-OS-Labor](https://domquery.de)
+![Cybersicherheit vs. Nachhaltigkeit in der IT – Bestandshardware & Multi-OS-Labor](./assets/sustainability-architecture.svg)
 
 Ein zentrales Leitmotiv dieses Low-Budget-Projekts lautet: **„Cybersicherheit vs. Nachhaltigkeit in der IT“**. Wer sich heute sicher im Internet bewegen möchte, stößt bei älterer Hardware schnell an harte Grenzen. Mit dem Ende des offiziellen Hersteller-Supports veralten nicht nur Leistung, Energieeffizienz und Thermik (Hitzeentwicklung, laute Lüfter), sondern vor allem die Software-Kette – von BIOS und Bootloader über das Betriebssystem bis hin zu Browsern und Apps. Fehlen aktuelle TLS/HTTPS-Zertifikate, moderne Verschlüsselungsprotokolle und Sicherheitsupdates, wird selbst alltägliches Arbeiten (Surfen, E-Mail, Messaging) im Netz zum Sicherheitsrisiko oder schlicht unmöglich.
 

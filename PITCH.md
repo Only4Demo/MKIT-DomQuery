@@ -31,7 +31,7 @@
 ---
 
 ## Folie 5: Schnellstart & Links
-* **Website & Live-Konfigurator:** [https://domquery.de](https://domquery.de)
+* **Website & Live-Konfigurator:** [https://domquery.de](./assets/brand-evolution.svg)
 * **GitHub Repository:** [https://github.com/Only4Demo/MKIT-DomQuery](https://github.com/Only4Demo/MKIT-DomQuery)
 * **Installation (macOS / Linux):**
   ```bash

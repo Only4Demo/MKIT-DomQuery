@@ -1,0 +1,66 @@
+<svg xmlns="http://w3.org" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="Cybersicherheit vs. Nachhaltigkeit in der IT">
+  <rect width="1120" height="560" rx="16" fill="#0b1120" stroke="#1e293b" stroke-width="2"/>
+  <text x="36" y="44" font-family="-apple-system,sans-serif" font-size="21" font-weight="700" fill="#f8fafc">♻️ Cybersicherheit vs. Nachhaltigkeit in der IT · Bestandshardware &amp; Multi-OS-Labor</text>
+  <text x="36" y="68" font-family="-apple-system,sans-serif" font-size="13" fill="#94a3b8">&gt;10 Jahre alte Apple- &amp; x86-Systeme durch Elektronik-Know-how, SSD/RAM-Refit &amp; OpenCore Legacy Patcher sicher produktiv</text>
+  <rect x="920" y="28" width="164" height="28" rx="14" fill="#0f2926" stroke="#10b981"/>
+  <text x="1002" y="46" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11" font-weight="700" fill="#34d399">MKIT GREEN-IT · v4.48</text>
+  <line x1="36" y1="84" x2="1084" y2="84" stroke="#1e293b"/>
+
+  <rect x="36" y="102" width="286" height="410" rx="12" fill="#171524" stroke="#f43f5e" stroke-opacity="0.5"/>
+  <text x="54" y="130" font-family="-apple-system,sans-serif" font-size="11" font-weight="700" fill="#fb7185">1. DAS DILEMMA OHNE UPGRADE</text>
+  <text x="54" y="154" font-family="-apple-system,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">End-of-Support ≠ Schrott</text>
+  <rect x="52" y="172" width="254" height="90" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="66" y="195" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" fill="#fda4af">🔒 Abgeschnittene Security</text>
+  <text x="66" y="216" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">Alte BIOS/OS-Stände verlieren</text>
+  <text x="66" y="234" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">TLS/HTTPS &amp; Browser-Support</text>
+  <rect x="52" y="274" width="254" height="90" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="66" y="297" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" fill="#fda4af">🌡️ Mechanik &amp; Thermik</text>
+  <text x="66" y="318" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">3,5"-HDDs, wenig RAM, Hitze,</text>
+  <text x="66" y="336" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">Lüfterlast &amp; hoher Verbrauch</text>
+  <rect x="52" y="376" width="254" height="116" rx="8" fill="#2a121d" stroke="#f43f5e" stroke-opacity="0.5"/>
+  <text x="66" y="402" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" fill="#fecdd3">💸 Wegwerf-Zwang vermeiden</text>
+  <text x="66" y="424" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">Solide Hardware bleibt im Einsatz</text>
+  <text x="66" y="444" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">statt teurer Neukäufe &amp; E-Waste</text>
+
+  <text x="342" y="315" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="22" font-weight="700" fill="#38bdf8">➔</text>
+
+  <rect x="364" y="102" width="400" height="410" rx="12" fill="#0d192b" stroke="#38bdf8" stroke-opacity="0.6"/>
+  <text x="382" y="130" font-family="-apple-system,sans-serif" font-size="11" font-weight="700" fill="#38bdf8">2. ELEKTRONIK-REFIT &amp; MULTI-OS-STACK</text>
+  <text x="382" y="154" font-family="-apple-system,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Hardware-Upgrade + OCLP</text>
+  <rect x="380" y="172" width="368" height="84" rx="8" fill="#0b1324" stroke="#1d4ed8"/>
+  <text x="394" y="194" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" fill="#7dd3fc">🔧 100 % Eigenes Elektronik-Refit</text>
+  <text x="394" y="215" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">RAM-Vollausbau &amp; HDD → SSD (Elektronik-Ausbildung)</text>
+  <text x="394" y="234" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">44 Macs (2007–2024: Book, Air, Pro, mini, iMac) + Pi &amp; x86</text>
+  <rect x="380" y="268" width="368" height="104" rx="8" fill="#0b1324" stroke="#0284c7"/>
+  <text x="394" y="290" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" fill="#7dd3fc">🚀 OpenCore Legacy Patcher &amp; 3 OS-Welten</text>
+  <text x="394" y="311" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">• Aktuelles macOS (z. B. Sequoia) via OCLP-Support</text>
+  <text x="394" y="330" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">• Dual-Boot Boot Camp: Windows 11 (Testlizenz)</text>
+  <text x="394" y="349" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">• Linux-VMs: Debian, Ubuntu, Kali, Mageia, Mint</text>
+  <rect x="380" y="384" width="368" height="108" rx="8" fill="#0f233c" stroke="#38bdf8"/>
+  <text x="394" y="405" font-family="-apple-system,sans-serif" font-size="11" font-weight="700" fill="#38bdf8">ÄLTESTES PRODUKTIVSYSTEM IM EINSATZ</text>
+  <text x="394" y="426" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" fill="#f8fafc">🖥️ Apple iMac10,1 (2009 · Non-Metal)</text>
+  <text x="394" y="447" font-family="ui-monospace,monospace" font-size="11.5" fill="#bae6fd">16 GB RAM Vollausbau · 3,5" HDD → 2,5" SSD</text>
+  <text x="394" y="467" font-family="ui-monospace,monospace" font-size="11.5" fill="#bae6fd">macOS Sequoia (OCLP) · gemächlich &amp; stabil</text>
+
+  <text x="784" y="315" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="22" font-weight="700" fill="#34d399">➔</text>
+
+  <rect x="804" y="102" width="280" height="410" rx="12" fill="#0b1f1d" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="822" y="130" font-family="-apple-system,sans-serif" font-size="11" font-weight="700" fill="#34d399">3. MESSBARER IMPACT</text>
+  <text x="822" y="154" font-family="-apple-system,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Ökonomie &amp; Security</text>
+  <rect x="820" y="172" width="248" height="88" rx="8" fill="#081a18" stroke="#059669"/>
+  <text x="944" y="206" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="25" font-weight="800" fill="#34d399">75 % – 90 %</text>
+  <text x="944" y="228" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="12" font-weight="600" fill="#a7f3d0">Kostenersparnis in 5 Jahren</text>
+  <text x="944" y="246" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11" fill="#94a3b8">vs. vergleichbare Neuware</text>
+  <rect x="820" y="272" width="248" height="88" rx="8" fill="#081a18" stroke="#059669"/>
+  <text x="944" y="306" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="25" font-weight="800" fill="#34d399">&gt; 10 Jahre</text>
+  <text x="944" y="328" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="12" font-weight="600" fill="#a7f3d0">Hardware-Laufzeit</text>
+  <text x="944" y="346" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11" fill="#94a3b8">Weniger E-Waste &amp; Ressourcen</text>
+  <rect x="820" y="372" width="248" height="120" rx="8" fill="#081a18" stroke="#059669"/>
+  <text x="834" y="395" font-family="-apple-system,sans-serif" font-size="13" font-weight="700" fill="#6ee7b7">🛡️ Alltagssicherheit</text>
+  <text x="834" y="416" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">✓ Aktuelles HTTPS / TLS 1.3</text>
+  <text x="834" y="436" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">✓ Aktuelle Browser &amp; Tools</text>
+  <text x="834" y="456" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">✓ 3 OS-Welten pro Maschine</text>
+  <text x="834" y="476" font-family="-apple-system,sans-serif" font-size="12" fill="#cbd5e1">✓ Aktiver OCLP-Unterstützer</text>
+
+  <text x="36" y="540" font-family="-apple-system,sans-serif" font-size="11" fill="#94a3b8">MKIT-DomQuery · Transparenz- &amp; Nachhaltigkeitsbericht (TRANSPARENZ.md) · Open-Source MIT</text>
+</svg>
