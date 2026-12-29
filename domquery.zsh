@@ -22,7 +22,7 @@ _domq_rdap_cache_clear() {
 
 _domq_curl_rdap_raw() {
     local url="$1" raw="" code="" attempt=1 base_wait=1.5
-    local use_cache="${_DOMQ_USE_CACHE:-0}" cache_ttl="${_DOMQ_CACHE_TTL:-900}" cache_file=""
+    export _DOMQ_USE_CACHE; local use_cache="${_DOMQ_USE_CACHE:-0}" cache_ttl="${_DOMQ_CACHE_TTL:-900}" cache_file=""
     if [[ "$use_cache" == "1" ]]; then
         local cdir="${_DOMQ_CACHE_DIR:-$HOME/.domquery/.rdap_cache}"
         mkdir -p "$cdir" 2>/dev/null || true
