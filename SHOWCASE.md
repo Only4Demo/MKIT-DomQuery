@@ -35,3 +35,12 @@
 
 ### Phase 8 · Live-Website-Audit & Zukunfts-Check (`domq-audit`)
 - Prüft produktive Websites auf HTTPS, Antwortzeit, Semantik (`lang`, `<h1>`), Mobile Viewport, SEO (`og:*`, `canonical`), Schema.org `JSON-LD`, Security-Header (`HSTS`, `CSP`, `X-Frame-Options`), Barrierefreiheit (`alt`-Texte) sowie EU AI Act Art. 50 Transparenz (0–100 Punkte).
+| **MacBook & MacBook Air** | `MacBookAir9,1`, `7,2`, `MacBook10,1`, `8,1`, `4,1` (2008–2020) | **6** | 4 – 16 GB RAM, 256 – 512 GB SSD | OS X 10.7 bis macOS 15.8 / 13.7, mobile Test- & OCLP-Systeme |
+
+## 🤝 Human-in-the-Loop & 0-€-KI-Glaubwürdigkeitsnachweis
+* **KI als Tipp-Assistent, Mensch als Architekt:** Fachlogik (DENIC-RDAP, DPMA-Shortcuts, Apple-Bash-3.2, iSH-Portierung fürs iPad Pro) stammt aus eigener IT-Praxis.
+* **0 € API-Budget ≠ 0 € Arbeit:** Kostenlose KI-Free-Tiers im Dialog kombiniert mit echter Test-Hardware und über **510+ datierten Git-Commits** auf [`Only4Demo/MKIT-DomQuery`](https://github.com).
+
+![Human-in-the-Loop und 0-Euro-KI-Entwicklungsmodell](assets/human-in-the-loop.svg)
+
+![MKIT-DomQuery 4 Plattform-Welten inkl. iPadOS](assets/platforms-matrix.svg)

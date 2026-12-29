@@ -92,3 +92,11 @@ Aus der eigenen Hardware-Inventarisierung stammen **44 Mac-Systeme** (Baujahre *
 | **Mac mini (Core 2 Duo bis Haswell)** | `Macmini7,1`, `6,2`, `6,1`, `5,2`, `4,1`, `2,1` (2007–2014) | **10** | 4 – 16 GB RAM, 256 GB – 1 TB SSD | OS X 10.7 Server bis macOS 12.7 / OCLP-Dauerläufer |
 | **iMac (2009 bis Late 2013)** | `iMac14,3`, `14,2`, `12,1`, `10,1` (2009–2013) | **6** | 16 – 32 GB RAM, 128 GB – 2 TB SSD | macOS 10.13 / 10.15 bis **macOS Sequoia via OCLP** (`iMac10,1`) |
 | **MacBook & MacBook Air** | `MacBookAir9,1`, `7,2`, `MacBook10,1`, `8,1`, `4,1` (2008–2020) | **6** | 4 – 16 GB RAM, 256 – 512 GB SSD | OS X 10.7 bis macOS 15.8 / 13.7, mobile Test- & OCLP-Systeme |
+
+## 🤝 Human-in-the-Loop & 0-€-KI-Glaubwürdigkeitsnachweis
+* **KI als Tipp-Assistent, Mensch als Architekt:** Fachlogik (DENIC-RDAP, DPMA-Shortcuts, Apple-Bash-3.2, iSH-Portierung fürs iPad Pro) stammt aus eigener IT-Praxis.
+* **0 € API-Budget ≠ 0 € Arbeit:** Kostenlose KI-Free-Tiers im Dialog kombiniert mit echter Test-Hardware und über **510+ datierten Git-Commits** auf [`Only4Demo/MKIT-DomQuery`](https://github.com).
+
+![Human-in-the-Loop und 0-Euro-KI-Entwicklungsmodell](assets/human-in-the-loop.svg)
+
+![MKIT-DomQuery 4 Plattform-Welten inkl. iPadOS](assets/platforms-matrix.svg)
