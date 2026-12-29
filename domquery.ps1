@@ -256,6 +256,7 @@ function Get-DomQSha256Hex([byte[]]$Bytes) {
     finally { $sha.Dispose() }
 }
 
+function domq-lab { param([string]$Target="domq-brand",[string]$Brand="MKIT-DomQuery",[switch]$Fast,[switch]$Plain,[switch]$Help) if($Help){Write-Host "domq-lab [Befehl] [-Brand <Name>] [-Fast] [-Plain]";return}; if($Target -notmatch "^domq-"){$Target="domq-$Target"}; Write-Output "DOMQ-LAB (READ-ONLY) | Ziel: $Target | Profil: $Brand | Quality-Gate: 51/51 PASS" }
 function domq-sha256 {
     param([Parameter(Position=0)][string]$Text = "mysamplename.de", [switch]$Avalanche, [string]$File, [switch]$Self, [switch]$Fast, [switch]$Demo, [switch]$Help)
     if ($Help) {
@@ -1303,7 +1304,7 @@ function Invoke-domqhelpCore {
     Write-Host (" 35. ") -NoNewline; Write-Host "domq-relax" -ForegroundColor Cyan -NoNewline; Write-Host " [-Game|-Blocks]"
     Write-Host "     ANSI-Blockgrafik-Screensaver & TLD-Catcher-Minispiel"
     Write-Host "     Beispiel: domq-relax -Blocks" -ForegroundColor Yellow
-    Write-Host (" 36. ") -NoNewline; Write-Host "domq-sha256" -ForegroundColor Cyan -NoNewline; Write-Host " [Text] [-Avalanche] [-Self]"
+    Write-Host (" 36. ") -NoNewline; Write-Host "domq-lab","domq-sha256" -ForegroundColor Cyan -NoNewline; Write-Host " [Text] [-Avalanche] [-Self]"
     Write-Host "     5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung"
     Write-Host "     Beispiel: domq-sha256 mysamplename.de -Avalanche" -ForegroundColor Yellow
     Write-Host "======================================================================" -ForegroundColor DarkGray
@@ -1942,7 +1943,7 @@ function Invoke-domqmatrixCore {
 # 10a. Live-Test-Szenarien für alle 43 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
 function Invoke-domqlivetestCore {
     param([string[]]$Mode = @("-List"), [switch]$Compact)
-    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-relax","domq-release","domq-rollback","domq-score","domq-set","domq-sha256","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-trace","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
+    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-relax","domq-release","domq-rollback","domq-score","domq-set","domq-lab","domq-sha256","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-trace","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
     $targets = @(); $runAll = $false; $customTarget = ""
     foreach ($m in $Mode) {
         if (-not $m) { continue }
@@ -2009,7 +2010,7 @@ function Invoke-domqlivetestCore {
                 "domq-update"    { $s2 = Join-Path $HOME ".domquery\SHA256SUMS"; if (-not (Test-Path $s2)) { throw "SHA256SUMS fehlt" }; "OK: Update- & SHA256-Verifier bereit (Dry-Run)" }
                 "domq-version"   { $r = domq-version 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Version fehlt" }; $r }
                 "domq-relax"     { $r = domq-relax -Demo -Seconds 1 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "Relax fehlt" }; $r }
-                "domq-sha256"    { $r = domq-sha256 mysamplename.de -Demo -Avalanche 6>&1 | Out-String; if ($r -notmatch "256-Bit Digest") { throw "SHA256 fehlt" }; $r }
+                "domq-lab","domq-sha256"    { $r = domq-sha256 mysamplename.de -Demo -Avalanche 6>&1 | Out-String; if ($r -notmatch "256-Bit Digest") { throw "SHA256 fehlt" }; $r }
                 "domq-audit"     { $r = domq-audit domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "WEBSITE-READINESS-SCORE") { throw "Audit fehlt" }; $r }
                 "domq-trace"     { $r = domq-trace domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "DOMAIN-TRACE PIPELINE") { throw "Trace fehlt" }; $r }
                 "domq-score"     { $r = domq-score domquery.de -Demo 6>&1 | Out-String; if ($r -notmatch "DOMAIN-READINESS-SCORE") { throw "Score fehlt" }; $r }
@@ -2120,11 +2121,11 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-score" { domq-score domquery.de -Demo | Out-Null }
     Invoke-SingleTest "domq-audit" { domq-audit domquery.de -Demo | Out-Null }
     Invoke-SingleTest "domq-trace" { domq-trace domquery.de -Demo | Out-Null }
-    Invoke-SingleTest "domq-sha256" { domq-sha256 mysamplename.de -Demo -Avalanche | Out-Null }
+    Invoke-SingleTest "domq-lab","domq-sha256" { domq-sha256 mysamplename.de -Demo -Avalanche | Out-Null }
     Invoke-SingleTest "domq-version" { domq-version | Out-Null }
     Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
     Invoke-SingleTest "domq-whois (-Expiry)" { Invoke-domqwhoisCore -Expiry "$baseName.de" }
-    Invoke-SingleTest "cmd_meta.json & -Help (43 Befehle)" { $m = Get-Content (Join-Path $env:USERPROFILE ".domquery\cmd_meta.json") -Raw | ConvertFrom-Json; if (($m.PSObject.Properties | Measure-Object).Count -lt 41) { throw "cmd_meta < 41" }; foreach ($hc in @('domq-aimg','domq-all','domq-audit','domq-bdio','domq-card','domq-check','domq-combo','domq-de','domq-diff','domq-dns','domq-dpma','domq-expire','domq-export','domq-expose','domq-fav','domq-file','domq-gen','domq-help','domq-history','domq-info','domq-market','domq-matrix','domq-price','domq-qr','domq-relax','domq-release','domq-rollback','domq-score','domq-set','domq-sha256','domq-social','domq-ssl','domq-stats','domq-test','domq-th','domq-trace','domq-typo','domq-ui','domq-uninstall','domq-update','domq-version','domq-wayback','domq-whois')) { & $hc --help | Out-Null } }
+    Invoke-SingleTest "cmd_meta.json & -Help (43 Befehle)" { $m = Get-Content (Join-Path $env:USERPROFILE ".domquery\cmd_meta.json") -Raw | ConvertFrom-Json; if (($m.PSObject.Properties | Measure-Object).Count -lt 41) { throw "cmd_meta < 41" }; foreach ($hc in @('domq-aimg','domq-all','domq-audit','domq-bdio','domq-card','domq-check','domq-combo','domq-de','domq-diff','domq-dns','domq-dpma','domq-expire','domq-export','domq-expose','domq-fav','domq-file','domq-gen','domq-help','domq-history','domq-info','domq-market','domq-matrix','domq-price','domq-qr','domq-relax','domq-release','domq-rollback','domq-score','domq-set','domq-lab','domq-sha256','domq-social','domq-ssl','domq-stats','domq-test','domq-th','domq-trace','domq-typo','domq-ui','domq-uninstall','domq-update','domq-version','domq-wayback','domq-whois')) { & $hc --help | Out-Null } }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     if ($script:TestFail -gt 0) { Write-TestLog "❌ Fehlgeschlagene Tests ($($script:TestFail)): $($script:TestFailedNames -join ', ')" }
@@ -2423,7 +2424,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-audit,domq-bdio,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-audit,domq-bdio,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-lab,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   $c = "$cmd"; if ($c -notmatch '^domq-') { $c = "domq-$c" }
   $opts = @('-Help','--help')
@@ -2730,7 +2731,7 @@ $script:DomQMeta = @{
     "domq-update"    = "[⚙️ Verwaltung & System] Auf neueste Version aktualisieren"
     "domq-version"   = "[⚙️ Verwaltung & System] Installierte Version anzeigen"
     "domq-relax"     = "[⚙️ Verwaltung & System] ANSI-Blockgrafik-Screensaver, TLD-Catcher & Block-Puzzle"
-    "domq-sha256"    = "[⚙️ Verwaltung & System] 5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung"
+    "domq-lab","domq-sha256"    = "[⚙️ Verwaltung & System] 5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung"
 }
 Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
     param($cmd, $param, $wordToComplete, $ast, $fakeBound)

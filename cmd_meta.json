@@ -230,6 +230,17 @@
       "--help"
     ]
   ],
+  "domq-lab": [
+    "domq-lab [befehl] [--brand <name>] [--fast] [--plain] [--json]",
+    "Architektur- & Build-Simulator für neue Befehle & White-Labeling",
+    [
+      "--brand",
+      "--fast",
+      "--help",
+      "--json",
+      "--plain"
+    ]
+  ],
   "domq-market": [
     "domq-market <Domain|Name> [--open] [--json]",
     "Domain-Handelsplätze & Aftermarket-Check (Sedo/Dan/Afternic/Nicsell)",

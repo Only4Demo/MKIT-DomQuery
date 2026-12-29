@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420">
+  <rect width="1120" height="420" rx="16" fill="#0b1120" stroke="#1e293b" stroke-width="2"/>
+  <text x="28" y="38" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="20" font-weight="700">MKIT-DomQuery · Release-, Web- &amp; Private-Deploy-Pipeline (AI GENERATED)</text>
+  <rect x="28" y="65" width="335" height="150" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="44" y="90" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="13" font-weight="700">1. CLI-BUILD &amp; SHA256 (16/16)</text>
+  <text x="44" y="114" fill="#a5f3fc" font-family="monospace" font-size="12">python3 build.py &amp;&amp; bash install.sh</text>
+  <text x="44" y="138" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">• install.sh kopiert alle 16 Dateien (*.ps1/*.bat)</text>
+  <text x="44" y="160" fill="#34d399" font-family="system-ui,sans-serif" font-size="12">• SHA256SUMS + Leak-Guard + 50/50 Tests</text>
+  <text x="44" y="185" fill="#a5f3fc" font-family="monospace" font-size="12">domq-release patch "Msg"</text>
+  <rect x="392" y="65" width="335" height="150" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+  <text x="408" y="90" fill="#34d399" font-family="system-ui,sans-serif" font-size="13" font-weight="700">2. PUBLIC LANDINGPAGE SYNC</text>
+  <text x="408" y="114" fill="#a5f3fc" font-family="monospace" font-size="12">python3 sync_demo_page.py</text>
+  <text x="408" y="138" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">• Aktualisiert index.html &amp; demo-domq.html</text>
+  <text x="408" y="160" fill="#fbbf24" font-family="system-ui,sans-serif" font-size="12">• Pflicht vor jedem Web-Upload</text>
+  <text x="408" y="185" fill="#a5f3fc" font-family="monospace" font-size="12">rg -n "v4\.48\.[0-5]" landingpage_domquery/</text>
+  <rect x="756" y="65" width="336" height="150" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="772" y="90" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="13" font-weight="700">3. PUBLIC WEB-DEPLOY (Artfiles SFTP)</text>
+  <text x="772" y="114" fill="#a5f3fc" font-family="monospace" font-size="12">./deploy.sh domquery [--dry-run]</text>
+  <text x="772" y="138" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">• Port 2200 + IdentitiesOnly=yes</text>
+  <text x="772" y="160" fill="#34d399" font-family="system-ui,sans-serif" font-size="12">• Lokal (.gitignore), strikt getrennt</text>
+  <text x="772" y="185" fill="#a5f3fc" font-family="monospace" font-size="12">curl -s https://domquery.de</text>
+  <rect x="28" y="240" width="1064" height="145" rx="12" fill="#130f26" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="44" y="266" fill="#c084fc" font-family="system-ui,sans-serif" font-size="13" font-weight="700">4. GETRENNTE PRIVATE PORTFOLIO- &amp; COCKPIT-PIPELINE (_MKIT-DomQuery_Private)</text>
+  <text x="44" y="292" fill="#a5f3fc" font-family="monospace" font-size="12">mkit-sitegen --all   →  sitegen.py + mkit_audit.py (100/100) + /Volumes/web/_/portfolio/</text>
+  <text x="44" y="316" fill="#a5f3fc" font-family="monospace" font-size="12">mkit-docs --open     →  Cockpit &amp; Betriebshandbuch nach /Volumes/web/_/private/</text>
+  <text x="44" y="340" fill="#a5f3fc" font-family="monospace" font-size="12">mkit-sync            →  NAS-Privatspeicher-Spiegelung (ohne Public-Vermischung)</text>
+  <text x="44" y="366" fill="#fbbf24" font-family="system-ui,sans-serif" font-size="12">Regel: Öffentliches Web-Deploy (./deploy.sh) und privates Portfolio-/Cockpit-Deploy bleiben strikt getrennt.</text>
+</svg>

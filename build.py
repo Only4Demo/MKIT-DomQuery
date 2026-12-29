@@ -48,6 +48,11 @@ def build_unix():
     (ROOT / "domquery_linux.bash").write_text(linux_code, encoding="utf-8")
 
 def verify_syntax():
+    import xml.etree.ElementTree as _ET
+    for _s in sorted(ROOT.rglob("*.svg")):
+        assert _s.stat().st_size > 200, f"Leere SVG: {_s}"
+        _ET.parse(_s)
+
     checks = [
         *( [ (["zsh", "-n", str(ROOT / "domquery.zsh")], "domquery.zsh") ] if shutil.which("zsh") else [] ),
         (["bash", "-n", str(ROOT / "domquery.bash")], "domquery.bash"),

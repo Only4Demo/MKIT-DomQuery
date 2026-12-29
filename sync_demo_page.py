@@ -25,6 +25,7 @@ demo_args = {
     "domq-wayback": "domquery.de --demo",
     "domq-trace": "domquery.de --demo",
     "domq-score": "mysamplename.de --demo",
+    "domq-lab": "domq-dkim --fast",
     "domq-sha256": "mysamplename.de --avalanche",
     "domq-version": "",
     "domq-all": "mysamplename.com mysamplename.eu --nolog",
