@@ -57,6 +57,15 @@ git clone https://github.com/Only4Demo/MKIT-DomQuery.git "$env:TEMP\MKIT-DomQuer
 
 ---
 
+
+### Option C: Lokal auf dem iPad (iPadOS · iSH Shell & UTM)
+
+* **iSH Shell (Alpine Linux, kostenlos im App Store):**
+  ```sh
+  apk add --no-cache bash curl python3 whois openssl git && git clone https://github.com/Only4Demo/MKIT-DomQuery.git /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery && exec bash -l
+  ```
+* **UTM / UTM SE (iPad Pro M1/M4 ARM64 Linux-VM):** Identisch zur Linux-Installation unter Option A.
+
 ## 🔄 Updates einspielen (`domq-update`)
 
 Sobald der Ordner `_MKIT-DomQuery` auf dem NAS (oder lokal) aktualisiert wurde, genügt auf jedem Rechner im Terminal bzw. in PowerShell *(ist kein NAS/lokaler Ordner erreichbar, weicht `domq-update` automatisch auf GitHub aus)*:

@@ -36,3 +36,8 @@ Diese Checkliste beschreibt alle Voraussetzungen für den regulären Betrieb von
 
 ## 5. Entwicklungsrechner & Portfolio-Asset-Pipeline (MKIT-Sitegen)
 - [ ] **`pngquant` (Lossy PNG-Kompressor mit vollem Alpha-Kanal):** Komprimiert `-land.png`, `-port.png`, `-dom.png`, `-quad.png`, `-butt.png`, `-card.png` und `-icon.png` automatisch um 60–80 % (macOS: `brew install pngquant` / `sudo port install pngquant` · Linux: `sudo apt install -y pngquant` · Windows: Binary von [pngquant.org](https://pngquant.org/) im `PATH`).
+
+## 📱 iPadOS (iPad Pro M1/M4 & iPad)
+* **iSH Shell (Alpine Linux Userland):** `apk add --no-cache bash curl python3 whois openssl git`, anschließend reguläre Linux-Installation über `install.sh` (`~/.bashrc`).
+* **UTM (ARM64 VM auf M1/M4):** Debian/Ubuntu ARM64 mit voller Hypervisor-Geschwindigkeit.
+* **Blink Shell / a-Shell:** Ideal für Mosh/SSH-Zugriff auf den Haupt-Mac inklusive privater `mkit-*`-Suite.
