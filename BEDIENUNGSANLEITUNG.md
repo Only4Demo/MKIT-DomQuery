@@ -35,6 +35,6 @@ Diese Anleitung beschreibt Installation, tägliche Nutzung, Offline-Funktionen, 
 * **Versions-Rollback (`domq-rollback`):** Zeigt verfügbare Release-Tags an und ermöglicht bei Bedarf das gezielte Zurückwechseln auf eine frühere Version (z. B. `domq-rollback v4.48.2`).
 
 ## 📱 Nutzung auf dem iPad (iPadOS · iSH & UTM)
-1. In **iSH Shell** einmalig `apk add --no-cache bash curl python3 whois openssl git` ausführen.
+1. In **iSH Shell** einmalig `apk add --no-cache bash curl python3 whois openssl git unzip` ausführen.
 2. `MKIT-DomQuery` klonen und `bash install.sh` starten (`exec bash -l` lädt alle 42 `domq-*`-Befehle).
 3. Updates auf dem iPad laufen identisch über `domq-update` (zieht automatisch den aktuellen Stand von GitHub inkl. `SHA256SUMS`-Prüfung).

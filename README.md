@@ -62,7 +62,7 @@ git clone https://github.com/Only4Demo/MKIT-DomQuery.git "$env:TEMP\MKIT-DomQuer
 
 * **iSH Shell (Alpine Linux, kostenlos im App Store):**
   ```sh
-  apk add --no-cache bash curl python3 whois openssl git && git clone https://github.com/Only4Demo/MKIT-DomQuery.git /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery && exec bash -l
+  apk add --no-cache bash curl python3 whois openssl git unzip && git clone https://github.com/Only4Demo/MKIT-DomQuery.git /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery && exec bash -l
   ```
 * **UTM / UTM SE (iPad Pro M1/M4 ARM64 Linux-VM):** Identisch zur Linux-Installation unter Option A.
 
