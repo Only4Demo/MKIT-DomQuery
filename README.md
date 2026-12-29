@@ -14,6 +14,10 @@ Kompatibel mit:
 * **Linux:** Ubuntu, Debian, Linux Mint, Mageia, Kali Linux & ChromeOS (Crostini Linux) *(für `.eu` ggf. `sudo apt install whois`)*
 * **Windows:** PowerShell 5.1 & PowerShell 7+ (nativ ohne Zusatztools)
 
+![Plattform-Matrix: 4 Plattform-Welten (macOS, Linux/ChromeOS/Raspberry Pi, Windows 10/11 & iPadOS)](./assets/platforms-matrix.svg)
+
+![Human-in-the-Loop & 0-€-KI-Entwicklungsmodell](./assets/human-in-the-loop.svg)
+
 ---
 
 ## 🚀 Erstinstallation & Bereinigung

@@ -9,6 +9,8 @@ Wer einen Mac, Linux-PC oder Windows-Rechner komplett neu aufgesetzt hat, brauch
 | **Linux (Ubuntu/Debian/Mint)** | `sudo apt update && sudo apt install -y curl dnsutils openssl` | `sudo apt install -y whois jq idn2 qrencode pngquant python3 chromium` |
 | **Windows 10 / 11** | Keine Zusatzinstallation nötig (PowerShell 5.1/7+ & `curl.exe` integriert) | Windows Terminal (`winget install Microsoft.WindowsTerminal`), PowerShell 7, Edge/Chrome, `qrencode` (optional für `domq-qr`) |
 
+![Plattform-Matrix: 4 Plattform-Welten (macOS, Linux/ChromeOS/Raspberry Pi, Windows 10/11 & iPadOS)](./assets/platforms-matrix.svg)
+
 # 📋 Systemvoraussetzungen – MKIT-DomQuery (Alle Plattformen)
 
 Diese Checkliste beschreibt alle Voraussetzungen für den regulären Betrieb von **MKIT-DomQuery** (inklusive `domq-expose` und `domq-bdio, domq-card` – Marken-Entwurf / Brand Draft) auf **macOS**, **Linux/Unix** und **Windows**.
@@ -40,4 +42,4 @@ Diese Checkliste beschreibt alle Voraussetzungen für den regulären Betrieb von
 ## 📱 iPadOS (iPad Pro M1/M4 & iPad)
 * **iSH Shell (Alpine Linux Userland):** `apk add --no-cache bash curl ca-certificates python3 whois openssl git unzip`, anschließend reguläre Linux-Installation über `install.sh` (`~/.bashrc`).
 * **UTM (ARM64 VM auf M1/M4):** Debian/Ubuntu ARM64 mit voller Hypervisor-Geschwindigkeit.
-* **Blink Shell / a-Shell:** Ideal für Mosh/SSH-Zugriff auf den Haupt-Mac inklusive privater `mkit-*`-Suite.
+* **Blink Shell / a-Shell:** Ideal für Mosh/SSH-Zugriff auf den Haupt-Mac.
