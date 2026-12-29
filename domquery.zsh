@@ -32,7 +32,7 @@ _domq_curl_rdap_raw() {
         cache_file="${cdir}/${key}.cache"
         if [[ -f "$cache_file" ]]; then
             local now=$(date +%s)
-            local mtime=$(stat -c %Y "$cache_file" 2>/dev/null || stat -f %m "$cache_file" 2>/dev/null || echo 0)
+            local mtime=$(date -r "$cache_file" +%s 2>/dev/null || stat -c %Y "$cache_file" 2>/dev/null | head -n 1); mtime="${mtime//[^0-9]/}"; [[ -z "$mtime" ]] && mtime=0
             if (( now - mtime >= -5 && now - mtime <= cache_ttl )); then
                 [[ -n "${_DOMQ_CACHE_STAT_DIR:-}" ]] && : > "${_DOMQ_CACHE_STAT_DIR}/hit_${RANDOM}_$$"
                 cat "$cache_file"
