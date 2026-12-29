@@ -54,7 +54,7 @@
 - **Kontakt & Austausch:** Interesse an Zusammenarbeit, Projekten oder technischem Austausch? Alle Kontaktdaten finden sich auf [DomQuery.de](https://domquery.de).
 
 ## 📈 Engineering- & Release-Evolution
-![MKIT-DomQuery Engineering & Release Evolution (AI GENERATED)](https://domquery.de)
+![MKIT-DomQuery Engineering & Release Evolution (AI GENERATED)](./assets/release-pipeline.svg)
 
 
 ### Phase 8 · Live-Website-Audit & Zukunfts-Check (`domq-audit`)
