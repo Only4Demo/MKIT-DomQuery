@@ -15,7 +15,7 @@ Diese Anleitung beschreibt Installation, tägliche Nutzung, Offline-Funktionen, 
 ---
 
 ## 2. Tägliche Bedienung & Schnelleinstieg
-* **Interaktives Terminal-Menü (`domq-ui`):** Startet eine übersichtliche 2-Ebenen-Auswahl für alle 42 Befehle und 9 fertige Kombi-Workflows – ideal ohne Auswendiglernen von Parametern.
+* **Interaktives Terminal-Menü (`domq-ui`):** Startet eine übersichtliche 2-Ebenen-Auswahl für alle 44 Befehle und 9 fertige Kombi-Workflows – ideal ohne Auswendiglernen von Parametern.
 * **Tab-Completion & Hilfebox:** `domq-` + `Tab` zeigt alle Befehle nach Kategorien sortiert an; jeder Befehl erklärt sich selbst über `domq-<befehl> --help` (Windows: `-Help`).
 * **All-in-One-Vorabcheck:** `domq-check wunschname --full` prüft DACH-Domains, Richtpreise, DNS, Marken-/Handelsregister-Links, Social-Media-Handles und Typosquatting in einem Durchlauf.
 * **Pitch-Exposé & Visitenkarte:** `domq-expose wunschname.de` erzeugt ein HTML- & PDF-Exposé inkl. 3D-Markenbühne; `domq-card wunschname.de --vcard` erstellt druckfertige 85×55-mm-Visitenkarten mit QR-Code.
