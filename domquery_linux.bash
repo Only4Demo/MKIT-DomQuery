@@ -482,7 +482,9 @@ _domq_update_core() {
     echo "Verwendung: domq-update [/pfad/zu/_MKIT-DomQuery | --github]"
     return 1
   fi
+  [ -t 1 ] && printf "\r\033[K[1/4] ███░░░░░░░ Installiere Dateien...\n"
   bash "$src/install.sh"
+  [ -t 1 ] && printf "\r\033[K[2/4] ██████░░░░ Prüfe SHA256SUMS...\n"
   if [ -f "$src/SHA256SUMS" ]; then
     cp -f "$src/SHA256SUMS" "$HOME/.domquery/SHA256SUMS"
     if ! (cd "$HOME/.domquery" && while read -r h f; do
@@ -492,10 +494,12 @@ _domq_update_core() {
     done < SHA256SUMS; true); then
       echo "❌ Integritätsprüfung (SHA256SUMS) fehlgeschlagen!" && return 1
     fi
+    [ -t 1 ] && printf "\r\033[K[3/4] ████████░░ Lade Shell-Profile neu...\n"
     echo "🔐 Integritätsprüfung (SHA256SUMS) erfolgreich."
   fi
   [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc"
   [ -z "$ZSH_VERSION" ] && [ -f "$HOME/.bashrc" ] && [ -n "${ZSH_VERSION:-}" ] && [ -f "$HOME/.zshrc" ] && source "$HOME/.zshrc" || { [ -f "$HOME/.bashrc" ] && [ -n "${ZSH_VERSION:-}" ] && [ -f "$HOME/.zshrc" ] && source "$HOME/.zshrc" || { [ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc"; }; }
+  [ -t 1 ] && printf "\r\033[K[4/4] ██████████ Update abgeschlossen!\n"
   echo "🔄 Toolkit wurde neu geladen und ist sofort einsatzbereit!"
 }
 
