@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="Human-in-the-Loop und 0-Euro-KI-Entwicklungsmodell">
+  <rect width="960" height="320" rx="16" fill="#0f172a"/>
+  <rect x="16" y="16" width="928" height="288" rx="12" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <text x="40" y="54" fill="#38bdf8" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700">TRANSPARENZ &amp; GOVERNANCE · EU AI ACT ART. 50</text>
+  <text x="40" y="84" fill="#f8fafc" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="700">Human-in-the-Loop &amp; 0-€-KI-Entwicklungsmodell</text>
+  <rect x="40" y="110" width="270" height="165" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="60" y="142" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="15" font-weight="700">1. Mensch als Architekt</text>
+  <text x="60" y="168" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Fachlogik (DENIC, DPMA, SSL)</text>
+  <text x="60" y="190" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Security- &amp; SSH-Kontrollpunkte</text>
+  <text x="60" y="212" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• 515+ datierte Git-Commits</text>
+  <text x="60" y="234" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Echte Multi-OS-Hardwaretests</text>
+  <text x="322" y="198" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="24" font-weight="700">⇄</text>
+  <rect x="350" y="110" width="270" height="165" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="370" y="142" fill="#22c55e" font-family="system-ui,sans-serif" font-size="15" font-weight="700">2. KI als Tipp-Assistent</text>
+  <text x="370" y="168" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• 0 € API- &amp; Lizenz-Budget</text>
+  <text x="370" y="190" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Bash-3.2- &amp; PS-Portierung</text>
+  <text x="370" y="212" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• W3C-SVGs &amp; Doku-Sync</text>
+  <text x="370" y="234" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• 100 % offen gekennzeichnet</text>
+  <text x="632" y="198" fill="#22c55e" font-family="system-ui,sans-serif" font-size="24" font-weight="700">→</text>
+  <rect x="660" y="110" width="260" height="165" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="680" y="142" fill="#fbbf24" font-family="system-ui,sans-serif" font-size="15" font-weight="700">3. Verifiziertes Ergebnis</text>
+  <text x="680" y="168" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Reproduzierbare SHA256SUMS</text>
+  <text x="680" y="190" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• 50/50 Offline-Selbsttests</text>
+  <text x="680" y="212" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Zero-Telemetry &amp; DSGVO-frei</text>
+  <text x="680" y="234" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• MIT Open-Source-Lizenz</text>
+</svg>

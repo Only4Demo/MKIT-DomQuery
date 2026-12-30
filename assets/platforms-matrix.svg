@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="Plattform-Matrix: macOS, Linux, Windows und iPadOS">
+  <rect width="960" height="320" rx="16" fill="#0f172a"/>
+  <rect x="16" y="16" width="928" height="288" rx="12" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <text x="40" y="54" fill="#38bdf8" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700">MULTI-OS ARCHITECTURE · SINGLE SOURCE OF TRUTH</text>
+  <text x="40" y="84" fill="#f8fafc" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="700">4 Plattform-Welten · 10 verifizierte Systemumgebungen</text>
+  <rect x="40" y="110" width="205" height="165" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="56" y="142" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="15" font-weight="700"> macOS</text>
+  <text x="56" y="168" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Apple Silicon &amp; Intel</text>
+  <text x="56" y="190" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Zsh &amp; Apple-Bash 3.2</text>
+  <text x="56" y="212" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Homebrew &amp; MacPorts</text>
+  <text x="56" y="234" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">OS X 10.7 – macOS 15</text>
+  <rect x="265" y="110" width="205" height="165" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="281" y="142" fill="#22c55e" font-family="system-ui,sans-serif" font-size="15" font-weight="700">🐧 Linux &amp; SBC</text>
+  <text x="281" y="168" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Debian, Ubuntu, Mint</text>
+  <text x="281" y="190" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Kali, Mageia, ChromeOS</text>
+  <text x="281" y="212" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Raspberry Pi OS</text>
+  <text x="281" y="234" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">domquery_linux.bash</text>
+  <rect x="490" y="110" width="205" height="165" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="506" y="142" fill="#c084fc" font-family="system-ui,sans-serif" font-size="15" font-weight="700">🪟 Windows</text>
+  <text x="506" y="168" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• PowerShell 5.1 &amp; 7+</text>
+  <text x="506" y="190" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Nativ ohne Zusatztools</text>
+  <text x="506" y="212" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• UNC- &amp; NAS-Pfad-fähig</text>
+  <text x="506" y="234" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">domquery.ps1</text>
+  <rect x="715" y="110" width="205" height="165" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="731" y="142" fill="#fbbf24" font-family="system-ui,sans-serif" font-size="15" font-weight="700">📱 iPadOS</text>
+  <text x="731" y="168" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• iSH Shell (Alpine Linux)</text>
+  <text x="731" y="190" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• UTM / UTM SE ARM64</text>
+  <text x="731" y="212" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Mobiles Audit-Terminal</text>
+  <text x="731" y="234" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">100 % lokal auf dem iPad</text>
+</svg>
