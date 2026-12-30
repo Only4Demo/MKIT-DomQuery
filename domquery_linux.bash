@@ -2185,52 +2185,109 @@ _domq_fav_core() {
       _domq_diff_core --watch "$@"
       return $? ;;
     watch) local favs=(); while IFS= read -r l; do [ -n "$l" ] && favs+=("$l"); done < "$favfile"
-      [ ${#favs[@]} -eq 0 ] && echo "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)." && return 0
+      if [[ "$*" != *"--test-alert"* ]] && [ ${#favs[@]} -eq 0 ]; then echo "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)."; return 0; fi
       echo "👁️  Watch-Check für ${#favs[@]} Favorit(en)..."
-      local raw; raw=$(_domq_all_core "${favs[@]}")
-      python3 - "$statefile" "$raw" << 'PYEOF'
-import sys, os, json, re, pathlib
+      shift
+      local wh_arg="" em_arg="" test_al=0
+      while [ $# -gt 0 ]; do
+        case "$1" in
+          --webhook) wh_arg="${2:-}"; shift 2 ;;
+          --webhook=*) wh_arg="${1#*=}"; shift ;;
+          --email) em_arg="${2:-}"; shift 2 ;;
+          --email=*) em_arg="${1#*=}"; shift ;;
+          --test-alert) test_al=1; shift ;;
+          *) shift ;;
+        esac
+      done
+      local raw=""; [ "$test_al" -eq 0 ] && raw=$(_domq_all_core "${favs[@]}")
+      python3 - "$statefile" "$raw" "$wh_arg" "$em_arg" "$test_al" << 'PYEOF'
+import sys, os, json, re, pathlib, subprocess, shutil, urllib.request
 from datetime import datetime
 
 sf = pathlib.Path(sys.argv[1])
-raw = sys.argv[2]
-prev = json.loads(sf.read_text("utf-8")) if sf.exists() else {}
-curr = {}
+raw, wh_cli, em_cli, test_al = sys.argv[2], sys.argv[3].strip(), sys.argv[4].strip(), sys.argv[5] == "1"
+af = sf.parent / "watch_alerts.json"
+acfg = json.loads(af.read_text("utf-8")) if af.exists() else {}
+wh = wh_cli or os.environ.get("DOMQ_WATCH_WEBHOOK", "") or acfg.get("webhook", "")
+em = em_cli or os.environ.get("DOMQ_WATCH_EMAIL", "") or acfg.get("email", "")
 ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+changes, changed_msgs = 0, []
 
-for line in raw.splitlines():
-    clean = re.sub(r'\x1b\[[0-9;]*m', '', line).strip()
-    m1 = re.match(r'^✅\s+([^\s]+)\s+ist\s+FREI', clean)
-    m2 = re.match(r'^❌\s+([^\s]+)\s+ist\s+BELEGT', clean)
-    m3 = re.match(r'^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$', clean)
-    if m1: curr[m1.group(1)] = "FREI"
-    elif m2: curr[m2.group(1)] = "BELEGT"
-    elif m3: curr[m3.group(1)] = f"HINWEIS ({m3.group(2)})"
+if test_al:
+    changes = 1
+    changed_msgs = ["🎉 test-alert.de: BELEGT -> FREI [TEST-ALERT]"]
+    print("🧪 Sende Watch Test-Alert...")
+else:
+    prev = json.loads(sf.read_text("utf-8")) if sf.exists() else {}
+    curr = {}
+    for line in raw.splitlines():
+        clean = re.sub(r'\x1b\[[0-9;]*m', '', line).strip()
+        m1 = re.match(r'^✅\s+([^\s]+)\s+ist\s+FREI', clean)
+        m2 = re.match(r'^❌\s+([^\s]+)\s+ist\s+BELEGT', clean)
+        m3 = re.match(r'^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$', clean)
+        if m1: curr[m1.group(1)] = "FREI"
+        elif m2: curr[m2.group(1)] = "BELEGT"
+        elif m3: curr[m3.group(1)] = f"HINWEIS ({m3.group(2)})"
+    for dom, st in curr.items():
+        old = prev.get(dom)
+        if old is None:
+            print(f"🆕 {dom}: {st} (erstmals erfasst)")
+        elif old != st:
+            changes += 1
+            icon = "🎉" if st == "FREI" else "🔄"
+            print(f"{icon} {dom}: STATUSWECHSEL {old}  ➡️  {st}")
+            changed_msgs.append(f"{icon} {dom}: {old} -> {st}")
+        else:
+            print(f"🟰 {dom}: {st} (unverändert)")
+    sf.write_text(json.dumps(curr, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"💾 Watch-Status gespeichert ({len(curr)} Domains, {changes} Änderungen · {ts})")
 
-changes = 0
-changed_msgs = []
-for dom, st in curr.items():
-    old = prev.get(dom)
-    if old is None:
-        print(f"🆕 {dom}: {st} (erstmals erfasst)")
-    elif old != st:
-        changes += 1
-        icon = "🎉" if st == "FREI" else "🔄"
-        print(f"{icon} {dom}: STATUSWECHSEL {old}  ➡️  {st}")
-        changed_msgs.append(f"{icon} {dom}: {old} -> {st}")
-    else:
-        print(f"🟰 {dom}: {st} (unverändert)")
-
-sf.write_text(json.dumps(curr, ensure_ascii=False, indent=2), encoding="utf-8")
-print(f"💾 Watch-Status gespeichert ({len(curr)} Domains, {changes} Änderungen · {ts})")
-if changed_msgs and not os.environ.get("DOMQ_NESTED"):
-    import subprocess, shutil
-    msg = "; ".join(changed_msgs[:3])
+if changed_msgs and (test_al or not os.environ.get("DOMQ_NESTED")):
+    msg = "; ".join(changed_msgs[:5])
+    if wh and wh.startswith(("http://", "https://")):
+        try:
+            payload = json.dumps({"text": f"DomQuery.de Watch ({ts}): {msg}", "content": f"DomQuery.de Watch ({ts}): {msg}", "source": "MKIT-DomQuery", "timestamp": ts, "changes": changed_msgs}).encode("utf-8")
+            req = urllib.request.Request(wh, data=payload, headers={"Content-Type": "application/json", "User-Agent": "MKIT-DomQuery-Watch/1.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                print(f"📡 Webhook zugestellt (HTTP {resp.status})")
+        except Exception as e:
+            print(f"⚠️  Webhook-Fehler: {e}")
+    if em and "@" in em:
+        if shutil.which("sendmail"):
+            mail_txt = f"To: {em}\nSubject: DomQuery.de Watch Alert ({changes} Statuswechsel)\nContent-Type: text/plain; charset=utf-8\n\n{ts}\n" + "\n".join(changed_msgs) + "\n"
+            subprocess.run(["sendmail", "-t"], input=mail_txt.encode("utf-8"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            print(f"✉️  E-Mail-Alert via sendmail an {em} gesendet")
+        elif shutil.which("mail"):
+            subprocess.run(["mail", "-s", f"DomQuery.de Watch Alert ({changes})", em], input=("\n".join(changed_msgs) + "\n").encode("utf-8"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            print(f"✉️  E-Mail-Alert via mail an {em} gesendet")
+        else:
+            print(f"ℹ️  E-Mail-Ziel {em} hinterlegt (lokales sendmail/mail nicht installiert)")
     if sys.platform == "darwin" and shutil.which("osascript"):
         subprocess.run(["osascript", "-e", f"display notification {json.dumps(msg)} with title \"DomQuery.de Watch\""], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     elif shutil.which("notify-send"):
         subprocess.run(["notify-send", "DomQuery.de Watch", msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 PYEOF
+      ;;
+    alert|alerts)
+      shift
+      python3 - "$HOME/.domquery/watch_alerts.json" "$@" << 'PYAL'
+import sys, json, pathlib
+af = pathlib.Path(sys.argv[1]); af.parent.mkdir(parents=True, exist_ok=True)
+cfg = json.loads(af.read_text("utf-8")) if af.exists() else {}
+args = sys.argv[2:]; i = 0; do_test = False
+while i < len(args):
+    a = args[i]
+    if a == "--webhook" and i + 1 < len(args):
+        v = args[i+1]; cfg.pop("webhook", None) if v in ("off","none","-","") else cfg.__setitem__("webhook", v); i += 2
+    elif a == "--email" and i + 1 < len(args):
+        v = args[i+1]; cfg.pop("email", None) if v in ("off","none","-","") else cfg.__setitem__("email", v); i += 2
+    elif a == "--test": do_test = True; i += 1
+    else: i += 1
+af.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
+print(f"🔔 Watch-Alerts: Webhook={cfg.get('webhook','(aus)')} | E-Mail={cfg.get('email','(aus)')}")
+if do_test: print("__RUN_TEST__")
+PYAL
+      if [[ "$*" == *"--test"* ]]; then _domq_fav_core watch --test-alert; fi
       ;;
     schedule)
       local hour="${2:-9}"
@@ -3594,6 +3651,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-expose (max. 3 Domains Sperre)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(_domq_expose_core a.de b.de c.de d.de 2>&1 || true); [[ "$out" == *"Maximal 3 Domains"* ]]'
   _run_t "domq-fav (add/list/del)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-fav add test-selfcheck-xyz.li --nolog && domq-fav list --nolog && domq-fav del test-selfcheck-xyz.li --nolog'
   _run_t "domq-fav (watch)" _domq_fav_core watch
+  _run_t "domq-fav (alert/webhook)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-fav alert --nolog && domq-fav watch --test-alert --nolog'
   _run_t "domq-file (Temp-Liste)" bash -c 'tf=$(mktemp); printf "m1k3-selfcheck-xyz99.de\n" > "$tf"; source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-file "$tf" --nolog; rc=$?; rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; exit $rc'
   _run_t "domq-gen (--icao 4 2)" _domq_gen_core --icao 4 2 < /dev/null
   _run_t "domq-gen (--word dom 3)" _domq_gen_core --word dom 3

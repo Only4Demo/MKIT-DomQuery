@@ -1454,31 +1454,81 @@ function Invoke-domqfavCore {
         "check" { $favs = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
             if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert."; return }; Write-Host "🔍 Prüfe $($favs.Count) Favorit(en)..."; Invoke-domqallCore @favs }
         { $_ -in @("watch","--watch","-watch") } {
-            $favs = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
-            if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)."; return }
-            Write-Host "👁️  Watch-Check für $($favs.Count) Favorit(en)..."
-            $prev = @{}
-            if (Test-Path $stateFile) {
-                try { $obj = Get-Content $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json; $obj.PSObject.Properties | ForEach-Object { $prev[$_.Name] = $_.Value } } catch {}
+            $whCli = ""; $emCli = ""; $testAl = $false
+            for ($i = 0; $i -lt $Domains.Count; $i++) {
+                $a = $Domains[$i]
+                if ($a -in @("--webhook","-Webhook") -and $i + 1 -lt $Domains.Count) { $whCli = $Domains[++$i] }
+                elseif ($a -like "--webhook=*") { $whCli = $a.Split("=",2)[1] }
+                elseif ($a -in @("--email","-Email") -and $i + 1 -lt $Domains.Count) { $emCli = $Domains[++$i] }
+                elseif ($a -like "--email=*") { $emCli = $a.Split("=",2)[1] }
+                elseif ($a -in @("--test-alert","-TestAlert")) { $testAl = $true }
             }
-            $lines = Invoke-domqallCore @favs 6>&1 | ForEach-Object { "$_" }
-            $curr = [ordered]@{}
-            foreach ($l in $lines) {
-                $c = ($l -replace '\x1b\[[0-9;]*m', '').Trim()
-                if ($c -match '^✅\s+([^\s]+)\s+ist\s+FREI') { $curr[$Matches[1]] = "FREI" }
-                elseif ($c -match '^❌\s+([^\s]+)\s+ist\s+BELEGT') { $curr[$Matches[1]] = "BELEGT" }
-                elseif ($c -match '^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$') { $curr[$Matches[1]] = "HINWEIS ($($Matches[2]))" }
-            }
+            $alertFile = Join-Path (Split-Path $stateFile -Parent) "watch_alerts.json"
+            $acfg = @{}
+            if (Test-Path $alertFile) { try { $ao = Get-Content $alertFile -Raw -Encoding UTF8 | ConvertFrom-Json; $ao.PSObject.Properties | ForEach-Object { $acfg[$_.Name] = $_.Value } } catch {} }
+            $wh = if ($whCli) { $whCli } elseif ($env:DOMQ_WATCH_WEBHOOK) { $env:DOMQ_WATCH_WEBHOOK } else { [string]$acfg["webhook"] }
+            $em = if ($emCli) { $emCli } elseif ($env:DOMQ_WATCH_EMAIL) { $env:DOMQ_WATCH_EMAIL } else { [string]$acfg["email"] }
+            $ts = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
             $changes = 0; $changedMsgs = @()
-            foreach ($k in $curr.Keys) {
-                $st = $curr[$k]
-                if (-not $prev.ContainsKey($k)) { Write-Host "🆕 ${k}: $st (erstmals erfasst)" }
-                elseif ($prev[$k] -ne $st) { $changes++; $ic = if ($st -eq "FREI") { "🎉" } else { "🔄" }; $changedMsgs += "$ic ${k}: $($prev[$k]) -> $st"; Write-Host "$ic ${k}: STATUSWECHSEL $($prev[$k])  ➡️  $st" }
-                else { Write-Host "🟰 ${k}: $st (unverändert)" }
+            if ($testAl) {
+                $changes = 1; $changedMsgs = @("🎉 test-alert.de: BELEGT -> FREI [TEST-ALERT]")
+                Write-Host "🧪 Sende Watch Test-Alert..."
+            } else {
+                $favs = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
+                if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)."; return }
+                Write-Host "👁️  Watch-Check für $($favs.Count) Favorit(en)..."
+                $prev = @{}
+                if (Test-Path $stateFile) { try { $obj = Get-Content $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json; $obj.PSObject.Properties | ForEach-Object { $prev[$_.Name] = $_.Value } } catch {} }
+                $lines = Invoke-domqallCore @favs 6>&1 | ForEach-Object { "$_" }
+                $curr = [ordered]@{}
+                foreach ($l in $lines) {
+                    $c = ($l -replace '\x1b\[[0-9;]*m', '').Trim()
+                    if ($c -match '^✅\s+([^\s]+)\s+ist\s+FREI') { $curr[$Matches[1]] = "FREI" }
+                    elseif ($c -match '^❌\s+([^\s]+)\s+ist\s+BELEGT') { $curr[$Matches[1]] = "BELEGT" }
+                    elseif ($c -match '^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$') { $curr[$Matches[1]] = "HINWEIS ($($Matches[2]))" }
+                }
+                foreach ($k in $curr.Keys) {
+                    $st = $curr[$k]
+                    if (-not $prev.ContainsKey($k)) { Write-Host "🆕 ${k}: $st (erstmals erfasst)" }
+                    elseif ($prev[$k] -ne $st) { $changes++; $ic = if ($st -eq "FREI") { "🎉" } else { "🔄" }; $changedMsgs += "$ic ${k}: $($prev[$k]) -> $st"; Write-Host "$ic ${k}: STATUSWECHSEL $($prev[$k])  ➡️  $st" }
+                    else { Write-Host "🟰 ${k}: $st (unverändert)" }
+                }
+                $curr | ConvertTo-Json -Depth 3 | Set-Content -Path $stateFile -Encoding UTF8
+                Write-Host "💾 Watch-Status gespeichert ($($curr.Count) Domains, $changes Änderungen · $ts)"
             }
-            $curr | ConvertTo-Json -Depth 3 | Set-Content -Path $stateFile -Encoding UTF8
-            Write-Host "💾 Watch-Status gespeichert ($($curr.Count) Domains, $changes Änderungen · $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))"
-            if ($changedMsgs.Count -gt 0 -and -not $script:DomQNested) { try { Add-Type -AssemblyName System.Windows.Forms; $n = New-Object System.Windows.Forms.NotifyIcon; $n.Icon = [System.Drawing.SystemIcons]::Information; $n.Visible = $true; $n.ShowBalloonTip(8000, "DomQuery.de Watch", ($changedMsgs[0..([Math]::Min(2,$changedMsgs.Count-1))] -join "; "), [System.Windows.Forms.ToolTipIcon]::Info) } catch {} }
+            if ($changedMsgs.Count -gt 0 -and ($testAl -or -not $script:DomQNested)) {
+                $msg = $changedMsgs[0..([Math]::Min(4,$changedMsgs.Count-1))] -join "; "
+                if ($wh -and $wh -match '^https?://') {
+                    try {
+                        $body = @{ text = "DomQuery.de Watch ($ts): $msg"; content = "DomQuery.de Watch ($ts): $msg"; source = "MKIT-DomQuery"; timestamp = $ts; changes = $changedMsgs } | ConvertTo-Json -Depth 3
+                        $r = Invoke-WebRequest -Uri $wh -Method Post -ContentType "application/json; charset=utf-8" -Body $body -TimeoutSec 8 -UseBasicParsing
+                        Write-Host "📡 Webhook zugestellt (HTTP $($r.StatusCode))"
+                    } catch { Write-Host "⚠️  Webhook-Fehler: $($_.Exception.Message)" }
+                }
+                if ($em -and $em -match '@') {
+                    if ($env:DOMQ_SMTP_SERVER) {
+                        try { Send-MailMessage -To $em -From ($env:DOMQ_SMTP_FROM ?? "watch@domquery.de") -Subject "DomQuery.de Watch Alert ($changes)" -Body ($changedMsgs -join "`n") -SmtpServer $env:DOMQ_SMTP_SERVER; Write-Host "✉️  E-Mail-Alert an $em gesendet" } catch { Write-Host "⚠️  E-Mail-Fehler: $($_.Exception.Message)" }
+                    } else { Write-Host "ℹ️  E-Mail-Ziel $em hinterlegt (DOMQ_SMTP_SERVER nicht gesetzt)" }
+                }
+                try { Add-Type -AssemblyName System.Windows.Forms; $n = New-Object System.Windows.Forms.NotifyIcon; $n.Icon = [System.Drawing.SystemIcons]::Information; $n.Visible = $true; $n.ShowBalloonTip(8000, "DomQuery.de Watch", $msg, [System.Windows.Forms.ToolTipIcon]::Info) } catch {}
+            }
+        }
+        { $_ -in @("alert","alerts") } {
+            $alertFile = Join-Path (Split-Path $stateFile -Parent) "watch_alerts.json"
+            $acfg = @{}
+            if (Test-Path $alertFile) { try { $ao = Get-Content $alertFile -Raw -Encoding UTF8 | ConvertFrom-Json; $ao.PSObject.Properties | ForEach-Object { $acfg[$_.Name] = $_.Value } } catch {} }
+            $doTest = $false
+            for ($i = 0; $i -lt $Domains.Count; $i++) {
+                $a = $Domains[$i]
+                if ($a -in @("--webhook","-Webhook") -and $i + 1 -lt $Domains.Count) { $v = $Domains[++$i]; if ($v -in @("off","none","-","")) { $acfg.Remove("webhook") } else { $acfg["webhook"] = $v } }
+                elseif ($a -in @("--email","-Email") -and $i + 1 -lt $Domains.Count) { $v = $Domains[++$i]; if ($v -in @("off","none","-","")) { $acfg.Remove("email") } else { $acfg["email"] = $v } }
+                elseif ($a -in @("--test","-Test")) { $doTest = $true }
+            }
+            $acfg | ConvertTo-Json -Depth 3 | Set-Content -Path $alertFile -Encoding UTF8
+            $whOut = if ($acfg.ContainsKey("webhook")) { $acfg["webhook"] } else { "(aus)" }
+            $emOut = if ($acfg.ContainsKey("email")) { $acfg["email"] } else { "(aus)" }
+            Write-Host "🔔 Watch-Alerts: Webhook=$whOut | E-Mail=$emOut"
+            if ($doTest) { Invoke-domqfavCore "watch" "--test-alert" }
         }
         "schedule" {
             $hour = if ($Domains -and $Domains[0] -match '^\d+$') { [int]$Domains[0] } else { 9 }
@@ -2118,6 +2168,7 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-expose (max. 3 Domains Sperre)" { $r = Invoke-domqexposeCore "a.de" "b.de" "c.de" "d.de" 6>&1 | Out-String; if ($r -notmatch "Maximal 3 Domains") { throw "3-Domains-Sperre fehlt" } }
     Invoke-SingleTest "domq-fav (add/list/del)" { Invoke-domqfavCore "add" "test-selfcheck-xyz.li"; Invoke-domqfavCore "list"; Invoke-domqfavCore "del" "test-selfcheck-xyz.li" }
     Invoke-SingleTest "domq-fav (watch)" { Invoke-domqfavCore "watch" }
+    Invoke-SingleTest "domq-fav (alert/webhook)" { Invoke-domqfavCore "alert"; Invoke-domqfavCore "watch" "--test-alert" }
     Invoke-SingleTest "domq-file (Temp-Liste)" { $tf = [System.IO.Path]::GetTempFileName(); Set-Content -Path $tf -Value @("$baseName.de", "beispiel.li") -Encoding UTF8; try { domq-file $tf -NoLog } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue } }
     Invoke-SingleTest "domq-gen (-Icao 4 2)" { Invoke-domqgenCore -Length 4 -Count 2 -Icao -Check }
     Invoke-SingleTest "domq-gen (-Word dom 3)" { Invoke-domqgenCore -Word "dom" -Count 3 -Check:$false }
