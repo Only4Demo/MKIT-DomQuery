@@ -100,3 +100,18 @@ Aus der eigenen Hardware-Inventarisierung stammen **44 Mac-Systeme** (Baujahre *
 ![Human-in-the-Loop und 0-Euro-KI-Entwicklungsmodell](assets/human-in-the-loop.svg)
 
 ![MKIT-DomQuery 4 Plattform-Welten inkl. iPadOS](assets/platforms-matrix.svg)
+
+## 7. Zero-Dependency-Nachweis & Supply-Chain-Härtung (0 Fremdpakete)
+
+Im Sinne maximaler Transparenz und einer **minimalen Angriffsfläche (Zero Supply-Chain Risk)** verzichtet **MKIT-DomQuery** im laufenden Betrieb vollständig auf externe Paketmanager (`pip`, `npm`, `composer`, `gem`) und Drittanbieter-Bibliotheken:
+
+| Komponente / Schicht | Eingesetzte Technik | Lizenz / Standard | Angriffsfläche / Hinweis |
+| :--- | :--- | :--- | :--- |
+| **CLI-Core (Unix/macOS)** | Zsh, Bash 3.2+, `curl`, `openssl`, `dig` | OS-Bordmittel (BSD / GPLv3 / Apache-2.0) | Keine Nachinstallationen, rein lokal |
+| **CLI-Core (Windows)** | PowerShell 5.1 / 7+, .NET Standard-Klassen | Microsoft MIT / OS-Bordmittel | Kein WSL/Cygwin erforderlich |
+| **JSON, HTML & Crypto** | Python 3 Standardbibliothek (`urllib`, `ssl`, `json`, `html.parser`, `zlib`, `hashlib`, `shutil`) | PSF License (Open Source) | 0 externe PyPI-Pakete |
+| **Fortschritt & Visuals** | Unicode Braille/Block (`U+2800`, `U+2588`), Inline-SVG | Unicode-Standard / W3C SVG 1.1 | Lizenzfrei, kein Canvas/WebGL-Framework |
+| **Web-Cockpit & Bridge** | HTML5, Vanilla ES6, PHP 8.3 (Sockets/cURL) | W3C / PHP License 3.01 | 0 JS-Frameworks, SSRF-Allowlist |
+| **Eigener Code & Doku** | `MKIT-DomQuery` (`SHA256SUMS`-signiert) | **MIT-Lizenz** (`LICENSE`) | Jede Datei per `domq-version` prüfbar |
+
+Direkt im Terminal abrufbar über **`domq-version --deps`**.

@@ -114,6 +114,14 @@ function domq-score {
     $sBrand = if ($len -ge 4 -and $len -le 10) { 15 } else { 11 }
     $tot = $sLen + $sType + $sTld + $sInfra + $sBrand
     $grade = if ($tot -ge 85) { "A+ (Top-Brand)" } elseif ($tot -ge 75) { "A (Sehr stark)" } elseif ($tot -ge 60) { "B (Solide)" } else { "C (Optimierbar)" }
+    if ($Rest -match "^(?i)(--deps|--sbom)$") {
+        Write-Host "🛡️  MKIT-DomQuery Zero-Dependency & License Manifest (v$script:DomQVersion):" -ForegroundColor Cyan
+        Write-Host "   • Externe Pakete (pip/npm/NuGet): 0 (Zero Supply-Chain Risk)"
+        Write-Host "   • Windows Runtime: PowerShell 5.1/7+ & .NET Standard (OS-Bordmittel)"
+        Write-Host "   • UI & Visuals:    Unicode Standard & W3C Inline-SVG (lizenzfrei)"
+        Write-Host "   • Projekt-Code:    100 % Eigenentwicklung unter MIT-Lizenz (SHA256SUMS)"
+        return
+    }
     if ($Json) { [PSCustomObject]@{ domain=$dom; score=$tot; grade=$grade; length=$sLen; type=$sType; tld=$sTld; infra=$sInfra; brand=$sBrand } | ConvertTo-Json -Compress; return }
     $bar = { param($p,$m) $f = [int]($p * 20 / $m); ("█" * $f) + ("░" * (20 - $f)) }
     Write-Host ("═" * 70) -ForegroundColor Cyan

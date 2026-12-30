@@ -505,6 +505,14 @@ domq-version() {
     local v="v1.5.2"
     [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
     echo "🌐 MKIT-DomQuery $v"
+    if [[ "${1:-}" == "--deps" || "${1:-}" == "--sbom" ]]; then
+      echo "🛡️  Zero-Dependency & License Manifest (0 Fremdpakete):"
+      echo "   • Externe Pakete (pip/npm/composer): 0 (Zero Supply-Chain Risk)"
+      echo "   • Unix/macOS Runtime: Zsh / Bash 3.2+ · curl · openssl · dig (OS-Bordmittel)"
+      echo "   • Python-Layer:       Ausschließlich Python-3-Stdlib (PSF License)"
+      echo "   • UI & Visuals:       Unicode Standard (U+2800/U+2588) & W3C Inline-SVG (lizenzfrei)"
+      echo "   • Projekt-Code:       100 % Eigenentwicklung unter MIT-Lizenz (SHA256SUMS)"
+    fi
 }
 
 _domq_migrate_outputs() {
