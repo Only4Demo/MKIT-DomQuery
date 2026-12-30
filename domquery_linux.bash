@@ -2289,7 +2289,7 @@ while i < len(args):
     else: i += 1
 af.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
 print(f"🔔 Watch-Alerts: Webhook={cfg.get('webhook','(aus)')} | E-Mail={cfg.get('email','(aus)')}")
-if do_test: print("__RUN_TEST__")
+pass
 PYAL
       if [[ "$*" == *"--test"* ]]; then _domq_fav_core watch --test-alert; fi
       ;;
