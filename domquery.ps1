@@ -188,9 +188,21 @@ function domq-audit {
     foreach ($c in $checks) { if ($c.ok) { $score += $c.pts } else { $tips += $c.tip } }
     if ($html -notmatch "(?i)(ai generated|eu ai act)") { $tips += "Zukunftshinweis (EU AI Act Art. 50): Transparenzhinweis bei KI-Inhalten ergänzen." }
     if ($tips.Count -eq 0) { $tips += "Top-Basis! Nächster Schritt: Core Web Vitals, llms.txt & Monitoring (domq-fav)." }
-    if ($Json) { @{ domain=$dom; url=$url; status=$status; response_ms=$ms; score=$score; checks=$checks; recommendations=$tips } | ConvertTo-Json -Depth 4; return }
+    function Test-DomqPath($p) {
+        if ($Demo) { return ($p -in @("/robots.txt","/sitemap.xml")) }
+        try { return ((Invoke-WebRequest -Uri "https://$dom$p" -UseBasicParsing -TimeoutSec 4).StatusCode -eq 200) } catch { return $false }
+    }
+    $hasRobots = Test-DomqPath "/robots.txt"; $hasSitemap = Test-DomqPath "/sitemap.xml"; $hasLlms = Test-DomqPath "/llms.txt"
+    $noIndex = ($html -match "(?i)name=[`"']robots[`"'][^>]*noindex"); $hasSameAs = ($html -match "(?i)sameas")
+    $findability = @{ robots_txt=$hasRobots; sitemap_xml=$hasSitemap; llms_txt=$hasLlms; noindex=$noIndex; entity_sameas=$hasSameAs }
+    if ($noIndex) { $tips = @("ACHTUNG: meta robots=noindex blockiert Suchmaschinen!") + $tips }
+    if (-not $hasRobots -or -not $hasSitemap) { $tips += "Auffindbarkeit (SEO): /robots.txt mit Sitemap-Verweis und /sitemap.xml bereitstellen." }
+    if (-not $hasLlms) { $tips += "KI-Auffindbarkeit (GEO): /llms.txt als Kurz-Visitenkarte für KI-Crawler ergänzen." }
+    if (-not $hasSameAs) { $tips += "Entity-Aufbau: In JSON-LD sameAs nutzen, um Zweitdomains & Social-Profile zu verknüpfen." }
+    $tips += "Domain-Strategie: Schreibweisen-Varianten per 301-Redirect + Canonical auf die Hauptdomain bündeln."
+    if ($Json) { @{ domain=$dom; url=$url; status=$status; response_ms=$ms; score=$score; findability=$findability; checks=$checks; recommendations=$tips } | ConvertTo-Json -Depth 4; return }
     if ($Compact) {
-        Write-Host "🔎 $dom -> $score/100 Pkt. ($status · $ms ms)" -ForegroundColor Cyan
+        Write-Host "🔎 $dom -> $score/100 Pkt. ($status · $ms ms) · SEO/GEO: robots=$hasRobots sitemap=$hasSitemap llms=$hasLlms" -ForegroundColor Cyan
         foreach ($c in $checks) { if (-not $c.ok) { Write-Host "   ⚠️ $($c.name) (0/$($c.pts) Pkt.): $($c.tip)" -ForegroundColor Yellow } }
         return
     }
@@ -204,6 +216,8 @@ function domq-audit {
         Write-Host ("  {0} {1,-34} ({2,2}/{3} Pkt.){4}" -f $mark, $c.name, $got, $c.pts, $extra)
     }
     Write-Host ("-" * 70) -ForegroundColor DarkGray
+    Write-Host ("-" * 70) -ForegroundColor DarkGray
+    Write-Host "📡 AUFFINDBARKEITS- & SEO/GEO-RADAR: robots=$hasRobots | sitemap=$hasSitemap | llms.txt=$hasLlms | sameAs=$hasSameAs" -ForegroundColor Cyan
     Write-Host "🏆 WEBSITE-READINESS-SCORE: $score/100 Punkte" -ForegroundColor Green
     Write-Host "🚀 ZUKUNFTSHINWEISE & OPTIMIERUNG:" -ForegroundColor Yellow
     foreach ($t in $tips) { Write-Host "   • $t" }

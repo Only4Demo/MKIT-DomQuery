@@ -1047,11 +1047,40 @@ if "ai generated" not in html.lower() and "eu ai act" not in html.lower():
 if not tips:
     tips.append("Top-Basis! Nächster Schritt: Core Web Vitals, llms.txt für KI-Crawler & automatisiertes Monitoring (domq-fav).")
 
-res = {"domain": dom, "url": url, "status": status, "response_ms": ms, "score": score, "checks": [{"name": n, "ok": ok, "points": pts, "metric": m} for n, ok, pts, m, _ in checks], "recommendations": tips}
+def _probe(path):
+    if offline:
+        return path in ("/robots.txt", "/sitemap.xml")
+    try:
+        r2 = urllib.request.Request(f"https://{dom}{path}", headers={"User-Agent": "MKIT-DomQuery-Audit/4.49"})
+        with urllib.request.urlopen(r2, timeout=4, context=ctx) as resp2:
+            return resp2.getcode() == 200
+    except Exception:
+        return False
+
+has_robots = _probe("/robots.txt")
+has_sitemap = _probe("/sitemap.xml")
+has_llms = _probe("/llms.txt")
+noindex = "noindex" in p.meta.get("robots", "").lower()
+has_sameas = "sameas" in html.lower()
+findability = {
+    "robots_txt": has_robots, "sitemap_xml": has_sitemap, "llms_txt": has_llms,
+    "noindex": noindex, "entity_sameas": has_sameas
+}
+if noindex:
+    tips.insert(0, "ACHTUNG: <meta name='robots' content='noindex'> blockiert Suchmaschinen!")
+if not has_robots or not has_sitemap:
+    tips.append("Auffindbarkeit (SEO): /robots.txt mit Sitemap-Verweis und /sitemap.xml bereitstellen.")
+if not has_llms:
+    tips.append("KI-Auffindbarkeit (GEO): /llms.txt als strukturierte Kurz-Visitenkarte für KI-Crawler ergänzen.")
+if not has_sameas:
+    tips.append("Entity-Aufbau: In JSON-LD 'sameAs' nutzen, um Zweitdomains, GitHub & Social-Profile zu verknüpfen.")
+tips.append("Domain-Strategie: Schreibweisen-Varianten per 301-Redirect + Canonical auf die Hauptdomain bündeln.")
+
+res = {"domain": dom, "url": url, "status": status, "response_ms": ms, "score": score, "findability": findability, "checks": [{"name": n, "ok": ok, "points": pts, "metric": m} for n, ok, pts, m, _ in checks], "recommendations": tips}
 if json_out:
     print(json.dumps(res, indent=2, ensure_ascii=False))
 elif compact:
-    print(f"🔎 {dom} -> {score}/100 Pkt. ({status} · {ms} ms)")
+    print(f"🔎 {dom} -> {score}/100 Pkt. ({status} · {ms} ms) · SEO/GEO: robots={'✅' if has_robots else '⚠️'} sitemap={'✅' if has_sitemap else '⚠️'} llms={'✅' if has_llms else '⚠️'}")
     for n, ok, pts, _, tip in checks:
         if not ok:
             print(f"   ⚠️ {n} (0/{pts} Pkt.): {tip}")
@@ -1063,10 +1092,17 @@ else:
         extra = f" [{m}]" if detail else ""
         print(f"  {'✅' if ok else '⚠️ '} {n:<34} ({pts if ok else 0:>2}/{pts} Pkt.){extra}")
     print("──────────────────────────────────────────────────────────────────────")
+    print(f"📡 AUFFINDBARKEITS- & SEO/GEO-RADAR:")
+    print(f"   {'✅' if has_robots else '⚠️ '} robots.txt   {'✅' if has_sitemap else '⚠️ '} sitemap.xml   {'✅' if has_llms else '⚠️ '} llms.txt (KI)   {'✅' if has_sameas else '⚠️ '} sameAs-Entity   {'🚫 NOINDEX!' if noindex else '✅ Indexierbar'}")
+    print("──────────────────────────────────────────────────────────────────────")
     print(f"🏆 WEBSITE-READINESS-SCORE: {score}/100 Punkte")
-    print("🚀 ZUKUNFTSHINWEISE & OPTIMIERUNG:")
+    print("🚀 ZUKUNFTSHINWEISE & AUFFINDBARKEITS-HILFE:")
     for t in tips:
         print(f"   • {t}")
+    if detail:
+        print("──────────────────────────────────────────────────────────────────────")
+        print(f"📋 KOPIERBARES JSON-LD ENTITY-SNIPPET FÜR {dom}:")
+        print(f'   <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebSite","name":"{dom}","url":"https://{dom}","sameAs":["https://github.com..."]}}</script>')
 PY
   _domq_footer
 }
