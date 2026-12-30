@@ -1,4 +1,7 @@
-# 🌐 MKIT-DomQuery (`DomQuery.de`) — Projekt-Vorstellung & Pitch Deck
+# 🌐 MKIT-DomQuery
+
+> **🚀 Sofort im Browser testen (ohne Installation):** **[live.domquery.de](https://live.domquery.de)** · Hybrid Web-Cockpit & Web-Terminal (44/44 Befehle)
+ (`DomQuery.de`) — Projekt-Vorstellung & Pitch Deck
 
 ---
 

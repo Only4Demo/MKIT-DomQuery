@@ -1,6 +1,9 @@
 ![MKIT-DomQuery Mascot](./assets/domq-mascot.svg)
 
-# 🌐 MKIT-DomQuery (`DomQuery.de`)
+# 🌐 MKIT-DomQuery
+
+> **🚀 Sofort im Browser testen (ohne Installation):** **[live.domquery.de](https://live.domquery.de)** · Hybrid Web-Cockpit & Web-Terminal (44/44 Befehle)
+ (`DomQuery.de`)
 
 > **🤖 Transparenzhinweis gemäß EU AI Act (Verordnung (EU) 2024/1689, Art. 50):**  
 > Dieses Software-Toolkit, die zugehörigen Installationsskripte sowie die Dokumentation wurden unter Einsatz von Künstlicher Intelligenz (**AI GENERATED**) entwickelt, strukturiert und dokumentiert. **Verwende Code mit Vorsicht.**
@@ -193,6 +196,10 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 - **`--nolog` / `-NoLog`:** Deaktiviert die automatische Datei-Protokollierung unter `~/_/DomQuery/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log`.
 - **Tab-Completion:** `domq-` + `Tab` gruppiert alle 42 Befehle übersichtlich nach den 5 Kategorien.
 
+
+## 🌐 Web-Edition (`live.domquery.de`) vs. Terminal-CLI
+
+![live.domquery.de vs. MKIT-DomQuery CLI](https://raw.githubusercontent.com/Only4Demo/MKIT-DomQuery/main/assets/web-vs-cli.svg)
 
 ## 📄 Lizenz
 
