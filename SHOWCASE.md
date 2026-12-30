@@ -22,7 +22,7 @@
 
 ## 🏗️ Technische Architektur & Qualitätssicherung
 - **Single-Source-Build (`build.py`):** Erzeugt aus `domquery.zsh` automatisiert die kompatiblen Bash-Varianten (`domquery.bash`, `domquery_linux.bash`), prüft Unix- und PowerShell-Syntax, berechnet `SHA256SUMS` und generiert das lokale SVG-Evolutions-Chart (`evolution.svg`).
-- **CI/CD & Pre-Release-Gate (`domq-release`):** Kein Release ohne bestandene 46 Selbsttests (`domq-test`), SHA-256-Prüfsummen und grüne **3-OS GitHub-Actions-CI-Matrix** (macOS, Unix, Windows).
+- **CI/CD & Pre-Release-Gate (`domq-release`):** Kein Release ohne bestandene 50 Selbsttests (`domq-test`), SHA-256-Prüfsummen und grüne **4-Plattform-Welten-Matrix (macOS, Linux, Windows, iPadOS)** (macOS, Unix, Windows).
 - **Privacy by Design (DSGVO):** 100 % lokale Ausführung, keinerlei Telemetrie oder Tracking, direkter Kontakt ausschließlich zu offiziellen RDAP-, WHOIS- und DNS-Servern.
 
 ---

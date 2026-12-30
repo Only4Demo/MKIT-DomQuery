@@ -165,8 +165,8 @@ try:
     <text x="484" y="84" fill="#a78bfa" font-size="22" font-weight="700">{len(re.findall(r"^domq-[a-z0-9-]+\(\)", Path("domquery.zsh").read_text(encoding="utf-8"), re.M))} / 46</text>
     <text x="484" y="108" fill="#94a3b8" font-size="12">Befehle &amp; Selbsttests</text>
     <rect x="688" y="56" width="204" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
-    <text x="704" y="84" fill="#fbbf24" font-size="22" font-weight="700">3 OS · CI ✓</text>
-    <text x="704" y="108" fill="#94a3b8" font-size="12">macOS · Unix · Windows</text>
+    <text x="704" y="84" fill="#fbbf24" font-size="19" font-weight="700">4 OS · 10 Env ✓</text>
+    <text x="704" y="108" fill="#94a3b8" font-size="12">macOS · Linux · Win · iPadOS</text>
   </g>
   <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">
     <text x="28" y="156" fill="#cbd5e1" font-weight="700">Meilenstein-Zeitstrahl (v1.0 → {latest_tag})</text>
@@ -175,7 +175,7 @@ try:
     <circle cx="270" cy="182" r="7" fill="#38bdf8"/><text x="270" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v2.x</text><text x="270" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">DNS/SSL &amp; DPMA</text>
     <circle cx="475" cy="182" r="7" fill="#34d399"/><text x="475" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v3.x</text><text x="475" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">Matrix &amp; Exposé</text>
     <circle cx="680" cy="182" r="7" fill="#34d399"/><text x="680" y="204" text-anchor="middle" fill="#e2e8f0" font-weight="700">v4.27</text><text x="680" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">Windows PS &amp; Live-UI</text>
-    <circle cx="865" cy="182" r="8" fill="#fbbf24"/><text x="865" y="204" text-anchor="middle" fill="#fbbf24" font-weight="700">{latest_tag}</text><text x="865" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">41 Cmds &amp; Cache</text>
+    <circle cx="865" cy="182" r="8" fill="#fbbf24"/><text x="865" y="204" text-anchor="middle" fill="#fbbf24" font-weight="700">{latest_tag}</text><text x="865" y="220" text-anchor="middle" fill="#94a3b8" font-size="10">44 Cmds &amp; Live-Web</text>
     <text x="28" y="255" fill="#cbd5e1">Codebasis ({tot_loc:,} Zeilen): macOS Zsh ({loc_zsh:,}) · Linux Bash ({loc_bash:,}) · Windows PowerShell ({loc_ps1:,})</text>
     <rect x="28" y="268" width="864" height="14" rx="7" fill="#1e293b"/>
     <rect x="28" y="268" width="864" height="14" rx="7" fill="url(#bar)"/>
