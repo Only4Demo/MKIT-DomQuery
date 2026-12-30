@@ -28,7 +28,8 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_DIR="$HOME/.domquery"
 
-echo "🧹 Bereinige alte Dateien, Ordner und Shell-Einträge..."
+_domq_step() { [ -t 1 ] && printf "\r\033[K[%d/4] %-10s %s" "$1" "$2" "$3"; }
+_domq_step 1 "███░░░░░░░" "Bereinige alte Dateien..."; echo "🧹 Bereinige alte Dateien, Ordner und Shell-Einträge..."
 mkdir -p "$TARGET_DIR"
 if [ -f "$HOME/.domcheck/favorites.txt" ]; then
   touch "$TARGET_DIR/favorites.txt"
@@ -98,4 +99,4 @@ cat << RC_EOF >> "$RC_FILE"
 # <<< DOMCHECK TOOLKIT <<<
 RC_EOF
 
-echo "✅ Installation nach $TARGET_DIR abgeschlossen! Eingebunden in: $RC_FILE"
+_domq_step 2 "█████░░░░░" "Installiere nach ~/.domquery..."; echo "✅ Installation nach $TARGET_DIR abgeschlossen! Eingebunden in: $RC_FILE"
