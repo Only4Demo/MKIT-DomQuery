@@ -3591,7 +3591,7 @@ local outdir="$HOME/_/DomQuery"
   local ok=0 fail=0 failed_tests=()
 
   local _test_had_mon=0; [[ "$-" == *m* ]] && { _test_had_mon=1; set +m 2>/dev/null || true; }
-  local _t_idx=0 _t_total=50 _t_summary=()
+  local _t_idx=0 _t_total=51 _t_summary=()
   _run_t() {
     local label="$1"; shift
     ((_t_idx++))
@@ -3687,7 +3687,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
   _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' || return 1; local _hc; for _hc in domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do "$_hc" --help >/dev/null 2>&1 || return 1; done; }
-  _run_t "cmd_meta.json & --help (43 Befehle)" _domq_t_meta
+  _run_t "cmd_meta.json & --help (44 Befehle)" _domq_t_meta
 
   echo "" | tee -a "$testlog"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"

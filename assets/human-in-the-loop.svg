@@ -21,7 +21,7 @@
   <rect x="660" y="110" width="260" height="165" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
   <text x="680" y="142" fill="#fbbf24" font-family="system-ui,sans-serif" font-size="15" font-weight="700">3. Verifiziertes Ergebnis</text>
   <text x="680" y="168" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Reproduzierbare SHA256SUMS</text>
-  <text x="680" y="190" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• 50/50 Offline-Selbsttests</text>
+  <text x="680" y="190" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• 51/51 Offline-Selbsttests</text>
   <text x="680" y="212" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• Zero-Telemetry &amp; DSGVO-frei</text>
   <text x="680" y="234" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13">• MIT Open-Source-Lizenz</text>
 </svg>
