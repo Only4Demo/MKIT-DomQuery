@@ -2805,7 +2805,8 @@ $script:DomQMeta = @{
     "domq-update"    = "[⚙️ Verwaltung & System] Auf neueste Version aktualisieren"
     "domq-version"   = "[⚙️ Verwaltung & System] Installierte Version anzeigen"
     "domq-relax"     = "[⚙️ Verwaltung & System] ANSI-Blockgrafik-Screensaver, TLD-Catcher & Block-Puzzle"
-    "domq-lab","domq-sha256"    = "[⚙️ Verwaltung & System] 5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung"
+    "domq-lab"       = "[⚙️ Verwaltung & System] 5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung"
+    "domq-sha256"    = "[⚙️ Verwaltung & System] 5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung"
 }
 Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
     param($cmd, $param, $wordToComplete, $ast, $fakeBound)
