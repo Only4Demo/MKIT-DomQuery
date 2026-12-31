@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AI GENERATED (EU AI Act Art. 50) - MKIT-DomQuery 20-Tage Jahresend-Bilanz 2026 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 185" width="920" height="185">
+  <defs>
+    <linearGradient id="spBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1220"/><stop offset="100%" stop-color="#060913"/></linearGradient>
+    <linearGradient id="spBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#34d399"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="916" height="181" rx="16" fill="url(#spBg)" stroke="#1e293b" stroke-width="2"/>
+  <text x="24" y="30" fill="#f8fafc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="14.5" font-weight="800">🚀 Von 0 auf 100 in 20 Tagen · Jahresend-Sprint 2026 (12.–31. Dez. 2026)</text>
+  <text x="896" y="30" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10.5" text-anchor="end">0 € BUDGET · 100 % ALLTAGSTAUGLICH · AI GENERATED</text>
+  <line x1="24" y1="42" x2="896" y2="42" stroke="url(#spBar)" stroke-width="2"/>
+
+  <g transform="translate(24,56)">
+    <rect width="164" height="106" rx="12" fill="#020617" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="82" y="42" fill="#38bdf8" font-family="-apple-system,Segoe UI,sans-serif" font-size="26" font-weight="800" text-anchor="middle">20 Tage</text>
+    <text x="82" y="65" fill="#f1f5f9" font-family="-apple-system,Segoe UI,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">knapp 3 Wochen</text>
+    <text x="82" y="85" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="9.5" text-anchor="middle">12.12. → 31.12.2026</text>
+  </g>
+
+  <g transform="translate(200,56)">
+    <rect width="164" height="106" rx="12" fill="#020617" stroke="#34d399" stroke-width="1.5"/>
+    <text x="82" y="42" fill="#34d399" font-family="-apple-system,Segoe UI,sans-serif" font-size="25" font-weight="800" text-anchor="middle">19.329</text>
+    <text x="82" y="65" fill="#f1f5f9" font-family="-apple-system,Segoe UI,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Zeilen Code</text>
+    <text x="82" y="85" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="9.5" text-anchor="middle">Zsh·Bash·PS1·Py·PHP</text>
+  </g>
+
+  <g transform="translate(376,56)">
+    <rect width="164" height="106" rx="12" fill="#020617" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="82" y="42" fill="#a78bfa" font-family="-apple-system,Segoe UI,sans-serif" font-size="25" font-weight="800" text-anchor="middle">568 / 354</text>
+    <text x="82" y="65" fill="#f1f5f9" font-family="-apple-system,Segoe UI,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Commits / Releases</text>
+    <text x="82" y="85" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="9.5" text-anchor="middle">SHA-256 &amp; CI-geprüft</text>
+  </g>
+
+  <g transform="translate(552,56)">
+    <rect width="164" height="106" rx="12" fill="#020617" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="82" y="42" fill="#fbbf24" font-family="-apple-system,Segoe UI,sans-serif" font-size="25" font-weight="800" text-anchor="middle">44 + Web</text>
+    <text x="82" y="65" fill="#f1f5f9" font-family="-apple-system,Segoe UI,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Befehle &amp; Cockpit</text>
+    <text x="82" y="85" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="9.5" text-anchor="middle">10 Systeme · 51 Tests</text>
+  </g>
+
+  <g transform="translate(728,56)">
+    <rect width="168" height="106" rx="12" fill="#020617" stroke="#10b981" stroke-width="1.5"/>
+    <text x="84" y="42" fill="#10b981" font-family="-apple-system,Segoe UI,sans-serif" font-size="26" font-weight="800" text-anchor="middle">0,00 €</text>
+    <text x="84" y="65" fill="#f1f5f9" font-family="-apple-system,Segoe UI,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">Kapital- &amp; KI-Budget</text>
+    <text x="84" y="85" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="9.5" text-anchor="middle">MIT · Green IT Hardware</text>
+  </g>
+</svg>
