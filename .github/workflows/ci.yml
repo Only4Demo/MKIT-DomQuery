@@ -73,7 +73,7 @@ jobs:
           foreach ($f in @('domquery.ps1','install.ps1','uninstall.ps1')) {
             $err = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$err)
-            if ($err.Count -gt 0) { throw "Syntaxfehler in $f" }
+            if ($err.Count -gt 0) { $err | ForEach-Object { Write-Error "$($_.Extent.StartLineNumber): $($_.Message)" }; throw "Syntaxfehler in $f" }
           }
           . ./domquery.ps1
           domq-version
