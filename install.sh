@@ -28,8 +28,8 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_DIR="$HOME/.domquery"
 
-_domq_step() { if [ -t 1 ]; then local c1="" c0=""; [ -z "${NO_COLOR:-}" ] && c1=$'\033[2m' && c0=$'\033[0m'; printf "\r\033[K   ${c1}↳ [%d/2] %-10s${c0} %s " "$1" "$2" "$3"; fi; }
-_domq_step 1 "█████░░░░░" "Bereinige alte Dateien..."; echo "🧹 Bereinige alte Dateien, Ordner und Shell-Einträge..."
+_domq_step() { if [ -t 1 ]; then local c1="" c0=""; [ -z "${NO_COLOR:-}" ] && c1=$'[36m' && c0=$'[0m'; if [ "$1" -eq 1 ]; then printf "[K  ${c1}▐████▌                  ${c0} %s" "$3"; else printf "[K  ${c1}▐████████████▌          ${c0} %s" "$3"; fi; fi; }
+_domq_step 1 "" "Bereinige Altlasten..."
 mkdir -p "$TARGET_DIR"
 if [ -f "$HOME/.domcheck/favorites.txt" ]; then
   touch "$TARGET_DIR/favorites.txt"
@@ -99,4 +99,4 @@ cat << RC_EOF >> "$RC_FILE"
 # <<< DOMCHECK TOOLKIT <<<
 RC_EOF
 
-_domq_step 2 "██████████" "Installiere nach ~/.domquery..."; echo "✅ Installation nach $TARGET_DIR abgeschlossen! Eingebunden in: $RC_FILE"
+_domq_step 2 "" "Dateien nach ~/.domquery kopiert"

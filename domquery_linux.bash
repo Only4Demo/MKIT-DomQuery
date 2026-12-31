@@ -482,13 +482,15 @@ _domq_update_core() {
     echo "Verwendung: domq-update [/pfad/zu/_MKIT-DomQuery | --github]"
     return 1
   fi
-  local _c_cyan="" _c_yel="" _c_grn="" _c_dim="" _c_rst=""
+  local _c_cyan="" _c_grn="" _c_rst=""
   if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
-    _c_cyan=$'\033[1;36m'; _c_yel=$'\033[1;33m'; _c_grn=$'\033[1;32m'; _c_dim=$'\033[2m'; _c_rst=$'\033[0m'
+    _c_cyan=$'[36m'; _c_grn=$'[1;32m'; _c_rst=$'[0m'
   fi
-  [ -t 1 ] && printf "\r\033[K${_c_cyan}[1/5] ██░░░░░░░░${_c_rst} Installiere Dateien...\n"
+  [ -t 1 ] && printf "
+[K  ${_c_cyan}▐██▌                    ${_c_rst}  10%% · Installiere Dateien..."
   bash "$src/install.sh"
-  [ -t 1 ] && printf "\r\033[K${_c_cyan}[2/5] ████░░░░░░${_c_rst} Prüfe SHA256SUMS...\n"
+  [ -t 1 ] && printf "
+[K  ${_c_cyan}▐██████████████▍        ${_c_rst}  60%% · Prüfe SHA256SUMS..."
   if [ -f "$src/SHA256SUMS" ]; then
     cp -f "$src/SHA256SUMS" "$HOME/.domquery/SHA256SUMS"
     if ! (cd "$HOME/.domquery" && while read -r h f; do
@@ -496,17 +498,30 @@ _domq_update_core() {
       a=$(shasum -a 256 "$f" 2>/dev/null || sha256sum "$f")
       [ "$h" != "${a%% *}" ] && exit 1
     done < SHA256SUMS; true); then
-      echo "❌ Integritätsprüfung (SHA256SUMS) fehlgeschlagen!" && return 1
+      echo "" && echo "❌ Integritätsprüfung (SHA256SUMS) fehlgeschlagen!" && return 1
     fi
-    [ -t 1 ] && printf "\r\033[K${_c_cyan}[3/5] ██████░░░░${_c_rst} 🔐 Integritätsprüfung (SHA256SUMS) erfolgreich.\n" || echo "🔐 Integritätsprüfung (SHA256SUMS) erfolgreich."
   fi
   if [ -t 1 ]; then
     [ -n "${ZSH_VERSION:-}" ] && setopt localoptions no_monitor 2>/dev/null || true
     {
-      sp='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'; i=0
+      local -a _bars=(
+        "▐████████████████        ▌  67%"
+        "▐████████████████▎       ▌  71%"
+        "▐████████████████▋       ▌  75%"
+        "▐█████████████████       ▌  79%"
+        "▐█████████████████▍      ▌  83%"
+        "▐█████████████████▊      ▌  87%"
+        "▐██████████████████▏     ▌  90%"
+        "▐██████████████████▌     ▌  93%"
+        "▐██████████████████▉     ▌  95%"
+        "▐███████████████████▏    ▌  96%"
+      )
+      local _idx=1
       while true; do
-        printf "\r\033[K${_c_cyan}[4/5] ████████░░ %s${_c_rst} 🔄 Toolkit wird neu geladen und ist danach einsatzbereit ..." "${sp:$((i%10)):1}"
-        i=$((i+1)); sleep 0.1
+        printf "
+[K  ${_c_cyan}%s${_c_rst} · Toolkit wird neu geladen..." "${_bars[$_idx]}"
+        _idx=$(( _idx < ${#_bars[@]} ? _idx + 1 : ${#_bars[@]} ))
+        sleep 0.14
       done
     } &
     _rl_pid=$!
@@ -523,8 +538,13 @@ _domq_update_core() {
     trap - EXIT INT TERM
     unset _rl_pid
   fi
-  [ -t 1 ] && printf "\r\033[K${_c_cyan}[4/5] ████████░░${_c_rst} 🔄 Toolkit neu geladen.\n"
-  [ -t 1 ] && printf "\r\033[K${_c_cyan}[5/5] ██████████${_c_rst} ✅ Update abgeschlossen – Toolkit ist jetzt einsatzbereit!\n" || echo "✅ Update abgeschlossen – Toolkit ist jetzt einsatzbereit!"
+  if [ -t 1 ]; then
+    printf "
+[K  ${_c_grn}▐████████████████████████▌ 100%% ✓${_c_rst} Toolkit neu geladen & einsatzbereit!
+"
+  else
+    echo "✅ Update abgeschlossen – Toolkit ist jetzt einsatzbereit!"
+  fi
 }
 
 # 7. Domain-Check Hilfe
