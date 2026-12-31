@@ -8,6 +8,12 @@
 > **🤖 Transparenzhinweis gemäß EU AI Act (Verordnung (EU) 2024/1689, Art. 50):**  
 > Dieses Software-Toolkit, die zugehörigen Installationsskripte sowie die Dokumentation wurden unter Einsatz von Künstlicher Intelligenz (**AI GENERATED**) entwickelt, strukturiert und dokumentiert. **Verwende Code mit Vorsicht.**
 
+![Von 0 auf 100 in 20 Tagen · Jahresend-Sprint 2026 (AI GENERATED)](https://githubusercontent.com)
+
+![Von 0 auf 100 in 20 Tagen · Jahresend-Sprint 2026 (AI GENERATED)](https://githubusercontent.com/Only4Demo/MKIT-DomQuery/main/assets/sprint-2026.svg)
+
+> 🚀 **Von 0 auf 100 in 20 Tagen (12.–31. Dez. 2026) · 0 € Budget · 100 % Alltagstauglichkeit:** **19.329 Codezeilen**, **568+ Commits**, **354+ Releases** & **51 Pflicht-Tests** über 10 Systemumgebungen – entwickelt zum Jahresende, damit 2027 direkt mit einem Werkzeug startet, das im Alltag wirklich Arbeit abnimmt.
+
 Plattformübergreifendes Terminal-Toolkit zur schnellen Domain-Verfügbarkeitsprüfung über offizielle **RDAP-Schnittstellen** (sowie WHOIS/TCP-Fallback für `.eu`) – inklusive **vollem Umlaut-/IDN-Support** (`ä`, `ö`, `ü`, `ß` via Punycode `xn--...`).
 
 Zentrale Installation unter `~/.domquery/` (bzw. `%USERPROFILE%\.domquery\`) mit automatischer Bereinigung alter Versionen und merkbarem Quellpfad (`.source_path`) für Updates direkt vom NAS oder lokalen Ordnern.
