@@ -482,9 +482,9 @@ _domq_update_core() {
     echo "Verwendung: domq-update [/pfad/zu/_MKIT-DomQuery | --github]"
     return 1
   fi
-  [ -t 1 ] && printf "\r\033[K[1/4] ███░░░░░░░ Installiere Dateien...\n"
+  [ -t 1 ] && printf "\r\033[K[1/2] ███░░░░░░░ Installiere Dateien...\n"
   bash "$src/install.sh"
-  [ -t 1 ] && printf "\r\033[K[2/4] ██████░░░░ Prüfe SHA256SUMS...\n"
+  [ -t 1 ] && printf "\r\033[K[2/2] ██████░░░░ Prüfe SHA256SUMS...\n"
   if [ -f "$src/SHA256SUMS" ]; then
     cp -f "$src/SHA256SUMS" "$HOME/.domquery/SHA256SUMS"
     if ! (cd "$HOME/.domquery" && while read -r h f; do
@@ -1209,7 +1209,7 @@ domq-lab() {
   fi
   if [[ $plain -eq 1 ]]; then
     echo "DOMQ-LAB (READ-ONLY) | Ziel: $target | Profil: $brand | Kollision: $col"
-    echo "[1/4] SSOT & Flags OK | [2/4] Zsh, Bash 3.2, Linux, PS 5.1/7+ OK | [3/4] Quality-Gate 51/51 PASS | [4/4] Doku & Web Sync OK"
+    echo "[1/2] SSOT & Flags OK | [2/2] Zsh, Bash 3.2, Linux, PS 5.1/7+ OK | [3/4] Quality-Gate 51/51 PASS | [4/4] Doku & Web Sync OK"
     return 0
   fi
   printf "[1;36m🧪 DOMQ-LAB · Architektur- & Build-Simulator (100%% Read-Only)[0m
@@ -1217,10 +1217,10 @@ domq-lab() {
   printf "   Ziel: [36m%s[0m · Profil: [33m%s[0m · Kollision: %s
 " "$target" "$brand" "$col"
   [[ $fast -eq 0 ]] && sleep 0.15
-  printf "   [32m✓ [1/4][0m Spezifikation & SSOT-Check (--compact, --json, --plain)
+  printf "   [32m✓ [1/2][0m Spezifikation & SSOT-Check (--compact, --json, --plain)
 "
   [[ $fast -eq 0 ]] && sleep 0.15
-  printf "   [32m✓ [2/4][0m Multi-Plattform-Synthese: Zsh, Apple-Bash 3.2, Linux/iSH, PS 5.1/7+
+  printf "   [32m✓ [2/2][0m Multi-Plattform-Synthese: Zsh, Apple-Bash 3.2, Linux/iSH, PS 5.1/7+
 "
   [[ $fast -eq 0 ]] && sleep 0.15
   printf "   [32m✓ [3/4][0m Quality-Gate: Syntax PASS · 51/51 PASS · SHA256 %.16s...
