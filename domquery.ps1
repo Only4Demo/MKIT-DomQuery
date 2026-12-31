@@ -900,7 +900,7 @@ function Invoke-domqupdateCore {
         & (Join-Path $ext "MKIT-DomQuery-main\install.ps1")
         . $PROFILE
         . (Join-Path $env:USERPROFILE ".domquery\domquery.ps1"); Remove-Item (Join-Path $HOME ".domquery\.latest_version"), (Join-Path $HOME ".domquery\.last_update_check") -Force -ErrorAction SilentlyContinue
-        Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
+        Write-Host "🔄 Toolkit wurde neu geladen und ist jetzt einsatzbereit!"
         return
     }
     if (-not $SourceDir -and (Test-Path $SourceFile)) {
@@ -918,7 +918,7 @@ function Invoke-domqupdateCore {
     }
     & (Join-Path $SourceDir "install.ps1")
     . $PROFILE
-    . (Join-Path $env:USERPROFILE ".domquery\domquery.ps1"); Write-Host "🔄 Lokales/NAS-Update erfolgreich eingespielt!"
+    . (Join-Path $env:USERPROFILE ".domquery\domquery.ps1"); Write-Host "🔄 Toolkit wurde neu geladen und ist jetzt einsatzbereit!"
 }
 
 

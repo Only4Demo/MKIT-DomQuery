@@ -482,9 +482,9 @@ _domq_update_core() {
     echo "Verwendung: domq-update [/pfad/zu/_MKIT-DomQuery | --github]"
     return 1
   fi
-  [ -t 1 ] && printf "\r\033[K[1/4] ███░░░░░░░ Installiere Dateien...\n"
+  [ -t 1 ] && printf "\r\033[K[1/5] ██░░░░░░░░ Installiere Dateien...\n"
   bash "$src/install.sh"
-  [ -t 1 ] && printf "\r\033[K[2/4] ██████░░░░ Prüfe SHA256SUMS...\n"
+  [ -t 1 ] && printf "\r\033[K[2/5] ████░░░░░░ Prüfe SHA256SUMS...\n"
   if [ -f "$src/SHA256SUMS" ]; then
     cp -f "$src/SHA256SUMS" "$HOME/.domquery/SHA256SUMS"
     if ! (cd "$HOME/.domquery" && while read -r h f; do
@@ -494,13 +494,32 @@ _domq_update_core() {
     done < SHA256SUMS; true); then
       echo "❌ Integritätsprüfung (SHA256SUMS) fehlgeschlagen!" && return 1
     fi
-    [ -t 1 ] && printf "\r\033[K[3/4] ████████░░ Lade Shell-Profile neu...\n"
+    [ -t 1 ] && printf "\r\033[K[3/5] ██████░░░░ SHA256SUMS verifiziert...\n"
     echo "🔐 Integritätsprüfung (SHA256SUMS) erfolgreich."
   fi
-  [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc"
-  [ -z "$ZSH_VERSION" ] && [ -f "$HOME/.bashrc" ] && [ -n "${ZSH_VERSION:-}" ] && [ -f "$HOME/.zshrc" ] && source "$HOME/.zshrc" || { [ -f "$HOME/.bashrc" ] && [ -n "${ZSH_VERSION:-}" ] && [ -f "$HOME/.zshrc" ] && source "$HOME/.zshrc" || { [ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc"; }; }
-  [ -t 1 ] && printf "\r\033[K[4/4] ██████████ Update abgeschlossen!\n"
-  echo "🔄 Toolkit wurde neu geladen und ist sofort einsatzbereit!"
+  if [ -t 1 ]; then
+    (
+      sp='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'; i=0
+      while true; do
+        printf "\r\033[K[4/5] ████████░░ %s 🔄 Toolkit wird neu geladen und ist danach einsatzbereit ..." "${sp:$((i%10)):1}"
+        i=$((i+1)); sleep 0.1
+      done
+    ) &
+    _rl_pid=$!
+    trap 'kill $_rl_pid 2>/dev/null || true' EXIT INT TERM
+  fi
+  if [ -n "${ZSH_VERSION:-}" ] && [ -f "$HOME/.zshrc" ]; then
+    source "$HOME/.zshrc"
+  elif [ -f "$HOME/.bashrc" ]; then
+    source "$HOME/.bashrc"
+  fi
+  if [ -n "${_rl_pid:-}" ]; then
+    kill "$_rl_pid" 2>/dev/null || true
+    wait "$_rl_pid" 2>/dev/null || true
+    trap - EXIT INT TERM
+    unset _rl_pid
+  fi
+  [ -t 1 ] && printf "\r\033[K[5/5] ██████████ ✅ Update abgeschlossen – Toolkit ist jetzt einsatzbereit!\n" || echo "✅ Update abgeschlossen – Toolkit ist jetzt einsatzbereit!"
 }
 
 # 7. Domain-Check Hilfe
