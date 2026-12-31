@@ -28,9 +28,7 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_DIR="$HOME/.domquery"
 
-_domq_step() { if [ -t 1 ]; then local c1="" c0=""; [ -z "${NO_COLOR:-}" ] && c1=$'[36m' && c0=$'[0m'; if [ "$1" -eq 1 ]; then printf "
-[K  ${c1}▐████▌                  ${c0} %s" "$3"; else printf "
-[K  ${c1}▐████████████▌          ${c0} %s" "$3"; fi; fi; }
+_domq_step() { if [ -t 1 ]; then local c1="" c0=""; [ -z "${NO_COLOR:-}" ] && c1="\033[36m" && c0="\033[0m"; if [ "$1" -eq 1 ]; then printf "\r\033[K  ${c1}▐██████                  ▌  25%%${c0} │ %s" "$3"; else printf "\r\033[K  ${c1}▐███████████             ▌  45%%${c0} │ %s" "$3"; fi; fi; }
 _domq_step 1 "" "Bereinige Altlasten..."
 mkdir -p "$TARGET_DIR"
 if [ -f "$HOME/.domcheck/favorites.txt" ]; then
