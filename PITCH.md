@@ -62,3 +62,7 @@
 
 ### Phase 8 · Live-Website-Audit & Zukunfts-Check (`domq-audit`)
 - Prüft produktive Websites auf HTTPS, Antwortzeit, Semantik (`lang`, `<h1>`), Mobile Viewport, SEO (`og:*`, `canonical`), Schema.org `JSON-LD`, Security-Header (`HSTS`, `CSP`, `X-Frame-Options`), Barrierefreiheit (`alt`-Texte) sowie EU AI Act Art. 50 Transparenz (0–100 Punkte).
+
+## 🏗️ Architektur-Ausblick · Vom Open-Source-CLI zur internen Blueprint-Suite
+
+**MKIT-DomQuery** bildet den frei zugänglichen Open-Source-Kern (MIT-Lizenz, 0 €). Darauf aufbauend existiert eine erweiterte interne **Architecture & Portfolio Blueprint-Umgebung** (automatisierte Batch-Pipelines, Multi-Domain-Governance, Audit-Matrix & Release-Orchestrierung), die im Rahmen von **Fachgesprächen, Architektur-Reviews oder Entscheider-Demos** gerne live vorgestellt wird – rein nicht-kommerziell und im persönlichen Austausch.

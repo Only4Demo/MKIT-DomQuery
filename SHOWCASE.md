@@ -44,3 +44,7 @@
 ![Human-in-the-Loop und 0-Euro-KI-Entwicklungsmodell](assets/human-in-the-loop.svg)
 
 ![MKIT-DomQuery 4 Plattform-Welten inkl. iPadOS](assets/platforms-matrix.svg)
+
+## 🏗️ Architektur-Ausblick · Vom Open-Source-CLI zur internen Blueprint-Suite
+
+**MKIT-DomQuery** bildet den frei zugänglichen Open-Source-Kern (MIT-Lizenz, 0 €). Darauf aufbauend existiert eine erweiterte interne **Architecture & Portfolio Blueprint-Umgebung** (automatisierte Batch-Pipelines, Multi-Domain-Governance, Audit-Matrix & Release-Orchestrierung), die im Rahmen von **Fachgesprächen, Architektur-Reviews oder Entscheider-Demos** gerne live vorgestellt wird – rein nicht-kommerziell und im persönlichen Austausch.

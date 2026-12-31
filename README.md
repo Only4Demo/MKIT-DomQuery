@@ -232,6 +232,10 @@ Vom klassischen Pixel-Favicon (`favicon.ico`) über das erste Vektor-Signet (`fa
 
 ![MKIT-DomQuery Brand- und Maskottchen-Evolution (AI GENERATED)](./assets/brand-evolution.svg)
 
-> **♿ Barrierefreiheit & Inklusion (A11y):** Entwickelt mit Fokus auf zugängliche Bedienung für Menschen mit Seheinschränkungen oder motorischen Handicaps – vollständige Tastatur-Navigation ohne Mauszwang (`Tab`, `↑`/`↓`), Screenreader-taugliche Klartext- & `--json`-Ausgaben, Unterstützung des [`NO_COLOR`](https://no-color.org)-Standards sowie kontraststarke Farbschemata.
+> ## 🏗️ Architektur-Ausblick · Vom Open-Source-CLI zur internen Blueprint-Suite
+
+**MKIT-DomQuery** bildet den frei zugänglichen Open-Source-Kern (MIT-Lizenz, 0 €). Darauf aufbauend existiert eine erweiterte interne **Architecture & Portfolio Blueprint-Umgebung** (automatisierte Batch-Pipelines, Multi-Domain-Governance, Audit-Matrix & Release-Orchestrierung), die im Rahmen von **Fachgesprächen, Architektur-Reviews oder Entscheider-Demos** gerne live vorgestellt wird – rein nicht-kommerziell und im persönlichen Austausch (Kontakt siehe [DomQuery.de](https://domquery.de)).
+
+**♿ Barrierefreiheit & Inklusion (A11y):** Entwickelt mit Fokus auf zugängliche Bedienung für Menschen mit Seheinschränkungen oder motorischen Handicaps – vollständige Tastatur-Navigation ohne Mauszwang (`Tab`, `↑`/`↓`), Screenreader-taugliche Klartext- & `--json`-Ausgaben, Unterstützung des [`NO_COLOR`](https://no-color.org)-Standards sowie kontraststarke Farbschemata.
 
 > **⌨️ Durchdachte Bedienbarkeit (CLI & Web-Showcase):** Im Terminal stehen Tab-Completion, interaktive Auswahlmenüs (`domq-ui`) sowie einheitliche Flags (`--help`, `--compact`, `--detail`, `--json`, `--cache`, `--nolog`) bereit. Im Web-Showcase (`demo-domq.html`) lassen sich alle 44 Befehle bequem per Suchfilter, Kategorie-Tabs sowie direkt mit den **Pfeiltasten (`↑` / `↓`)** durchblättern.
