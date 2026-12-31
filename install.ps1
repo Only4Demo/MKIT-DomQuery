@@ -82,3 +82,14 @@ foreach ($prof in $Profiles) {
     Set-Content -Path $prof -Value ($Content + "`r`n" + $Block) -Encoding UTF8
     Write-Host "✅ Profil aktualisiert: $prof"
 }
+$dqOut = Join-Path $env:USERPROFILE "_\DomQuery"
+if (Test-Path $dqOut) {
+    foreach ($sub in @("brand","cards","exports","exposes","logs","snapshots")) { New-Item -ItemType Directory -Path (Join-Path $dqOut $sub) -Force | Out-Null }
+    Get-ChildItem -Path $dqOut -File -Filter "expose_*" | Move-Item -Destination (Join-Path $dqOut "exposes") -ErrorAction SilentlyContinue
+    Get-ChildItem -Path $dqOut -File -Filter "branddraft_*" | Move-Item -Destination (Join-Path $dqOut "brand") -ErrorAction SilentlyContinue
+    Get-ChildItem -Path $dqOut -File -Filter "domq-card-*" | Move-Item -Destination (Join-Path $dqOut "cards") -ErrorAction SilentlyContinue
+    Get-ChildItem -Path $dqOut -File | Where-Object { $_.Name -like "generierte_*" -or $_.Name -like "freie_*" } | Move-Item -Destination (Join-Path $dqOut "exports") -ErrorAction SilentlyContinue
+    Get-ChildItem -Path $dqOut -File | Where-Object { $_.Name -like "verlauf_*" -or $_.Name -like "testlauf_*" } | Move-Item -Destination (Join-Path $dqOut "logs") -ErrorAction SilentlyContinue
+    Get-ChildItem -Path (Join-Path $dqOut "logs") -Filter "testlauf_test_*.log" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Force -ErrorAction SilentlyContinue
+    Get-ChildItem -Path (Join-Path $dqOut "logs") -Filter "*mysamplename*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+}

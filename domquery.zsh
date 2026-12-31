@@ -486,9 +486,11 @@ _domq_update_core() {
   if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
     _c_cyan=$'[36m'; _c_grn=$'[1;32m'; _c_rst=$'[0m'
   fi
-  [ -t 1 ] && printf "[K  ${_c_cyan}▐██▌                    ${_c_rst}  10%% · Installiere Dateien..."
+  [ -t 1 ] && printf "
+[K  ${_c_cyan}▐██▌                    ${_c_rst}  10%% · Installiere Dateien..."
   bash "$src/install.sh"
-  [ -t 1 ] && printf "[K  ${_c_cyan}▐██████████████▍        ${_c_rst}  60%% · Prüfe SHA256SUMS..."
+  [ -t 1 ] && printf "
+[K  ${_c_cyan}▐██████████████▍        ${_c_rst}  60%% · Prüfe SHA256SUMS..."
   if [ -f "$src/SHA256SUMS" ]; then
     cp -f "$src/SHA256SUMS" "$HOME/.domquery/SHA256SUMS"
     if ! (cd "$HOME/.domquery" && while read -r h f; do
@@ -516,7 +518,8 @@ _domq_update_core() {
       )
       local _idx=1
       while true; do
-        printf "[K  ${_c_cyan}%s${_c_rst} · Toolkit wird neu geladen..." "${_bars[$_idx]}"
+        printf "
+[K  ${_c_cyan}%s${_c_rst} · Toolkit wird neu geladen..." "${_bars[$_idx]}"
         _idx=$(( _idx < ${#_bars[@]} ? _idx + 1 : ${#_bars[@]} ))
         sleep 0.14
       done
@@ -536,7 +539,8 @@ _domq_update_core() {
     unset _rl_pid
   fi
   if [ -t 1 ]; then
-    printf "[K  ${_c_grn}▐████████████████████████▌ 100%% ✓${_c_rst} Toolkit neu geladen & einsatzbereit!
+    printf "
+[K  ${_c_grn}▐████████████████████████▌ 100%% ✓${_c_rst} Toolkit neu geladen & einsatzbereit!
 "
   else
     echo "✅ Update abgeschlossen – Toolkit ist jetzt einsatzbereit!"

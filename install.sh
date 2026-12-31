@@ -28,7 +28,9 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_DIR="$HOME/.domquery"
 
-_domq_step() { if [ -t 1 ]; then local c1="" c0=""; [ -z "${NO_COLOR:-}" ] && c1=$'[36m' && c0=$'[0m'; if [ "$1" -eq 1 ]; then printf "[K  ${c1}▐████▌                  ${c0} %s" "$3"; else printf "[K  ${c1}▐████████████▌          ${c0} %s" "$3"; fi; fi; }
+_domq_step() { if [ -t 1 ]; then local c1="" c0=""; [ -z "${NO_COLOR:-}" ] && c1=$'[36m' && c0=$'[0m'; if [ "$1" -eq 1 ]; then printf "
+[K  ${c1}▐████▌                  ${c0} %s" "$3"; else printf "
+[K  ${c1}▐████████████▌          ${c0} %s" "$3"; fi; fi; }
 _domq_step 1 "" "Bereinige Altlasten..."
 mkdir -p "$TARGET_DIR"
 if [ -f "$HOME/.domcheck/favorites.txt" ]; then
@@ -98,5 +100,18 @@ cat << RC_EOF >> "$RC_FILE"
 [ -f "$ACTIVE_FILE" ] && source "$ACTIVE_FILE"
 # <<< DOMCHECK TOOLKIT <<<
 RC_EOF
+
+# Auto-Organisation & Bereinigung in ~/_/DomQuery (Altlasten in Unterordner sortieren & alte Testlogs aufräumen)
+DQ_OUT="$HOME/_/DomQuery"
+if [ -d "$DQ_OUT" ]; then
+  mkdir -p "$DQ_OUT"/{brand,cards,exports,exposes,logs,snapshots} 2>/dev/null || true
+  for f in "$DQ_OUT"/expose_*; do [ -f "$f" ] && mv -n "$f" "$DQ_OUT/exposes/" 2>/dev/null || true; done
+  for f in "$DQ_OUT"/branddraft_*; do [ -f "$f" ] && mv -n "$f" "$DQ_OUT/brand/" 2>/dev/null || true; done
+  for f in "$DQ_OUT"/domq-card-*; do [ -f "$f" ] && mv -n "$f" "$DQ_OUT/cards/" 2>/dev/null || true; done
+  for f in "$DQ_OUT"/generierte_* "$DQ_OUT"/freie_*; do [ -f "$f" ] && mv -n "$f" "$DQ_OUT/exports/" 2>/dev/null || true; done
+  for f in "$DQ_OUT"/verlauf_* "$DQ_OUT"/testlauf_*; do [ -f "$f" ] && mv -n "$f" "$DQ_OUT/logs/" 2>/dev/null || true; done
+  ls -t "$DQ_OUT/logs"/testlauf_test_*.log 2>/dev/null | tail -n +4 | xargs rm -f 2>/dev/null || true
+  rm -f "$DQ_OUT/logs"/*mysamplename* 2>/dev/null || true
+fi
 
 _domq_step 2 "" "Dateien nach ~/.domquery kopiert"
