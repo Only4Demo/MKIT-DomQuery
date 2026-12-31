@@ -10,7 +10,7 @@
 
 ![Von 0 auf 100 in 20 Tagen · Jahresend-Sprint 2026 (AI GENERATED)](./assets/sprint-2026.svg)
 
-> 🚀 **Von 0 auf 100 in 20 Tagen (12.–31. Dez. 2026) · 0 € Budget · 100 % Alltagstauglichkeit:** **19.329 Codezeilen**, **568+ Commits**, **354+ Releases** & **51 Pflicht-Tests** über 10 Systemumgebungen – entwickelt zum Jahresende, damit 2027 direkt mit einem Werkzeug startet, das im Alltag wirklich Arbeit abnimmt.
+> 🚀 **Von 0 auf 100 in 20 Tagen (12.–31. Dez. 2026) · 0 € Budget · 100 % Alltagstauglichkeit:** **19.329 Codezeilen**, **570+ Commits**, **355+ Releases** & **51 Pflicht-Tests** über 10 Systemumgebungen – entwickelt zum Jahresende, damit 2027 direkt mit einem Werkzeug startet, das im Alltag wirklich Arbeit abnimmt.
 
 Plattformübergreifendes Terminal-Toolkit zur schnellen Domain-Verfügbarkeitsprüfung über offizielle **RDAP-Schnittstellen** (sowie WHOIS/TCP-Fallback für `.eu`) – inklusive **vollem Umlaut-/IDN-Support** (`ä`, `ö`, `ü`, `ß` via Punycode `xn--...`).
 

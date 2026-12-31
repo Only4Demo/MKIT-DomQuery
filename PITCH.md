@@ -69,4 +69,4 @@
 
 ## 🚀 Jahresend-Bilanz 2026 · Von 0 auf 100 in 20 Tagen (0 € Budget)
 
-Was am **12. Dezember 2026** als kleines Terminal-Skript begann, ist bis zum **31. Dezember 2026** in nur **20 Tagen (knapp 3 Wochen)** zu einer plattformübergreifenden Suite herangewachsen: **19.329 Codezeilen**, **568+ Commits**, **354+ Releases**, **44 einheitliche CLI-Befehle** sowie das installationsfreie Web-Cockpit (**live.domquery.de**) – entwickelt mit **0 € Kapital- und KI-Budget** auf Bestandshardware, damit das neue Jahr 2027 direkt mit einem Werkzeug startet, das im Alltag spürbar Arbeit abnimmt.
+Was am **12. Dezember 2026** als kleines Terminal-Skript begann, ist bis zum **31. Dezember 2026** in nur **20 Tagen (knapp 3 Wochen)** zu einer plattformübergreifenden Suite herangewachsen: **19.329 Codezeilen**, **570+ Commits**, **355+ Releases**, **44 einheitliche CLI-Befehle** sowie das installationsfreie Web-Cockpit (**live.domquery.de**) – entwickelt mit **0 € Kapital- und KI-Budget** auf Bestandshardware, damit das neue Jahr 2027 direkt mit einem Werkzeug startet, das im Alltag spürbar Arbeit abnimmt.
