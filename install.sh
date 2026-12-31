@@ -28,7 +28,7 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_DIR="$HOME/.domquery"
 
-_domq_step() { [ -t 1 ] && printf "\r\033[K[%d/2] %-10s %s" "$1" "$2" "$3"; }
+_domq_step() { if [ -t 1 ]; then local c1="" c0=""; [ -z "${NO_COLOR:-}" ] && c1=$'\033[2m' && c0=$'\033[0m'; printf "\r\033[K   ${c1}↳ [%d/2] %-10s${c0} %s " "$1" "$2" "$3"; fi; }
 _domq_step 1 "█████░░░░░" "Bereinige alte Dateien..."; echo "🧹 Bereinige alte Dateien, Ordner und Shell-Einträge..."
 mkdir -p "$TARGET_DIR"
 if [ -f "$HOME/.domcheck/favorites.txt" ]; then

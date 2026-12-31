@@ -482,9 +482,13 @@ _domq_update_core() {
     echo "Verwendung: domq-update [/pfad/zu/_MKIT-DomQuery | --github]"
     return 1
   fi
-  [ -t 1 ] && printf "\r\033[K[1/5] ██░░░░░░░░ Installiere Dateien...\n"
+  local _c_cyan="" _c_yel="" _c_grn="" _c_dim="" _c_rst=""
+  if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    _c_cyan=$'\033[1;36m'; _c_yel=$'\033[1;33m'; _c_grn=$'\033[1;32m'; _c_dim=$'\033[2m'; _c_rst=$'\033[0m'
+  fi
+  [ -t 1 ] && printf "\r\033[K${_c_cyan}[1/5] ██░░░░░░░░${_c_rst} Installiere Dateien...\n"
   bash "$src/install.sh"
-  [ -t 1 ] && printf "\r\033[K[2/5] ████░░░░░░ Prüfe SHA256SUMS...\n"
+  [ -t 1 ] && printf "\r\033[K${_c_cyan}[2/5] ████░░░░░░${_c_rst} Prüfe SHA256SUMS...\n"
   if [ -f "$src/SHA256SUMS" ]; then
     cp -f "$src/SHA256SUMS" "$HOME/.domquery/SHA256SUMS"
     if ! (cd "$HOME/.domquery" && while read -r h f; do
@@ -494,15 +498,14 @@ _domq_update_core() {
     done < SHA256SUMS; true); then
       echo "❌ Integritätsprüfung (SHA256SUMS) fehlgeschlagen!" && return 1
     fi
-    [ -t 1 ] && printf "\r\033[K[3/5] ██████░░░░ SHA256SUMS verifiziert...\n"
-    echo "🔐 Integritätsprüfung (SHA256SUMS) erfolgreich."
+    [ -t 1 ] && printf "\r\033[K${_c_cyan}[3/5] ██████░░░░${_c_rst} 🔐 Integritätsprüfung (SHA256SUMS) erfolgreich.\n" || echo "🔐 Integritätsprüfung (SHA256SUMS) erfolgreich."
   fi
   if [ -t 1 ]; then
     [ -n "${ZSH_VERSION:-}" ] && setopt localoptions no_monitor 2>/dev/null || true
     {
       sp='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'; i=0
       while true; do
-        printf "\r\033[K[4/5] ████████░░ %s 🔄 Toolkit wird neu geladen und ist danach einsatzbereit ..." "${sp:$((i%10)):1}"
+        printf "\r\033[K${_c_cyan}[4/5] ████████░░ %s${_c_rst} 🔄 Toolkit wird neu geladen und ist danach einsatzbereit ..." "${sp:$((i%10)):1}"
         i=$((i+1)); sleep 0.1
       done
     } &
@@ -520,7 +523,8 @@ _domq_update_core() {
     trap - EXIT INT TERM
     unset _rl_pid
   fi
-  [ -t 1 ] && printf "\r\033[K[5/5] ██████████ ✅ Update abgeschlossen – Toolkit ist jetzt einsatzbereit!\n" || echo "✅ Update abgeschlossen – Toolkit ist jetzt einsatzbereit!"
+  [ -t 1 ] && printf "\r\033[K${_c_cyan}[4/5] ████████░░${_c_rst} 🔄 Toolkit neu geladen.\n"
+  [ -t 1 ] && printf "\r\033[K${_c_cyan}[5/5] ██████████${_c_rst} ✅ Update abgeschlossen – Toolkit ist jetzt einsatzbereit!\n" || echo "✅ Update abgeschlossen – Toolkit ist jetzt einsatzbereit!"
 }
 
 # 7. Domain-Check Hilfe
