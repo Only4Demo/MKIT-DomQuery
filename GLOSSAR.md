@@ -51,3 +51,37 @@
 ### `Multi-Channel-Distribution (GitHub, Homebrew, MacPorts, WinGet)`
 * **Entwickler-Sicht:** Erstellt Git-Tag und Release-ZIP auf GitHub, berechnet den Archiv-SHA-256-Hash und aktualisiert Formula, Portfile sowie WinGet-Manifeste.
 * **Entscheider-Sicht:** Nahtlose Bereitstellung über etablierte Paketmanager – Nutzer installieren und aktualisieren das Toolkit mit gewohnten OS-Bordmitteln.
+
+## 3. Weitere System- & Statusmeldungen im Alltag
+
+### `SemVer-Bump (patch | minor | major -> vX.Y.Z)`
+* **Entwickler-Sicht:** Erhöht automatisch die Versionsnummer nach Semantic Versioning in VERSION, domquery.zsh, domquery.ps1, cmd_meta.json und allen Manifesten.
+* **Entscheider-Sicht:** Klare Versions-Governance: Entscheider erkennen sofort, ob ein Release nur Fehler behebt (Patch), Funktionen ergänzt (Minor) oder Architektur ändert (Major).
+
+### `Showcase-SVG (evolution.svg · Commits & Releases)`
+* **Entwickler-Sicht:** Zählt bei jedem Build die aktuellen Git-Commits und Release-Tags aus und rendert die Entwicklungs-Infografik neu.
+* **Entscheider-Sicht:** Lebendige Projekt-Kennzahlen ohne manuelle Pflege – der Fortschritt bleibt auf Website und GitHub jederzeit nachvollziehbar.
+
+### `Installer-Fortschritt ([1/2] Bereinigung -> [2/2] Installation)`
+* **Entwickler-Sicht:** Entfernt beim Setup/Update veraltete Vorgänger-Dateien (inkl. Legacy-Pfade), kopiert das Toolkit nach ~/.domquery und bindet es in .zshrc / .bashrc / $PROFILE ein.
+* **Entscheider-Sicht:** Sauberes Upgrade ohne Altlasten oder doppelte Shell-Einträge auf allen Betriebssystemen.
+
+### `Quellpfad-Speicher (.source_path) & GitHub-Fallback (domq-update)`
+* **Entwickler-Sicht:** Merkt sich bei lokaler/NAS-Installation den Quellordner in ~/.domquery/.source_path. Ist dieser Pfad nicht erreichbar, wechselt domq-update automatisch auf GitHub.
+* **Entscheider-Sicht:** Ausfallsichere Update-Logik – funktioniert im lokalen LAN/NAS genauso zuverlässig wie mobil unterwegs.
+
+### `Hintergrund-Versionscheck (.last_update_check · max. 1x / 24h)`
+* **Entwickler-Sicht:** Prüft höchstens einmal täglich asynchron im Hintergrund auf neuere GitHub-Releases und zeigt bei Bedarf einen dezenten Footer-Hinweis an.
+* **Entscheider-Sicht:** Minimale Netzwerklast und null Wartezeit im Alltag bei gleichzeitig hoher Aktualität.
+
+### `15-Minuten-RDAP-Cache (--cache · .rdap_cache)`
+* **Entwickler-Sicht:** Speichert RDAP-Antworten lokal für 15 Minuten, um wiederholte Batch-/Matrix-Läufe zu beschleunigen und Registry-Rate-Limits (HTTP 429) zu vermeiden.
+* **Entscheider-Sicht:** Schont externe Infrastruktur (Green IT / weniger Netzlast) und verhindert temporäre Sperren bei Serienabfragen.
+
+### `GitHub Actions Matrix-CI (Linux, macOS, Windows)`
+* **Entwickler-Sicht:** Führt nach jedem Push automatisierte Tests auf unabhängigen Cloud-Runnern (Ubuntu, macOS, Windows PowerShell) aus.
+* **Entscheider-Sicht:** Objektive Dritt-Verifikation außerhalb des Entwicklungs-Macs für höchste Betriebssicherheit.
+
+### `Rollback & Versionierte NAS-Archive (domq-rollback)`
+* **Entwickler-Sicht:** Sichert vor/bei jedem Release ein vollständiges ZIP-Archiv auf dem NAS und erlaubt über GitHub-Tags die Rückkehr auf jede frühere Version.
+* **Entscheider-Sicht:** Sofortige Wiederherstellbarkeit (Disaster Recovery) im Fall unerwarteter Regressionen.
