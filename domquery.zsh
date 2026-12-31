@@ -498,13 +498,14 @@ _domq_update_core() {
     echo "🔐 Integritätsprüfung (SHA256SUMS) erfolgreich."
   fi
   if [ -t 1 ]; then
-    (
+    [ -n "${ZSH_VERSION:-}" ] && setopt localoptions no_monitor 2>/dev/null || true
+    {
       sp='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'; i=0
       while true; do
         printf "\r\033[K[4/5] ████████░░ %s 🔄 Toolkit wird neu geladen und ist danach einsatzbereit ..." "${sp:$((i%10)):1}"
         i=$((i+1)); sleep 0.1
       done
-    ) &
+    } &
     _rl_pid=$!
     trap 'kill $_rl_pid 2>/dev/null || true' EXIT INT TERM
   fi
