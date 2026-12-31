@@ -1,5 +1,5 @@
 PackageIdentifier: Only4Demo.MKIT-DomQuery
-PackageVersion: 4.49.5
+PackageVersion: 4.49.6
 PackageLocale: de-DE
 Publisher: Only4Demo
 PackageName: MKIT-DomQuery
@@ -14,8 +14,8 @@ Installers:
     InstallerType: zip
     NestedInstallerType: portable
     NestedInstallerFiles:
-      - RelativeFilePath: MKIT-DomQuery-4.49.5/install.ps1
+      - RelativeFilePath: MKIT-DomQuery-4.49.6/install.ps1
         PortableCommandAlias: domquery-setup
-    InstallerUrl: https://github.com/Only4Demo/MKIT-DomQuery/archive/refs/tags/v4.49.5.zip
+    InstallerUrl: https://github.com/Only4Demo/MKIT-DomQuery/archive/refs/tags/v4.49.6.zip
 
-    InstallerSha256: 0B4DD8A30BA11245FE284025AF0B2892BA910B2047FFE5D1FA0CAC2D12BCE180
+    InstallerSha256: D8E1433593BC868420BBDF8865E0E6960108FC62457CAAD3F1BB62E50716C025
