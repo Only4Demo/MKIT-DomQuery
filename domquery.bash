@@ -2481,7 +2481,7 @@ _domq_release_core() {
     local sz=$(wc -c < "$tb" | tr -d " ")
     rm -f "$tb"
     if [ -n "$sha" ]; then
-      python3 -c 'import re,sys; p,v,s,z=sys.argv[1:5]; t=open(p).read(); t=re.sub(r"tags/v[^\"\\s]+\.tar\.gz",f"tags/v{v}.tar.gz",t); t=re.sub(r"sha256\s+\x22[^\x22]+\x22",f"sha256 \x22{s}\x22",t); t=re.sub(r"version\s+\"[^"]+\"",f"version \"{v}\"",t); open(p,"w").write(t)' "$proj/Formula/mkit-domquery.rb" "$vnum" "$sha" "$sz"
+      python3 -c 'import re,sys; p,v,s,z=sys.argv[1:5]; t=open(p).read(); t=re.sub(r"tags/v[^\"\\s]+\.tar\.gz",f"tags/v{v}.tar.gz",t); t=re.sub(r"sha256\s+\x22[^\x22]+\x22",f"sha256 \x22{s}\x22",t); t=re.sub(r"version\s+\x22[^\x22]+\x22",f"version \x22{v}\x22",t); open(p,"w").write(t)' "$proj/Formula/mkit-domquery.rb" "$vnum" "$sha" "$sz"
       python3 -c 'import re,sys; p,v,s,z=sys.argv[1:5]; t=open(p).read(); t=re.sub(r"MKIT-DomQuery\s+\S+\s+v",f"MKIT-DomQuery {v} v",re.sub(r"(?m)^version\s+\S+",f"version             {v}",t)); t=re.sub(r"sha256\s+[0-9a-f]+",f"sha256  {s}",t); t=re.sub(r"size\s+[0-9]+",f"size    {z}",t); open(p,"w").write(t)' "$proj/packaging/macports/sysutils/mkit-domquery/Portfile" "$vnum" "$sha" "$sz"
       if [ -d "$HOME/Developer/homebrew-mkit-domquery/.git" ]; then
         cp "$proj/Formula/mkit-domquery.rb" "$HOME/Developer/homebrew-mkit-domquery/Formula/"
