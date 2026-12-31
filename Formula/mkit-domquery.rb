@@ -1,10 +1,10 @@
 class MkitDomquery < Formula
   desc "Modular CLI toolkit for domain availability, RDAP/WHOIS, DNS security & SSL audits"
   homepage "https://domquery.de"
-  url "https://github.com/Only4Demo/MKIT-DomQuery/archive/refs/tags/v4.49.12.tar.gz"
-  sha256 "e3a2c5618cf96c8b2edf041b77f46736d64e30103a6e58e3c9268c02daaa4694"
+  url "https://github.com/Only4Demo/MKIT-DomQuery/archive/refs/tags/v4.49.13.tar.gz"
+  sha256 "2f3ac9d6af9573730dc005147954cb52ec53ec53c1e0e2b2359dbd3e47f2dd25"
   license "MIT"
-  version "4.49.12"
+  version "4.49.13"
 
   depends_on "python@3"
 
