@@ -221,6 +221,7 @@ Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE))
 
 ## Transparenz, Green IT & Security
 
+- 📖 **GLOSSAR.md** – Entwickler- & Entscheider-Wörterbuch zur **5-Phasen Release- & Quality-Gate-Pipeline** (`assets/release-pipeline.svg`)
 - 📊 **[TRANSPARENZ.md](TRANSPARENZ.md)** – Green IT & Energiebilanz, Bestandshardware & OpenCore Legacy Patcher (75–90 % Kostenersparnis), ehrlicher KI-Einsatz (EU AI Act Art. 50) & Security-by-Design
 
 ## 🖨️ Community-Merch & 3D-Druck-Vorlagen (`3d-print/`)
