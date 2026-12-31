@@ -865,7 +865,7 @@ function Invoke-domqfileCore {
 function Invoke-domqupdateCore {
     param([string]$SourceDir, [switch]$Github)
     $ToolkitDir = Join-Path $HOME ".domquery"
-    $oldDomChkDir = Join-Path $HOME ".domquery"
+    $oldDomChkDir = Join-Path $HOME ".domcheck"
     if (-not (Test-Path $ToolkitDir)) { New-Item -ItemType Directory -Force -Path $ToolkitDir | Out-Null }
     $oldFav = Join-Path $oldDomChkDir "favorites.txt"
     $newFav = Join-Path $ToolkitDir "favorites.txt"
@@ -890,8 +890,8 @@ function Invoke-domqupdateCore {
     }
     $SourceFile = Join-Path $ToolkitDir ".source_path"
     if ($Github -or $SourceDir -eq "--github" -or $SourceDir -eq "-Github") {
-        $zip = Join-Path $env:TEMP "m1k3_domcheck_gh.zip"
-        $ext = Join-Path $env:TEMP "m1k3_domcheck_gh"
+        $zip = Join-Path $env:TEMP "mkit_domquery_gh.zip"
+        $ext = Join-Path $env:TEMP "mkit_domquery_gh"
         $url = "https://github" + ".com/Only4Demo/MKIT-DomQuery/archive/refs/heads/main.zip"
         Write-Host "🐙 Lade aktuelles Release von GitHub..."
         Remove-Item $ext -Recurse -Force -ErrorAction SilentlyContinue
@@ -906,8 +906,9 @@ function Invoke-domqupdateCore {
     if (-not $SourceDir -and (Test-Path $SourceFile)) {
         $SourceDir = (Get-Content $SourceFile -Raw).Trim()
     }
+    $hadExplicitArg = [bool]$PSBoundParameters.ContainsKey("SourceDir") -and [bool]$SourceDir
     if (-not $SourceDir -or -not (Test-Path $SourceDir)) {
-        if (-not $SourceDir) {
+        if (-not $hadExplicitArg) {
             Write-Host "ℹ️  Kein lokaler/NAS-Update-Ordner gefunden – weiche automatisch auf GitHub aus..." -ForegroundColor Cyan
             Invoke-domqupdateCore -Github
             return

@@ -442,10 +442,10 @@ _domq_update_core() {
   local src="${1:-}"
   if [ "$src" = "--github" ]; then
     echo "🐙 Lade neuestes Release von GitHub (Only4Demo/MKIT-DomQuery)..."
-    local tmp_zip="/tmp/m1k3_domcheck_gh.zip"
-    local tmp_dir="/tmp/m1k3_domcheck_gh_extract"
+    local tmp_zip="/tmp/mkit_domquery_gh.zip"
+    local tmp_dir="/tmp/mkit_domquery_gh_extract"
     rm -rf "$tmp_zip" "$tmp_dir"
-    /usr/bin/curl -sL "https://github.com/archive/refs/heads/main.zip" -o "$tmp_zip"
+    command -v curl >/dev/null 2>&1 && curl -fsSL "https://github.com/archive/refs/heads/main.zip" -o "$tmp_zip"
 /usr/bin/unzip -q "$tmp_zip" -d "$tmp_dir" 2>/dev/null || unzip -q "$tmp_zip" -d "$tmp_dir" 2>/dev/null || (command -v git >/dev/null 2>&1 && rm -rf "$tmp_dir" && mkdir -p "$tmp_dir" && git clone --depth 1 https://github.com/Only4Demo/MKIT-DomQuery.git "$tmp_dir/MKIT-DomQuery-main" >/dev/null 2>&1)
     local extracted=$(find "$tmp_dir" -maxdepth 1 -type d -name "MKIT-DomQuery-*" | head -n 1)
     if [ -n "$extracted" ] && [ -f "$extracted/install.sh" ]; then
@@ -482,9 +482,9 @@ _domq_update_core() {
     echo "Verwendung: domq-update [/pfad/zu/_MKIT-DomQuery | --github]"
     return 1
   fi
-  [ -t 1 ] && printf "\r\033[K[1/2] ███░░░░░░░ Installiere Dateien...\n"
+  [ -t 1 ] && printf "\r\033[K[1/4] ███░░░░░░░ Installiere Dateien...\n"
   bash "$src/install.sh"
-  [ -t 1 ] && printf "\r\033[K[2/2] ██████░░░░ Prüfe SHA256SUMS...\n"
+  [ -t 1 ] && printf "\r\033[K[2/4] ██████░░░░ Prüfe SHA256SUMS...\n"
   if [ -f "$src/SHA256SUMS" ]; then
     cp -f "$src/SHA256SUMS" "$HOME/.domquery/SHA256SUMS"
     if ! (cd "$HOME/.domquery" && while read -r h f; do
