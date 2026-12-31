@@ -97,3 +97,4 @@ Damit bei Erweiterungen keine veralteten Zähler oder Manifeste stehen bleiben, 
    - Lokaler Web-Ordner `_MKIT-Web/index.html` (`MKIT.de` Teaser: Befehlsanzahl & Fallback-Version, nicht im Git-Repo)
 
 > **Hinweis zu versteckten Spezialbefehlen (`domq-aimg`):** Geheime/undokumentierte Befehle werden im Zähler der öffentlichen Doku (`README.md`, `landingpage_domquery/*`, Tab-Completion) **nicht** mitgezählt (aktuell: **42 öffentliche Befehle** + 1 geheimer Spezialbefehl `domq-aimg`).
+- [ ] **GitHub Actions CI (`[5/5]`):** Nach Push `gh run list -R Only4Demo/MKIT-DomQuery -L 3` prüfen (Linux, macOS & Windows PowerShell AST müssen grün sein).

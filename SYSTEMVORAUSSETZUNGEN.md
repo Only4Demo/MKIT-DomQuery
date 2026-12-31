@@ -36,8 +36,8 @@ Diese Checkliste beschreibt alle Voraussetzungen für den regulären Betrieb von
 - [ ] **Python 3.9+** im `PATH` (optional für erweiterte Exposé- und Entwurfs-Funktionen).
 - [ ] **Microsoft Edge** oder **Google Chrome** (vorinstalliert für den automatischen PDF-Export).
 
-## 5. Entwicklungsrechner & Portfolio-Asset-Pipeline (MKIT-Sitegen)
-- [ ] **`pngquant` (Lossy PNG-Kompressor mit vollem Alpha-Kanal):** Komprimiert `-land.png`, `-port.png`, `-dom.png`, `-quad.png`, `-butt.png`, `-card.png` und `-icon.png` automatisch um 60–80 % (macOS: `brew install pngquant` / `sudo port install pngquant` · Linux: `sudo apt install -y pngquant` · Windows: Binary von [pngquant.org](https://pngquant.org/) im `PATH`).
+## 5. Optionale Grafik-Optimierung (PNG-Kompression)
+- [ ] **`pngquant` (Lossy PNG-Kompressor mit vollem Alpha-Kanal):** Komprimiert generierte PNG-Assets optional um 60–80 % (macOS: `brew install pngquant` / `sudo port install pngquant` · Linux: `sudo apt install -y pngquant` · Windows: Binary von [pngquant.org](https://pngquant.org/) im `PATH`).
 
 ## 📱 iPadOS (iPad Pro M1/M4 & iPad)
 * **iSH Shell (Alpine Linux Userland):** `apk add --no-cache bash curl ca-certificates python3 whois openssl git unzip`, anschließend reguläre Linux-Installation über `install.sh` (`~/.bashrc`).

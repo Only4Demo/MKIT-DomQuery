@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # MKIT-DomQuery · domquery.ps1 (https://domquery.de)
 # Repository: https://github.com/Only4Demo/MKIT-DomQuery · Lizenz: MIT
 # ------------------------------------------------------------------------------
@@ -1508,7 +1508,7 @@ function Invoke-domqfavCore {
                 }
                 if ($em -and $em -match '@') {
                     if ($env:DOMQ_SMTP_SERVER) {
-                        try { Send-MailMessage -To $em -From ($env:DOMQ_SMTP_FROM ?? "watch@domquery.de") -Subject "DomQuery.de Watch Alert ($changes)" -Body ($changedMsgs -join "`n") -SmtpServer $env:DOMQ_SMTP_SERVER; Write-Host "✉️  E-Mail-Alert an $em gesendet" } catch { Write-Host "⚠️  E-Mail-Fehler: $($_.Exception.Message)" }
+                        try { Send-MailMessage -To $em -From ($(if ($env:DOMQ_SMTP_FROM) { $env:DOMQ_SMTP_FROM } else { "watch@domquery.de" })) -Subject "DomQuery.de Watch Alert ($changes)" -Body ($changedMsgs -join "`n") -SmtpServer $env:DOMQ_SMTP_SERVER; Write-Host "✉️  E-Mail-Alert an $em gesendet" } catch { Write-Host "⚠️  E-Mail-Fehler: $($_.Exception.Message)" }
                     } else { Write-Host "ℹ️  E-Mail-Ziel $em hinterlegt (DOMQ_SMTP_SERVER nicht gesetzt)" }
                 }
                 try { Add-Type -AssemblyName System.Windows.Forms; $n = New-Object System.Windows.Forms.NotifyIcon; $n.Icon = [System.Drawing.SystemIcons]::Information; $n.Visible = $true; $n.ShowBalloonTip(8000, "DomQuery.de Watch", $msg, [System.Windows.Forms.ToolTipIcon]::Info) } catch {}
