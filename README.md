@@ -236,7 +236,7 @@ Vom klassischen Pixel-Favicon (`favicon.ico`) über das erste Vektor-Signet (`fa
 
 ![MKIT-DomQuery Brand- und Maskottchen-Evolution (AI GENERATED)](./assets/brand-evolution.svg)
 
-<p align="center"><img src="./assets/domquery-de-maskottchen.png" alt="DomQ-Bot 3D Studio-Edition (AI GENERATED)" width="220"></p>
+<p align="center"><img src="./assets/domq-bot-ai-org.png" alt="DomQ-Bot 3D Studio-Edition (AI GENERATED)" width="220"></p>
 
 > ## 🏗️ Architektur-Ausblick · Vom Open-Source-CLI zur internen Blueprint-Suite
 
