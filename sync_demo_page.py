@@ -60,6 +60,7 @@ demo_args = {
 }
 
 offline_fallbacks = {
+    "domq-init": "✅ Konfiguration gespeichert: ~/.domquery/config.env (Set=dach · Modus=detail · Cache=1)",
     "domq-top": "⚡ MKIT-DomQuery · 5-Sekunden-Cheat-Sheet (Top-7-Alltagsbefehle)\n1. domq  2. domq-check  3. domq-de  4. domq-matrix  5. domq-gen  6. domq-expose  7. domq-ui",
     "domq": "--help",
     "domq": "🚀 MKIT-DomQuery v" + ver + " – Schnellstart (domq)\n1) Wunschname prüfen  2) Matrix  3) Namen erfinden  4) TUI-Cockpit (45 Befehle)",

@@ -486,5 +486,15 @@
     [
       "--help"
     ]
+  ],
+  "domq-init": [
+    "domq-init",
+    "15-Sekunden-First-Run-Assistent für ~/.domquery/config.env (TLD-Set, Modus, Cache, Webhook)",
+    [
+      "--defaults",
+      "--show",
+      "--reset",
+      "--help"
+    ]
   ]
 }
