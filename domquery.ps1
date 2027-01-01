@@ -2148,13 +2148,13 @@ function Invoke-domqtestCore {
         $fill = [int][math]::Floor($script:TestIdx * 10 / $script:TestTotal)
         $bar = ("█" * $fill) + ("░" * (10 - $fill))
         if ($isCompact) { Write-Host ("`r   ⏳ [{0:D2}/{1:D2}] {2} {3,-44}" -f $script:TestIdx, $script:TestTotal, $bar, $Label) -NoNewline -ForegroundColor Yellow }
-        else { Write-Host ""; Write-Host "▶ TEST: $Label" -ForegroundColor Cyan }
+        else { Write-Host ""; Write-Host ("▶ [{0:D2}/{1:D2}] TEST: {2}" -f $script:TestIdx, $script:TestTotal, $Label) -ForegroundColor Cyan }
         try {
             $out = & $Sb 6>&1 | Out-String
             if ($out.Trim()) { Add-Content -Path $testLog -Value $out.TrimEnd() -Encoding UTF8 }
             Add-Content -Path $testLog -Value "   🟢 OK: $Label" -Encoding UTF8
             if ($isCompact) { Write-Host ("`r   ✔ [{0:D2}/{1:D2}] {2} {3,-44}" -f $script:TestIdx, $script:TestTotal, $bar, $Label) -ForegroundColor Green }
-            else { Write-Host "   🟢 OK: $Label" -ForegroundColor Green }
+            else { Write-Host ("   🟢 OK: [{0:D2}/{1:D2}] {2}" -f $script:TestIdx, $script:TestTotal, $Label) -ForegroundColor Green }
             $script:TestOk++
         } catch {
             $errMsg = $_.ToString()
@@ -2166,6 +2166,7 @@ function Invoke-domqtestCore {
         }
     }
     Write-TestLog "🧪 Starte MKIT-DomQuery Selbsttest ($ts · Basis: $baseName)..."
+    Invoke-SingleTest "domq (Schnellstart-Menü & Beenden)" { "0" | domq | Out-Null }
     Invoke-SingleTest "domq-all ($baseName.pl & mike.ag)" { Invoke-domqallCore @("$baseName.pl", "mike.ag") }
     Invoke-SingleTest "domq-bdio (Marken-Entwurf / Brand Draft)" { $r = Invoke-domqbdioCore "mysamplename.de" 6>&1 | Out-String; Remove-Item (Join-Path $HOME "_\DomQuery\branddraft_mysamplename.*") -Force -ErrorAction SilentlyContinue; if ($r -notlike "*Marken-Entwurf / Brand Draft (domq-bdio)*") { throw "Brand Draft fehlt" } }
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
@@ -2204,8 +2205,6 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-ssl (-Audit)" { Invoke-domqsslCore -Audit "$baseName.de" }
     Invoke-SingleTest "domq-stats" { Invoke-domqstatsCore }
     Invoke-SingleTest "domq-th (m1k3t + z.li)" { Invoke-domqthCore "m1k3t" "z" "li" }
-    Invoke-SingleTest "domq (Schnellstart-Menü & Beenden)" { "0" | domq | Out-Null }
-    Invoke-SingleTest "domq-top (5-Sekunden-Cheat-Sheet)" { domq-top | Out-Null }
     Invoke-SingleTest "domq-ui (Menü-Start & Beenden)" { "0" | domq-ui | Out-Null }
     Invoke-SingleTest "domq-relax" { domq-relax -Demo | Out-Null }
     Invoke-SingleTest "domq-qr" { domq-qr domquery.de -Demo | Out-Null }

@@ -3655,7 +3655,7 @@ local outdir="$HOME/_/DomQuery"
   local ok=0 fail=0 failed_tests=()
 
   local _test_had_mon=0; [[ "$-" == *m* ]] && { _test_had_mon=1; set +m 2>/dev/null || true; }
-  local _t_idx=0 _t_total=51 _t_summary=()
+  local _t_idx=0 _t_total=53 _t_summary=()
   _run_t() {
     local label="$1"; shift
     ((_t_idx++))
@@ -3679,14 +3679,14 @@ local outdir="$HOME/_/DomQuery"
       printf "\r${_DOMQ_SUB_PAD:-   }\033[32m✔\033[0m [%02d/%02d] \033[38;5;208m%s\033[0m %-44.44s\n" "$_t_idx" "$_t_total" "$_bar" "$label"
     else
       echo ""
-      echo "▶ TEST: $label"
+      printf "▶ [%02d/%02d] TEST: %s\n" "$_t_idx" "$_t_total" "$label"
       _tout=$(_DOMQ_NESTED=1 "$@" 2>&1) || _rc=$?
     fi
     local _dt=$(( SECONDS - _t0 ))
     [ -n "$_tout" ] && printf "%s\n" "$_tout" >> "$testlog"
     if [ "$_rc" -eq 0 ]; then
       printf "   🟢 OK: %s (%ss)\n" "$label" "$_dt" >> "$testlog"
-      [ "$_t_compact" -eq 0 ] && echo "   🟢 OK: $label"
+      [ "$_t_compact" -eq 0 ] && printf "   🟢 OK: [%02d/%02d] %s (%ss)\n" "$_t_idx" "$_t_total" "$label" "$_dt"
       _t_summary+=("🟢 ${label} (${_dt}s)")
       ((ok++))
     else
@@ -3699,6 +3699,7 @@ local outdir="$HOME/_/DomQuery"
     fi
   }
 
+  _run_t "domq (Schnellstart-Menü & Beenden)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; printf "0\n" | domq >/dev/null'
   _run_t "domq-all (${base_name}.pl & mike.ag)" _domq_all_core ${base_name}.pl mike.ag
   _run_t "domq-bdio (Marken-Entwurf / Brand Draft)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; out=$(_domq_bdio_core mysamplename.de 2>&1); rm -f "$HOME/_/DomQuery/branddraft_mysamplename."* 2>/dev/null; [[ "$out" == *"Marken-Entwurf / Brand Draft (domq-bdio)"* ]]'
   _run_t "domq-card (85x55mm & --vcard back.svg)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-card mysamplename.de --theme gold --vcard --name "Max Muster" --phone "+49 89 12345" --role "Founder" >/dev/null && test -s "$HOME/_/DomQuery/cards/domq-card-mysamplename.de.svg" && test -s "$HOME/_/DomQuery/cards/domq-card-mysamplename.de-back.svg" && rm -f "$HOME/_/DomQuery/cards/domq-card-mysamplename.de"*.svg'
@@ -3739,13 +3740,12 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-ssl (--audit)" _domq_ssl_core ${base_name}.de
   _run_t "domq-stats" _domq_stats_core
   _run_t "domq-th (m1k3t + z.li)" _domq_th_core "m1k3t" "z" "li"
-  _run_t "domq (Schnellstart-Menü & Beenden)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; printf "0\n" | domq >/dev/null'
-  _run_t "domq-top (5-Sekunden-Cheat-Sheet)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-top >/dev/null'
   _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
   _run_t "domq-relax (ANSI-Blockgrafik & --blocks)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-relax --demo >/dev/null && domq-relax --blocks --demo >/dev/null'
   _run_t "domq-qr (Unicode Terminal-QR-Code)" domq-qr domquery.de --demo
   _run_t "domq-score (0-100 Marken-Score)" domq-score domquery.de --demo
   _run_t "domq-audit (--demo & --json)" domq-audit domquery.de --demo --json
+  _run_t "domq-top (5-Sekunden-Cheat-Sheet)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-top >/dev/null'
   _run_t "domq-trace (--demo & --json)" domq-trace domquery.de --demo --json
   _run_t "domq-score (--demo & --json)" domq-score domquery.de --demo --json
   _run_t "domq-sha256 (5-Phasen-Demo & --avalanche)" domq-sha256 mysamplename.de --demo --avalanche
