@@ -10,7 +10,7 @@ CAT = {
     "domq-all":"Domain-Checks","domq-bdio":"Domain-Checks","domq-card":"Domain-Checks","domq-check":"Domain-Checks",
     "domq-de":"Domain-Checks","domq-expose":"Domain-Checks","domq-file":"Domain-Checks","domq-market":"Domain-Checks",
     "domq-matrix":"Domain-Checks","domq-qr":"Domain-Checks","domq-score":"Domain-Checks","domq-set":"Domain-Checks","domq-trace":"Domain-Checks",
-    "domq-dns":"Analyse & Sicherheit","domq-dpma":"Analyse & Sicherheit","domq-info":"Analyse & Sicherheit","domq-mail":"Analyse & Sicherheit",
+    "domq-caa":"Analyse & Sicherheit","domq-dns":"Analyse & Sicherheit","domq-dpma":"Analyse & Sicherheit","domq-info":"Analyse & Sicherheit","domq-mail":"Analyse & Sicherheit",
     "domq-price":"Analyse & Sicherheit","domq-puny":"Analyse & Sicherheit","domq-social":"Analyse & Sicherheit","domq-ssl":"Analyse & Sicherheit",
     "domq-tech":"Analyse & Sicherheit","domq-typo":"Analyse & Sicherheit","domq-wayback":"Analyse & Sicherheit","domq-whois":"Analyse & Sicherheit",
     "domq-combo":"Generator & Serien","domq-gen":"Generator & Serien","domq-th":"Generator & Serien",
@@ -46,7 +46,7 @@ for idx, cmd in enumerate(pub_cmds, 1):
     md += [f"\n---\n\n### {idx}. `{cmd}`\n", f"- **Kategorie:** {cat}\n", f"- **Aufruf:** `{syntax}`\n",
            f"- **Funktion:** {desc}\n", f"- **Praxisbeispiel:** `{ex}`\n", "- **Parameter & Flags:**\n"]
     f_html = []
-    for fl in flags:
+    for fl in [x for x in flags if x.startswith('-')]:
         fd = FLAG_DESC.get(fl, f"Befehlsspezifische Option `{fl}` für `{cmd}`")
         md.append(f"  - `{fl}`: {fd}\n")
         f_html.append(f"<li><code>{html.escape(fl)}</code> – {html.escape(fd)}</li>")

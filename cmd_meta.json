@@ -53,6 +53,17 @@
       "--help"
     ]
   ],
+  "domq-caa": [
+    "domq-caa <domain> [--compact] [--detail] [--demo] [--json]",
+    "DNS-CAA-Zertifikatsaussteller-Policy (RFC 8659), Wildcard-Schutz & DANE/TLSA-Governance",
+    [
+      "--compact",
+      "--detail",
+      "--demo",
+      "--json",
+      "--help"
+    ]
+  ],
   "domq-card": [
     "domq-card <Domain> [--theme dark|light|minimal|gold] [--vcard] [--sheet] [--png] [--pdf]",
     "Visitenkarte 85x55 mm inkl. vCard-QR & DIN-A4-Bogen",

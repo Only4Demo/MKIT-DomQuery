@@ -24,6 +24,7 @@ demo_args = {
     "domq-audit": "domquery.de --demo --compact",
     "domq-puny": "münchen.de --check --demo",
     "domq-mail": "domquery.de --demo",
+    "domq-caa": "domquery.de --demo",
     "domq-tech": "domquery.de --demo",
     "domq-wayback": "domquery.de --demo",
     "domq-trace": "domquery.de --demo",
