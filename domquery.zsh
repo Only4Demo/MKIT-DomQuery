@@ -9,7 +9,7 @@
 # ------------------------------------------------------------------------------
 # RECHTLICHE HINWEISE, DATENSCHUTZ & EU AI ACT (ART. 50):
 #   AI GENERATED – Unter Einsatz Künstlicher Intelligenz erstellt/gepflegt.
-#   Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr). Zero-Tracking (rein lokale Ausführung).
+#   Verwende Code mit Vorsicht. Kein Support ·\n   Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden\n   (Nutzung auf eigene Gefahr). Zero-Tracking (rein lokale Ausführung).
 #   Prüft ausschließlich technische Verfügbarkeit über öffentliche RDAP-,
 #   WHOIS- und DNS-Schnittstellen ohne Gewähr. Keine Marken- oder Rechtsberatung
 #   (vor Registrierung stets DPMA, EUIPO, WIPO & Handelsregister prüfen).
@@ -2110,18 +2110,18 @@ _domq_help_core() {
   printf "${b}🌐 MKIT-DomQuery (${v}) – BEFEHLE NACH KATEGORIEN (47 Befehle · AI GENERATED)${r}\n"
   echo "======================================================================"
   printf "Globale Flags: ${g}--belegt${r} · ${g}--nolog${r} · ${g}--json${r} · ${g}--compact${r} (einzeiliger Fortschritt) · ${g}--live${r}\n"
-  printf "\n${m}🌐  -> Domain-Checks (11)${r}\n"
-  printf "  1. ${c}domq-all${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-all mysamplename.com mysamplename.eu mysamplename.ai${r}\n"
-  printf "  2. ${c}domq-check${r} <name> [--social] [--typo] [--full]\n     Beispiel: ${y}domq-check mysamplename --full${r}\n"
-  printf "  3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n     Beispiel: ${y}domq-de mysamplename beispiel.de${r}\n"
-  printf "  4. ${c}domq-bdio${r} [domain]\n     Beispiel: ${y}domq-bdio mysamplename.de${r}\n"
-  printf "  5. ${c}domq-expose${r} <domain1> [domain2] [domain3]\n     Beispiel: ${y}domq-expose mysamplename.de mysamplename.ai${r}\n"
+  printf "\n${m}🌐  -> Domain-Checks (12)${r}\n"
+  printf "   1. ${c}domq-all${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-all mysamplename.com mysamplename.eu mysamplename.ai${r}\n"
+  printf "   2. ${c}domq-check${r} <name> [--social] [--typo] [--full]\n     Beispiel: ${y}domq-check mysamplename --full${r}\n"
+  printf "   3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n     Beispiel: ${y}domq-de mysamplename beispiel.de${r}\n"
+  printf "   4. ${c}domq-bdio${r} [domain]\n     Beispiel: ${y}domq-bdio mysamplename.de${r}\n"
+  printf "   5. ${c}domq-expose${r} <domain1> [domain2] [domain3]\n     Beispiel: ${y}domq-expose mysamplename.de mysamplename.ai${r}\n"
   printf "  *. ${c}domq-card${r} <domain> [--theme dark|light|minimal|gold] [--vcard] [--name ...] [--role ...] [--email ...] [--phone ...] [--org ...] [--sheet] [--png] [--pdf] [--clean]
      Beispiel: ${y}domq-card domquery.de --vcard --name \"Mike Kramer\"${r}\n"
-  printf "  6. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n     Beispiel: ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
-  printf "  7. ${c}domq-market${r} <domain1.tld> [domain2 ...] [--open]\n     Beispiel: ${y}domq-market mysamplename.de${r}\n"
-  printf "  8. ${c}domq-matrix${r} <name1> [name2..8] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds ...] [--social]\n     Beispiel: ${y}domq-matrix --eu-countries mysamplename musterdomain --social${r}\n"
-  printf "  9. ${c}domq-set${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach mysamplename${r}\n"
+  printf "   6. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n     Beispiel: ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
+  printf "   7. ${c}domq-market${r} <domain1.tld> [domain2 ...] [--open]\n     Beispiel: ${y}domq-market mysamplename.de${r}\n"
+  printf "   8. ${c}domq-matrix${r} <name1> [name2..8] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds ...] [--social]\n     Beispiel: ${y}domq-matrix --eu-countries mysamplename musterdomain --social${r}\n"
+  printf "   9. ${c}domq-set${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach mysamplename${r}\n"
   printf "\n${m}🛡️  -> Analyse & Sicherheit (12)${r}\n"
   printf " 10. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-dns domquery.de${r}\n"
   printf " 11. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]\n     Beispiel: ${y}domq-dpma mysamplename --all --open${r}\n"
@@ -2136,34 +2136,73 @@ _domq_help_core() {
   printf " 19. ${c}domq-wayback${r} <domain.tld> [--demo] [--json]\n     Beispiel: ${y}domq-wayback domquery.de\n"
   printf " 20. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n     Beispiel: ${y}domq-whois domquery.de github.com${r}\n"
   printf "\n${m}🧬  -> Generator & Serien (3)${r}\n"
-  printf " 18. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-combo "smart,cloud,pro" "app,hub,lab" "de"${r}\n"
-  printf " 19. ${c}domq-gen${r} <länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]\n     Beispiel: ${y}domq-gen --word dom 10 de --check${r}\n"
-  printf " 20. ${c}domq-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-th \"{{a..z},{0..9}}\" "th" "de"${r}\n"
+  printf " 21. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-combo "smart,cloud,pro" "app,hub,lab" "de"${r}\n"
+  printf " 22. ${c}domq-gen${r} <länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]\n     Beispiel: ${y}domq-gen --word dom 10 de --check${r}\n"
+  printf " 23. ${c}domq-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-th \"{{a..z},{0..9}}\" "th" "de"${r}\n"
   printf "\n${m}👁️  -> Watchlist & Automation (4)${r}\n"
-  printf " 21. ${c}domq-diff${r} [--watch|--reset] [name1 ...]\n     Beispiel: ${y}domq-diff --watch${r}\n"
-  printf " 22. ${c}domq-expire${r} [TAGE] [--all] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
-  printf " 23. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set mysamplename${r}\n"
-  printf " 24. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
-  printf "\n${m}⚙️  -> Verwaltung & System (16)${r}\n"
-  printf " 25. ${c}domq-help${r}\n     Beispiel: ${y}domq-help${r}\n"
-  printf " 26. ${c}domq-history${r} [suchbegriff|--free|--open]\n     Beispiel: ${y}domq-history --free${r}\n"
-  printf " 27. ${c}domq-release${r} <version> [nachricht]\n     Beispiel: ${y}domq-release v3.9.1 "Release-Notiz"${r}\n"
-  printf " 28. ${c}domq-rollback${r} [version]\n     Beispiel: ${y}domq-rollback v3.9.1${r}\n"
-  printf " 29. ${c}domq-stats${r} [--export|--reset]\n     Beispiel: ${y}domq-stats${r}\n"
-  printf " 30. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
-  printf " 31. ${c}domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
-  domq-top · 5-Sekunden-Cheat-Sheet der Top-7-Alltagsbefehle
-  domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 47 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 47 Befehle nach 5 Kategorien gruppiert an.\n"
-  printf " 32. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
-  printf " 33. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
-  printf " 34. ${c}domq-version${r}\n     Beispiel: ${y}domq-version${r}\n"
-  printf " 35. ${c}domq-relax${r} [--game|--blocks]\n     ANSI-Blockgrafik-Screensaver, TLD-Catcher & Block-Puzzle\n     Beispiel: ${y}domq-relax --blocks${r}\n"
-  printf " 36. ${c}domq-mcp${r} [--serve|--config|--list-tools|--self-test]
+  printf " 24. ${c}domq-diff${r} [--watch|--reset] [name1 ...]\n     Beispiel: ${y}domq-diff --watch${r}\n"
+  printf " 25. ${c}domq-expire${r} [TAGE] [--all] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
+  printf " 26. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set mysamplename${r}\n"
+  printf " 27. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
+  printf "
+${m}⚙️  -> Verwaltung & System (16)${r}
+"
+  printf " 28. ${c}domq-audit${r} <domain|url> [--detail|--compact|--demo|--json]
+     Beispiel: ${y}domq-audit domquery.de --compact${r}
+"
+  printf " 29. ${c}domq-help${r}
+     Beispiel: ${y}domq-help${r}
+"
+  printf " 30. ${c}domq-history${r} [suchbegriff|--free|--open]
+     Beispiel: ${y}domq-history --free${r}
+"
+  printf " 31. ${c}domq-init${r} [--defaults|--show|--reset]
+     Beispiel: ${y}domq-init --show${r}
+"
+  printf " 32. ${c}domq-lab${r}
+     Beispiel: ${y}domq-lab${r}
+"
+  printf " 33. ${c}domq-mcp${r} [--serve|--config|--list-tools|--self-test]
      MCP JSON-RPC 2.0 stdio-Server für lokale KI-Agenten
      Beispiel: ${y}domq-mcp --config${r}
-  37. ${c}domq-sha256${r} [text] [--avalanche] [--self]\n     5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung\n     Beispiel: ${y}domq-sha256 mysamplename.de --avalanche${r}\n"
+"
+  printf " 34. ${c}domq-release${r} <version> [nachricht]
+     Beispiel: ${y}domq-release v3.9.1 \"Release-Notiz\"${r}
+"
+  printf " 35. ${c}domq-rollback${r} [version]
+     Beispiel: ${y}domq-rollback v3.9.1${r}
+"
+  printf " 36. ${c}domq-stats${r} [--export|--reset]
+     Beispiel: ${y}domq-stats${r}
+"
+  printf " 37. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]
+     Beispiel: ${y}domq-test --live --all${r}
+"
+  printf " 38. ${c}domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
+  domq-top · 5-Sekunden-Cheat-Sheet der Top-7-Alltagsbefehle
+  domq-ui${r} [1-6]
+     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 47 Befehle in 5 Kategorien)
+     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 47 Befehle nach 5 Kategorien gruppiert an.
+"
+  printf " 39. ${c}domq-uninstall${r} [-Purge | --purge]
+     Beispiel: ${y}domq-uninstall${r}
+"
+  printf " 40. ${c}domq-update${r} [/pfad | --github | -Github]
+     Beispiel: ${y}domq-update${r}
+"
+  printf " 41. ${c}domq-version${r}
+     Beispiel: ${y}domq-version${r}
+"
+  printf " 42. ${c}domq-relax${r} [--game|--blocks]
+     ANSI-Blockgrafik-Screensaver, TLD-Catcher & Block-Puzzle
+     Beispiel: ${y}domq-relax --blocks${r}
+"
+  printf " 43. ${c}domq-sha256${r} [text] [--avalanche] [--self]
+     5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung
+     Beispiel: ${y}domq-sha256 mysamplename.de --avalanche${r}
+"
   echo "======================================================================"
-  printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr).${r}\n"
+  printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support ·\n   Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden\n   (Nutzung auf eigene Gefahr).${r}\n"
 }
 
 # 8. Deutscher Kunstwort-, Buchstabieralphabet- & Markennamen-Generator
@@ -4622,8 +4661,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-de:DENIC .de Schnell-Check'
         'domq-bdio:Marken-Entwurf / Brand Draft I/O (SVG & HTML-Vorschau offline)'
         'domq-card:Visitenkarte 85x55 mm (--theme dark|light|minimal|gold, --vcard, --sheet, --png, --pdf)'
-        'domq-aimg:KI-Konzeptbild & Marken-Visual erzeugen'
-        'domq-qr:Unicode Terminal-QR-Code für Domains & URLs'
+          'domq-qr:Unicode Terminal-QR-Code für Domains & URLs'
         'domq-score:0-100 Marken- & Domain-Readiness-Score'
         'domq-trace:DNS-, Redirect- & TLS-Auflösungspfad verfolgen'
         'domq-expose:Full-Service-Exposé (HTML & PDF + QR, max. 3 Domains)'
@@ -4640,6 +4678,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-social:Social-Media-Handle-Check (7 Plattformen)'
         'domq-ssl:SSL/TLS-Zertifikat & HTTP-Redirect-Inspektor'
         'domq-typo:Typosquatting- & Phishing-Schutz-Check'
+      'domq-wayback:Wayback-Machine-Archivhistorie prüfen (--demo)'
         'domq-whois:Klassischer Port-43 WHOIS-Lookup'
       )
       g_gen=(
@@ -4654,8 +4693,10 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-fav:Favoriten verwalten & überwachen'
       )
       g_sys=(
-        'domq-help:Alle 43 Befehle & Beispiele anzeigen'
+        'domq-audit:Website-, SEO-, JSON-LD- & Security-Audit (--demo)'
+      'domq-help:Alle 47 Befehle & Beispiele anzeigen'
         'domq-history:Verlauf & gefundene freie Domains (--free)'
+      'domq-init:15-Sekunden-First-Run-Assistent (config.env)'
       'domq-mcp:MCP JSON-RPC 2.0 stdio-Server für lokale KI-Agenten (--config)'
         'domq-release:Neues Release bauen & auf GitHub/NAS pushen'
         'domq-rollback:Auf frühere Version zurücksetzen'
@@ -4664,18 +4705,20 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq:Interaktives 4-Punkte-Schnellstart-Menü oder Direkt-Check'
         'domq-init:15-Sekunden-First-Run-Assistent (config.env)'
         'domq-top:Kompaktes 5-Sekunden-Cheat-Sheet (Top-7-Befehle)'
-        'domq-ui:Interaktives 2-Ebenen-Menü starten'
+        'domq-top:Kompaktes 5-Sekunden-Cheat-Sheet (Top-7-Befehle)'
+      'domq-ui:Interaktives 2-Ebenen-Menü starten'
         'domq-uninstall:Toolkit deinstallieren'
         'domq-update:Auf neueste Version aktualisieren'
         'domq-version:Installierte Version anzeigen'
-        'domq-relax:ANSI-Blockgrafik-Screensaver, TLD-Catcher & Block-Puzzle'
+        'domq-lab:Interaktive DNS/RDAP- & Regex-Spielwiese'
+      'domq-relax:ANSI-Blockgrafik-Screensaver, TLD-Catcher & Block-Puzzle'
         'domq-sha256:5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung'
       )
-      _describe -t domq-1-check '🌐 Domain-Checks (11)' g_check
-      _describe -t domq-2-sec   '🛡️  Analyse & Sicherheit (12)' g_sec
+      _describe -t domq-1-check '🌐 Domain-Checks (12)' g_check
+      _describe -t domq-2-sec   '🛡️  Analyse & Sicherheit (10)' g_sec
       _describe -t domq-3-gen   '🧬 Generator & Serien (3)' g_gen
       _describe -t domq-4-watch '👁️  Watchlist & Automation (4)' g_watch
-      _describe -t domq-5-sys   '⚙️  Verwaltung & System (16)' g_sys
+      _describe -t domq-5-sys   '⚙️  Verwaltung & System (18)' g_sys
       return 0
     fi
     _command_names -e
@@ -4698,7 +4741,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
   autoload -Uz add-zsh-hook 2>/dev/null && add-zsh-hook precmd _domq_register_zsh_comp 2>/dev/null || true
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_show_groups() {
-    printf "\n\033[36m── 🌐 Domain-Checks (11) ──\033[0m\n"
+    printf "\n\033[36m── 🌐 Domain-Checks (12) ──\033[0m\n"
     printf "  domq-all      domq-bdio     domq-check    domq-de       domq-expose   domq-file     domq-market   domq-matrix   domq-qr       domq-set\n"
     printf "\033[36m── 🛡️  Analyse & Sicherheit (12) ──\033[0m\n"
     printf "  domq-dns      domq-dpma     domq-info     domq-price    domq-social   domq-ssl      domq-trace    domq-typo     domq-whois\n"

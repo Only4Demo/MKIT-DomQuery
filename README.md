@@ -190,10 +190,10 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 | **37** | **`domq-stats`** `[--export\|--reset]` | Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
 | **38** | **`domq-mcp`** `[--serve\|--config\|--list-tools\|--self-test]` | Model Context Protocol (MCP) JSON-RPC 2.0 `stdio`-Server für lokale KI-Agenten (Claude, Cursor, Gemini CLI) | `domq-mcp --config` |
 | **39** | **`domq-test`** `[basisname\|--live [befehl1 ...\|--all]\|--log]` | Führt den automatischen Selbsttest & Live-Tests über alle 47 öffentlichen Befehle aus | `domq-test mysamplename` |
-| **39** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 47 öffentlichen Befehle in 5 Kategorien) | `domq-ui` |
-| **40** | **`domq-uninstall`** `[-Purge\|--purge]` | Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
-| **41** | **`domq-update`** `[/pfad\|--github\|-Github]` | Aktualisiert das Toolkit vom NAS/lokalen Ordner oder GitHub (inkl. SHA256-Check) | `domq-update` |
-| **42** | **`domq-version`** | Zeigt die installierte Toolkit-Version an | `domq-version` |
+| **40** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 47 öffentlichen Befehle in 5 Kategorien) | `domq-ui` |
+| **41** | **`domq-uninstall`** `[-Purge\|--purge]` | Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
+| **42** | **`domq-update`** `[/pfad\|--github\|-Github]` | Aktualisiert das Toolkit vom NAS/lokalen Ordner oder GitHub (inkl. SHA256-Check) | `domq-update` |
+| **43** | **`domq-version`** | Zeigt die installierte Toolkit-Version an | `domq-version` |
 
 ### ⚡ Globale Flags, RDAP-Cache & Fortschrittsanzeige (`--cache` / `--compact` / `--live` / `--belegt` / `--nolog`)
 

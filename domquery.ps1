@@ -9,7 +9,7 @@
 # ------------------------------------------------------------------------------
 # RECHTLICHE HINWEISE, DATENSCHUTZ & EU AI ACT (ART. 50):
 #   AI GENERATED – Unter Einsatz Künstlicher Intelligenz erstellt/gepflegt.
-#   Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr). Zero-Tracking (rein lokale Ausführung).
+#   Verwende Code mit Vorsicht. Kein Support ·\n   Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden\n   (Nutzung auf eigene Gefahr). Zero-Tracking (rein lokale Ausführung).
 #   Prüft ausschließlich technische Verfügbarkeit über öffentliche RDAP-,
 #   WHOIS- und DNS-Schnittstellen ohne Gewähr. Keine Marken- oder Rechtsberatung
 #   (vor Registrierung stets DPMA, EUIPO, WIPO & Handelsregister prüfen).
@@ -1361,6 +1361,9 @@ function Invoke-domqhelpCore {
     Write-Host (" 24. ") -NoNewline; Write-Host "domq-fav" -ForegroundColor Cyan -NoNewline; Write-Host " <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]"
     Write-Host "     Beispiel: domq-fav add wunschname.de && domq-fav check" -ForegroundColor Yellow
     Write-Host "`n⚙️  -> Verwaltung & System (12)" -ForegroundColor Magenta
+    Write-Host (" 24a. ") -NoNewline; Write-Host "domq-audit" -ForegroundColor Cyan -NoNewline; Write-Host " <domain|url> [-Detail|-Compact|-Demo|-Json]"
+    Write-Host (" 24b. ") -NoNewline; Write-Host "domq-init" -ForegroundColor Cyan -NoNewline; Write-Host " [-Defaults|-Show|-Reset]"
+    Write-Host (" 24c. ") -NoNewline; Write-Host "domq-lab" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host (" 25. ") -NoNewline; Write-Host "domq-help" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-help" -ForegroundColor Yellow
     Write-Host (" 26. ") -NoNewline; Write-Host "domq-history" -ForegroundColor Cyan -NoNewline; Write-Host " [suchbegriff|--free|--open]"
@@ -1389,7 +1392,7 @@ function Invoke-domqhelpCore {
     Write-Host "     5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung"
     Write-Host "     Beispiel: domq-sha256 mysamplename.de -Avalanche" -ForegroundColor Yellow
     Write-Host "======================================================================" -ForegroundColor DarkGray
-    Write-Host "⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr)." -ForegroundColor DarkGray
+    Write-Host "⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support ·\n   Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden\n   (Nutzung auf eigene Gefahr)." -ForegroundColor DarkGray
 }
 
 # 8. Deutscher Kunstwort-, Buchstabieralphabet- & Markennamen-Generator
@@ -2515,6 +2518,9 @@ function domq-help {
     Write-Host "⚙️  -> Verwaltung & System (13)" -ForegroundColor Cyan
     Write-Host " 29. domq-cache [-Clear]" -ForegroundColor White
     Write-Host "     Beispiel: domq-cache -Clear" -ForegroundColor DarkGray
+    Write-Host " 29a. domq-audit <domain|url> [-Detail|-Compact|-Demo|-Json]" -ForegroundColor White
+    Write-Host " 29b. domq-init [-Defaults|-Show|-Reset]" -ForegroundColor White
+    Write-Host " 29c. domq-lab" -ForegroundColor White
     Write-Host " 30. domq-help" -ForegroundColor White
     Write-Host "     Beispiel: domq-help" -ForegroundColor DarkGray
     Write-Host " 31. domq-history [suchbegriff|-Free|-Open]" -ForegroundColor White
@@ -2544,7 +2550,7 @@ function domq-help {
     Write-Host " 41. domq-version" -ForegroundColor White
     Write-Host "     Beispiel: domq-version" -ForegroundColor DarkGray
     Write-Host "======================================================================" -ForegroundColor DarkGray
-    Write-Host "⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support · Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden (Nutzung auf eigene Gefahr)." -ForegroundColor Yellow
+    Write-Host "⚠️  AI GENERATED – Verwende Code mit Vorsicht. Kein Support ·\n   Bereitstellung 'AS IS' ohne Gewährleistung oder Haftung für Systemschäden\n   (Nutzung auf eigene Gefahr)." -ForegroundColor Yellow
     Show-DomQFooter
 }
 function domq-check {
@@ -2579,7 +2585,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq,domq-init,domq-top,domq-all,domq-audit,domq-bdio,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-lab,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq,domq-init,domq-top,domq-all,domq-audit,domq-bdio,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-mcp,domq-price,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-lab,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   $c = "$cmd"; if ($c -notmatch '^domq-') { $c = "domq-$c" }
   $opts = @('-Help','--help')
@@ -2944,7 +2950,8 @@ $script:DomQMeta = @{
     "domq-expire"    = "[👁️ Watchlist & Automation] Domain-Ablauf-Radar (Watchlist <= 60 Tage)"
     "domq-export"    = "[👁️ Watchlist & Automation] Pitch-Report exportieren (HTML/PDF/CSV/JSON/MD)"
     "domq-fav"       = "[👁️ Watchlist & Automation] Favoriten verwalten & überwachen"
-    "domq-help"      = "[⚙️ Verwaltung & System] Alle 43 Befehle & Beispiele anzeigen"
+    "domq-help"      = "[⚙️ Verwaltung & System] Alle 47 Befehle & Beispiele anzeigen"
+    "domq-mcp"       = "[⚙️ Verwaltung & System] MCP JSON-RPC 2.0 stdio-Server für lokale KI-Agenten"
     "domq-history"   = "[⚙️ Verwaltung & System] Verlauf & gefundene freie Domains (-Free)"
     "domq-release"   = "[⚙️ Verwaltung & System] Hinweis zu macOS-Release-Automatisierung"
     "domq-rollback"  = "[⚙️ Verwaltung & System] Auf frühere Version zurücksetzen"
