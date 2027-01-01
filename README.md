@@ -2,7 +2,7 @@
 
 # 🌐 MKIT-DomQuery
 
-> **🚀 Sofort im Browser testen (ohne Installation):** **[live.domquery.de](https://live.domquery.de)** · Hybrid Web-Cockpit & Web-Terminal (44/44 Befehle)
+> **🚀 Sofort im Browser testen (ohne Installation):** **[live.domquery.de](https://live.domquery.de)** · Hybrid Web-Cockpit & Web-Terminal (46/46 Befehle)
  (`DomQuery.de`)
 
 > **🤖 Transparenzhinweis gemäß EU AI Act (Verordnung (EU) 2024/1689, Art. 50):**  
@@ -104,10 +104,10 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 
 ![MKIT-DomQuery 8-Phasen End-to-End Lifecycle (AI GENERATED)](./assets/domq-lifecycle.svg)
 
-## 🛠 Befehlsübersicht nach Kategorien (44 Befehle)
+## 🛠 Befehlsübersicht nach Kategorien (45 öffentliche Befehle + 1 geheim)
 
 > **Schnellnavigation:**  
-> [🌐 Domain-Checks (11)](#kat-checks) · [🛡️ Analyse & Sicherheit (12)](#kat-analyse) · [🧬 Generator & Serien (3)](#kat-generator) · [👁️ Watchlist & Automation (4)](#kat-watchlist) · [⚙️ Verwaltung & System (13)](#kat-system)
+> [🌐 Domain-Checks (11)](#kat-checks) · [🛡️ Analyse & Sicherheit (12)](#kat-analyse) · [🧬 Generator & Serien (3)](#kat-generator) · [👁️ Watchlist & Automation (4)](#kat-watchlist) · [⚙️ Verwaltung & System (15)](#kat-system)
 
 ---
 
@@ -173,10 +173,12 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 ---
 
 <a id="kat-system"></a>
-### ⚙️ Verwaltung & System (13)
+### ⚙️ Verwaltung & System (15)
 
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
+| **0a** | **`domq`** `[wunschname\|1-4]` | Interaktives 4-Punkte-Schnellstart-Menü oder Direkt-Check | `domq` |
+| **0b** | **`domq-top`** | Kompaktes 5-Sekunden-Cheat-Sheet der Top-7-Alltagsbefehle | `domq-top` |
 | **30** | **`domq-audit`** `<domain\|url> [--detail\|--compact\|--demo\|--json]` | Phase-8 Website-, Auffindbarkeits- (robots/sitemap/llms.txt/sameAs), JSON-LD-, A11y- & Security-Audit | `domq-audit domquery.de --compact` |
 | **31** | **`domq-help`** | Zeigt die farbige Befehlsübersicht im Terminal | `domq-help` |
 | **32** | **`domq-history`** `[suchbegriff\|--free\|--open]` | Durchsucht & filtert lokale Prüfverläufe nach freien Domains oder öffnet den Ordner | `domq-history --free` |
@@ -185,8 +187,8 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 | **35** | **`domq-rollback`** `[version]` | Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v4.41.6` |
 | **36** | **`domq-sha256`** `[text] [--avalanche] [--file <pfad>] [--self]` | Demonstriert den SHA-256-Algorithmus (5 Phasen & Avalanche-Effekt) & prüft Toolkit-Integrität | `domq-sha256 mysamplename.de --avalanche` |
 | **37** | **`domq-stats`** `[--export\|--reset]` | Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
-| **38** | **`domq-test`** `[basisname\|--live [befehl1 ...\|--all]\|--log]` | Führt den automatischen Selbsttest & Live-Tests über alle 44 Befehle aus | `domq-test mysamplename` |
-| **39** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 44 Befehle in 5 Kategorien) | `domq-ui` |
+| **38** | **`domq-test`** `[basisname\|--live [befehl1 ...\|--all]\|--log]` | Führt den automatischen Selbsttest & Live-Tests über alle 45 öffentlichen Befehle aus | `domq-test mysamplename` |
+| **39** | **`domq-ui`** | Interaktives 2-Ebenen-Terminal-Menü (9 Kombi-Workflows & alle 45 öffentlichen Befehle in 5 Kategorien) | `domq-ui` |
 | **40** | **`domq-uninstall`** `[-Purge\|--purge]` | Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
 | **41** | **`domq-update`** `[/pfad\|--github\|-Github]` | Aktualisiert das Toolkit vom NAS/lokalen Ordner oder GitHub (inkl. SHA256-Check) | `domq-update` |
 | **42** | **`domq-version`** | Zeigt die installierte Toolkit-Version an | `domq-version` |
@@ -198,7 +200,7 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 - **`--live`:** Erzwingt die Live-Statuszeile auch in nicht-interaktiven Umgebungen oder bei umgeleiteter Ausgabe.
 - **`--belegt` / `-Belegt`:** Blendet `BELEGT`-Meldungen in der Protokolldatei aus (im Terminal bleiben alle Meldungen sichtbar).
 - **`--nolog` / `-NoLog`:** Deaktiviert die automatische Datei-Protokollierung unter `~/_/DomQuery/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log`.
-- **Tab-Completion:** `domq-` + `Tab` gruppiert alle 44 Befehle übersichtlich nach den 5 Kategorien.
+- **Tab-Completion:** `domq-` + `Tab` gruppiert alle 45 öffentlichen Befehle übersichtlich nach den 5 Kategorien.
 
 
 ## 🌐 Web-Edition (`live.domquery.de`) vs. Terminal-CLI
@@ -244,4 +246,4 @@ Vom klassischen Pixel-Favicon (`favicon.ico`) über das erste Vektor-Signet (`fa
 
 **♿ Barrierefreiheit & Inklusion (A11y):** Entwickelt mit Fokus auf zugängliche Bedienung für Menschen mit Seheinschränkungen oder motorischen Handicaps – vollständige Tastatur-Navigation ohne Mauszwang (`Tab`, `↑`/`↓`), Screenreader-taugliche Klartext- & `--json`-Ausgaben, Unterstützung des [`NO_COLOR`](https://no-color.org)-Standards sowie kontraststarke Farbschemata.
 
-> **⌨️ Durchdachte Bedienbarkeit (CLI & Web-Showcase):** Im Terminal stehen Tab-Completion, interaktive Auswahlmenüs (`domq-ui`) sowie einheitliche Flags (`--help`, `--compact`, `--detail`, `--json`, `--cache`, `--nolog`) bereit. Im Web-Showcase (`demo-domq.html`) lassen sich alle 44 Befehle bequem per Suchfilter, Kategorie-Tabs sowie direkt mit den **Pfeiltasten (`↑` / `↓`)** durchblättern.
+> **⌨️ Durchdachte Bedienbarkeit (CLI & Web-Showcase):** Im Terminal stehen Tab-Completion, interaktive Auswahlmenüs (`domq-ui`) sowie einheitliche Flags (`--help`, `--compact`, `--detail`, `--json`, `--cache`, `--nolog`) bereit. Im Web-Showcase (`demo-domq.html`) lassen sich alle 45 öffentlichen Befehle bequem per Suchfilter, Kategorie-Tabs sowie direkt mit den **Pfeiltasten (`↑` / `↓`)** durchblättern.

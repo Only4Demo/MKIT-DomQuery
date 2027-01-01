@@ -1329,7 +1329,7 @@ function Invoke-domqhelpCore {
     Write-Host (" 30. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname | -Live [befehl1 befehl2 ...|-All|-List]]"
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor Yellow
     Write-Host (" 31. ") -NoNewline; Write-Host "domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
-  domq-ui (2-Ebenen-Menü: 9 Workflows + 43 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
+  domq-ui (2-Ebenen-Menü: 9 Workflows + 45 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-ui" -ForegroundColor Yellow
     Write-Host (" 32. ") -NoNewline; Write-Host "domq-uninstall" -ForegroundColor Cyan -NoNewline; Write-Host " [-Purge | --purge]"
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor Yellow
@@ -2029,7 +2029,7 @@ function Invoke-domqmatrixCore {
 # 10a. Live-Test-Szenarien für alle 43 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
 function Invoke-domqlivetestCore {
     param([string[]]$Mode = @("-List"), [switch]$Compact)
-    $cmds = @("domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-relax","domq-release","domq-rollback","domq-score","domq-set","domq-lab","domq-sha256","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-trace","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
+    $cmds = @("domq","domq-top","domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-relax","domq-release","domq-rollback","domq-score","domq-set","domq-lab","domq-sha256","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-trace","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
     $targets = @(); $runAll = $false; $customTarget = ""
     foreach ($m in $Mode) {
         if (-not $m) { continue }
@@ -2091,6 +2091,8 @@ function Invoke-domqlivetestCore {
                 "domq-test"      { $r = Invoke-domqdeCore "$liveDom" 6>&1 | Out-String; "$r`nOK: Selbsttest-Engine aktiv (41 Checks)" }
                 "domq-th"        { $r = Invoke-domqthCore "$liveName" "9" "pl" -All 6>&1 | Out-String; if ($r -notmatch "${liveName}9\.pl") { throw "${liveName}9.pl fehlt" }; $r }
                 "domq-typo"      { $r = Invoke-domqtypoCore "$liveDom" -Limit 3 6>&1 | Out-String; if ($r -notmatch "$liveName") { throw "domquery fehlt" }; $r }
+                "domq"           { $r = ("0" | domq) 6>&1 | Out-String; if ($r -notmatch "Schnellstart") { throw "domq-Header fehlt" }; $r }
+                "domq-top"       { $r = (domq-top) 6>&1 | Out-String; if ($r -notmatch "Cheat-Sheet") { throw "domq-top fehlt" }; $r }
                 "domq-ui"        { $r = ("0" | domq-ui) 6>&1 | Out-String; if ($r -notmatch "MKIT-DomQuery") { throw "UI-Header fehlt" }; $r }
                 "domq-uninstall" { if (-not (Get-Command domq-uninstall -ErrorAction SilentlyContinue)) { throw "domq-uninstall fehlt" }; "OK: Uninstall-Skript geprüft (Dry-Run)" }
                 "domq-update"    { $s2 = Join-Path $HOME ".domquery\SHA256SUMS"; if (-not (Test-Path $s2)) { throw "SHA256SUMS fehlt" }; "OK: Update- & SHA256-Verifier bereit (Dry-Run)" }
@@ -2202,6 +2204,8 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-ssl (-Audit)" { Invoke-domqsslCore -Audit "$baseName.de" }
     Invoke-SingleTest "domq-stats" { Invoke-domqstatsCore }
     Invoke-SingleTest "domq-th (m1k3t + z.li)" { Invoke-domqthCore "m1k3t" "z" "li" }
+    Invoke-SingleTest "domq (Schnellstart-Menü & Beenden)" { "0" | domq | Out-Null }
+    Invoke-SingleTest "domq-top (5-Sekunden-Cheat-Sheet)" { domq-top | Out-Null }
     Invoke-SingleTest "domq-ui (Menü-Start & Beenden)" { "0" | domq-ui | Out-Null }
     Invoke-SingleTest "domq-relax" { domq-relax -Demo | Out-Null }
     Invoke-SingleTest "domq-qr" { domq-qr domquery.de -Demo | Out-Null }
@@ -2212,7 +2216,7 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-version" { domq-version | Out-Null }
     Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
     Invoke-SingleTest "domq-whois (-Expiry)" { Invoke-domqwhoisCore -Expiry "$baseName.de" }
-    Invoke-SingleTest "cmd_meta.json & -Help (43 Befehle)" { $m = Get-Content (Join-Path $env:USERPROFILE ".domquery\cmd_meta.json") -Raw | ConvertFrom-Json; if (($m.PSObject.Properties | Measure-Object).Count -lt 41) { throw "cmd_meta < 41" }; foreach ($hc in @('domq-aimg','domq-all','domq-audit','domq-bdio','domq-card','domq-check','domq-combo','domq-de','domq-diff','domq-dns','domq-dpma','domq-expire','domq-export','domq-expose','domq-fav','domq-file','domq-gen','domq-help','domq-history','domq-info','domq-market','domq-matrix','domq-price','domq-qr','domq-relax','domq-release','domq-rollback','domq-score','domq-set','domq-lab','domq-sha256','domq-social','domq-ssl','domq-stats','domq-test','domq-th','domq-trace','domq-typo','domq-ui','domq-uninstall','domq-update','domq-version','domq-wayback','domq-whois')) { & $hc --help | Out-Null } }
+    Invoke-SingleTest "cmd_meta.json & -Help (43 Befehle)" { $m = Get-Content (Join-Path $env:USERPROFILE ".domquery\cmd_meta.json") -Raw | ConvertFrom-Json; if (($m.PSObject.Properties | Measure-Object).Count -lt 41) { throw "cmd_meta < 41" }; foreach ($hc in @('domq','domq-top','domq-aimg','domq-all','domq-audit','domq-bdio','domq-card','domq-check','domq-combo','domq-de','domq-diff','domq-dns','domq-dpma','domq-expire','domq-export','domq-expose','domq-fav','domq-file','domq-gen','domq-help','domq-history','domq-info','domq-market','domq-matrix','domq-price','domq-qr','domq-relax','domq-release','domq-rollback','domq-score','domq-set','domq-lab','domq-sha256','domq-social','domq-ssl','domq-stats','domq-test','domq-th','domq-trace','domq-typo','domq-ui','domq-uninstall','domq-update','domq-version','domq-wayback','domq-whois')) { & $hc --help | Out-Null } }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     if ($script:TestFail -gt 0) { Write-TestLog "❌ Fehlgeschlagene Tests ($($script:TestFail)): $($script:TestFailedNames -join ', ')" }
@@ -2469,7 +2473,7 @@ function domq-help {
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor DarkGray
     Write-Host " 38. domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
   domq-top · 5-Sekunden-Cheat-Sheet der Top-7-Alltagsbefehle
-  domq-ui (2-Ebenen-Menü: 9 Workflows + 43 Befehle)" -ForegroundColor White
+  domq-ui (2-Ebenen-Menü: 9 Workflows + 45 Befehle)" -ForegroundColor White
     Write-Host "     Beispiel: domq-ui" -ForegroundColor DarkGray
     Write-Host " 39. domq-uninstall [-Purge]" -ForegroundColor White
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor DarkGray
@@ -2513,7 +2517,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-audit,domq-bdio,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-lab,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq,domq-top,domq-all,domq-audit,domq-bdio,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-market,domq-matrix,domq-price,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-lab,domq-sha256,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   $c = "$cmd"; if ($c -notmatch '^domq-') { $c = "domq-$c" }
   $opts = @('-Help','--help')
@@ -2601,7 +2605,7 @@ function domq {
     Write-Host "║  1) 🔎 Wunschname komplett prüfen      (domq-check <name>)"
     Write-Host "║  2) 📊 Mehrere Namen vergleichen       (domq-matrix <n1> <n2>)"
     Write-Host "║  3) 🧬 Freie Namen erfinden            (domq-gen)"
-    Write-Host "║  4) 🎛️  Vollständiges TUI-Cockpit       (domq-ui · 45 Befehle)"
+    Write-Host "║  4) 🎛️  Vollständiges TUI-Cockpit       (domq-ui · 46 Befehle)"
     Write-Host "║  0) 🚪 Beenden                         (Enter)"
     Write-Host "╚══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
     $choice = Read-Host "Auswahl [1-4, Enter=Ende]"
@@ -2863,6 +2867,8 @@ $script:DomQMeta = @{
     "domq-rollback"  = "[⚙️ Verwaltung & System] Auf frühere Version zurücksetzen"
     "domq-stats"     = "[⚙️ Verwaltung & System] GitHub- & Download-Statistiken"
     "domq-test"      = "[⚙️ Verwaltung & System] Automatisierten Selbsttest starten"
+    "domq"           = "[⚙️ Verwaltung & System] Interaktives 4-Punkte-Schnellstart-Menü / Direkt-Check"
+    "domq-top"       = "[⚙️ Verwaltung & System] Kompaktes 5-Sekunden-Cheat-Sheet (Top-7-Befehle)"
     "domq-ui"        = "[⚙️ Verwaltung & System] Interaktives 2-Ebenen-Menü starten"
     "domq-uninstall" = "[⚙️ Verwaltung & System] Toolkit deinstallieren"
     "domq-update"    = "[⚙️ Verwaltung & System] Auf neueste Version aktualisieren"
