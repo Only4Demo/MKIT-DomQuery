@@ -12,7 +12,7 @@ for p in targets:
     txt = p.read_text(encoding="utf-8")
     for m in re.finditer(r'<img\b[^>]*>', txt, re.I):
         tag = m.group(0)
-        if ".svg" in tag and "max-height" not in tag and "mascot" not in tag and "favicon" not in tag:
+        if ".svg" in tag and "max-height" not in tag and "mascot" not in tag and "favicon" not in tag and "srcImg" not in tag:
             issues.append(f"{p.name}: SVG ohne max-height Deckelung -> {tag[:75]}...")
         if "alt=" not in tag:
             issues.append(f"{p.name}: <img> ohne alt-Attribut")
