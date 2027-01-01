@@ -496,5 +496,16 @@
       "--reset",
       "--help"
     ]
+  ],
+  "domq-mcp": [
+    "domq-mcp [--serve|--config|--list-tools|--self-test]",
+    "MCP-Server-Wrapper (JSON-RPC 2.0 stdio) für lokale KI-Agenten (Claude, Cursor, Gemini CLI)",
+    [
+      "--serve",
+      "--config",
+      "--list-tools",
+      "--self-test",
+      "--help"
+    ]
   ]
 }

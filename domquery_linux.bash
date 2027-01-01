@@ -1343,6 +1343,20 @@ domq-lab() {
 "
 }
 
+
+_domq_mcp_core() {
+  local mode="--serve"
+  case "${1:-}" in
+    --help|-h) _domq_show_cmd_help "domq-mcp"; return 0 ;;
+    --config|--list-tools|--self-test|--serve) mode="$1" ;;
+  esac
+  command -v python3 >/dev/null 2>&1 || { printf "❌ domq-mcp benötigt python3.\n" >&2; return 1; }
+  local srv="$HOME/.domquery/mcp_server.py"; [[ -f "$srv" ]] || srv="./mcp_server.py"
+  python3 "$srv" "$mode"
+}
+domq-mcp() { _domq_run _domq_mcp_core "$@"; }
+alias dqmcp='domq-mcp'
+
 domq-sha256() {
   for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-sha256"; return 0; }; done
   local input="mysamplename.de" fast=0 avalanche=0 check_self=0 file_path=""
@@ -2139,7 +2153,7 @@ _domq_help_core() {
   printf " 30. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
   printf " 31. ${c}domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
   domq-top · 5-Sekunden-Cheat-Sheet der Top-7-Alltagsbefehle
-  domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 46 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 46 Befehle nach 5 Kategorien gruppiert an.\n"
+  domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 47 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 47 Befehle nach 5 Kategorien gruppiert an.\n"
   printf " 32. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
   printf " 33. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
   printf " 34. ${c}domq-version${r}\n     Beispiel: ${y}domq-version${r}\n"
@@ -3518,9 +3532,9 @@ _domq_live_test_core() {
   local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
   local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
-  local cmds=(domq domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-init domq-lab domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-top domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  local cmds=(domq domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-init domq-lab domq-market domq-matrix domq-mcp domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-top domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--help" || "$1" == "-h" || "$1" == "--list" || "$1" == "list" ]]; then
-    echo "🎬 Verfügbare Live-Test-Szenarien (46 Befehle):"
+    echo "🎬 Verfügbare Live-Test-Szenarien (47 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
     printf "   • %s
 " "${cmds[@]}"
@@ -3713,7 +3727,7 @@ local outdir="$HOME/_/DomQuery"
   local ok=0 fail=0 failed_tests=()
 
   local _test_had_mon=0; [[ "$-" == *m* ]] && { _test_had_mon=1; set +m 2>/dev/null || true; }
-  local _t_idx=0 _t_total=55 _t_summary=()
+  local _t_idx=0 _t_total=56 _t_summary=()
   _run_t() {
     local label="$1"; shift
     ((_t_idx++))
@@ -3757,6 +3771,8 @@ local outdir="$HOME/_/DomQuery"
     fi
   }
 
+  _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' || return 1; local _hc; for _hc in domq domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-mcp domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do "$_hc" --help >/dev/null 2>&1 || return 1; done; }
+  _domq_t_cache() { ( unset _DOMQ_NESTED; _domq_run _domq_de_core "denic.de" --cache --nolog >/dev/null 2>&1 || true; local _co; _co=$(_domq_run _domq_de_core "denic.de" --cache --nolog 2>&1 || true); [[ "$_co" == *"RDAP-Cache: 1 Treffer"* ]] ); }
   _run_t "cmd_meta.json & --help (47 Befehle)" _domq_t_meta
   _run_t "domq (Schnellstart-Menü & Beenden)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq >/dev/null'
   _run_t "domq-all (${base_name}.pl & mike.ag)" _domq_all_core ${base_name}.pl mike.ag
@@ -3776,7 +3792,6 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-dns (${base_name}.de)" _domq_dns_core ${base_name}.de
   _run_t "domq-dns (--audit)" _domq_dns_core ${base_name}.de
   _domq_t_cache_status() { local _cs; _cs=$(_domq_rdap_cache_status text 2>&1); [[ "$_cs" == *"RDAP-Cache-Status:"* ]]; }
-  _domq_t_cache() { ( unset _DOMQ_NESTED; _domq_run _domq_de_core "denic.de" --cache --nolog >/dev/null 2>&1 || true; local _co; _co=$(_domq_run _domq_de_core "denic.de" --cache --nolog 2>&1 || true); [[ "$_co" == *"RDAP-Cache: 1 Treffer"* ]] ); }
   _run_t "domq-dpma (mysamplename)" _domq_dpma_core mysamplename
   _run_t "domq-export (html, md & pdf)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" >/dev/null 2>&1 || true; out=$(domq-export html domq-de "${1:-mysamplename}.de" </dev/null 2>&1); f=$(printf "%s\n" "$out" | awk "/gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
   _run_t "domq-export (pdf)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" >/dev/null 2>&1 || true; out=$(domq-export pdf domq-de "${1:-mysamplename}.de" </dev/null 2>&1); f=$(printf "%s\n" "$out" | awk "/gespeichert/{print \$NF}"); [ -s "$f" ] && rm -f "$f"' _ "${base_name}"
@@ -3792,6 +3807,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-history" _domq_history_core 5
   _run_t "domq-init (--defaults & --show)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; bkp=$(mktemp); cp -f "$HOME/.domquery/config.env" "$bkp" 2>/dev/null || true; domq-init --defaults >/dev/null && domq-init --show >/dev/null; rc=$?; [ -s "$bkp" ] && mv -f "$bkp" "$HOME/.domquery/config.env" || rm -f "$bkp" "$HOME/.domquery/config.env"; exit $rc'
   _run_t "domq-info (${base_name}.de)" _domq_info_core ${base_name}.de
+  _domq_t_mcp() { [[ "$(_domq_mcp_core --self-test 2>&1)" == *"\"status\": \"ok\""* ]]; }; _run_t "domq-mcp (--self-test)" _domq_t_mcp
   _run_t "domq-market (${base_name}.de)" _domq_market_core ${base_name}.de
   _run_t "domq-matrix (${base_name} & demo)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de,com
   _run_t "domq-matrix (--dach vertikale TLDs)" bash -c "source \"$HOME/.domquery/domquery_linux.bash\" 2>/dev/null || true; out=\$(_domq_matrix_core --dach ${base_name} m1k3domqdemo99 2>&1); [[ \"\$out\" == *\"TLD\"* && \"\$out\" == *\"Paket/1.J.\"* ]]"
@@ -3814,7 +3830,6 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
   _run_t "domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de
-  _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' || return 1; local _hc; for _hc in domq domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do "$_hc" --help >/dev/null 2>&1 || return 1; done; }
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
 
   echo "" | tee -a "$testlog"
@@ -4652,7 +4667,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       zstyle ':completion:*:*:domq-*:*' group-name ''
       zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
       compdef _domq_zsh_commands -command- 2>/dev/null || true
-      compdef _domq_zsh_args domq domq-init domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null || true
+      compdef _domq_zsh_args domq domq-init domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-mcp domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null || true
     fi
   }
   _domq_register_zsh_comp
@@ -4673,7 +4688,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_cmd_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     if [[ "$cur" == domq-* ]]; then
-      local -a matches=($(compgen -W "domq domq-init domq-top domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
+      local -a matches=($(compgen -W "domq domq-init domq-top domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-mcp domq-price domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
       if (( ${#matches[@]} > 1 )); then
         _domq_bash_show_groups
         COMPREPLY=("${matches[@]}")
@@ -4694,7 +4709,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --watch --word --icao --real --check --github --purge" -- "$cur"))
   }
   complete -I -F _domq_bash_cmd_complete 2>/dev/null || true
-  complete -F _domq_bash_complete domq domq-init domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq domq-init domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-mcp domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null
 fi
 
 # ------------------------------------------------------------------------------

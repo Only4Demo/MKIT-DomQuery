@@ -69,7 +69,7 @@ $Profiles = @(
     (Join-Path $Docs "PowerShell\Microsoft.PowerShell_profile.ps1")
 ) | Select-Object -Unique
 
-$ActivePs1 = Join-Path $TargetDir "domquery.ps1"
+$ActivePs1 = Join-Path $TargetDir "domquery.ps1", "mcp_server.py"
 $Block = "`r`n# >>> DOMCHECK TOOLKIT >>>`r`nif (Test-Path `"$ActivePs1`") { . `"$ActivePs1`" }`r`n# <<< DOMCHECK TOOLKIT <<<"
 
 foreach ($prof in $Profiles) {

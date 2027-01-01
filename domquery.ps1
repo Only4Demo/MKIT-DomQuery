@@ -1374,7 +1374,7 @@ function Invoke-domqhelpCore {
     Write-Host (" 30. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname | -Live [befehl1 befehl2 ...|-All|-List]]"
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor Yellow
     Write-Host (" 31. ") -NoNewline; Write-Host "domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
-  domq-ui (2-Ebenen-Menü: 9 Workflows + 46 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
+  domq-ui (2-Ebenen-Menü: 9 Workflows + 47 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-ui" -ForegroundColor Yellow
     Write-Host (" 32. ") -NoNewline; Write-Host "domq-uninstall" -ForegroundColor Cyan -NoNewline; Write-Host " [-Purge | --purge]"
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor Yellow
@@ -2086,7 +2086,7 @@ function Invoke-domqlivetestCore {
     }
     if ($runAll -or ($targets.Count -eq 0 -and $customTarget)) { $targets = $cmds }
     if ($targets.Count -eq 0) {
-        Write-Host "🎬 Verfügbare Live-Test-Szenarien (46 Befehle):" -ForegroundColor Cyan
+        Write-Host "🎬 Verfügbare Live-Test-Szenarien (47 Befehle):" -ForegroundColor Cyan
         Write-Host "   Verwendung: domq-test -Live [befehl1 ...] [name|domain.tld]  oder  domq-test -Live -All [name|domain.tld]" -ForegroundColor Yellow
         $cmds | ForEach-Object { Write-Host "   • $_" }
         return
@@ -2244,6 +2244,7 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-init (--defaults & --show)" { $cfg = Join-Path $HOME ".domquery\config.env"; $had = Test-Path $cfg; $bkp = if ($had) { Get-Content $cfg -Raw } else { $null }; try { domq-init -Defaults | Out-Null; domq-init -Show | Out-Null } finally { if ($had) { Set-Content $cfg $bkp -Encoding UTF8 } elseif (Test-Path $cfg) { Remove-Item $cfg -Force } } }
     Invoke-SingleTest "domq-info ($baseName.de)" { Invoke-domqinfoCore "$baseName.de" }
     Invoke-SingleTest "domq-lab","domq-sha256" { domq-sha256 mysamplename.de -Demo -Avalanche | Out-Null }
+    Invoke-SingleTest "domq-mcp (-SelfTest)" { $r = (Invoke-domqmcpCore -SelfTest | Out-String); if ($r -notmatch '"status": "ok"') { throw "MCP SelfTest fehlt" } }
     Invoke-SingleTest "domq-market ($baseName.de)" { Invoke-domqmarketCore "$baseName.de" }
     Invoke-SingleTest "domq-matrix ($baseName & demo)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de,com" }
     Invoke-SingleTest "domq-matrix (-Dach vertikale TLDs)" { $r = Invoke-domqmatrixCore "-Dach" $baseName "m1k3domqdemo99" 6>&1 | Out-String; if ($r -notmatch "TLD" -or $r -notmatch "Paket/1\.J\.") { throw "Vertikale Matrix fehlt" } }
@@ -2520,7 +2521,7 @@ function domq-help {
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor DarkGray
     Write-Host " 38. domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
   domq-top · 5-Sekunden-Cheat-Sheet der Top-7-Alltagsbefehle
-  domq-ui (2-Ebenen-Menü: 9 Workflows + 46 Befehle)" -ForegroundColor White
+  domq-ui (2-Ebenen-Menü: 9 Workflows + 47 Befehle)" -ForegroundColor White
     Write-Host "     Beispiel: domq-ui" -ForegroundColor DarkGray
     Write-Host " 39. domq-uninstall [-Purge]" -ForegroundColor White
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor DarkGray
@@ -3069,3 +3070,6 @@ if (-not [string]::IsNullOrEmpty($env:NO_COLOR)) {
         else { Microsoft.PowerShell.Utility\Write-Host $txt }
     }
 }
+
+function domq-mcp { Invoke-domqmcpCore @args }
+Set-Alias -Name dqmcp -Value domq-mcp -Scope Global
