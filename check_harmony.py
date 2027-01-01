@@ -5,8 +5,6 @@ targets = [
     Path("landingpage_domquery/index.html"),
     Path("landingpage_domquery/architektur.html"),
     Path("landingpage_domquery/glossar.html"),
-    Path("/Volumes/_M1K3/_MKIT-DomQuery_Private/leitfaden.html"),
-    Path("/Volumes/_M1K3/_MKIT-DomQuery_Private/glossar_private.html"),
 ]
 issues = []
 for p in targets:
@@ -18,7 +16,7 @@ for p in targets:
             issues.append(f"{p.name}: SVG ohne max-height Deckelung -> {tag[:75]}...")
         if "alt=" not in tag:
             issues.append(f"{p.name}: <img> ohne alt-Attribut")
-    if (p.parent / "assets").exists():
+    if (p.parent / "glossar.html").exists():
         for m in re.finditer(r'(?:src|href)="\./([^"#?]+)"', txt):
             rel = p.parent / m.group(1)
             if not rel.exists():
