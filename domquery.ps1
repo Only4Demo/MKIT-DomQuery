@@ -465,10 +465,38 @@ function Get-DomCheckOutDir {
 $global:DomQUseCache = $false
 $global:DomQCacheHits = 0
 $global:DomQCacheMisses = 0
+$global:DomQRateLimitRetries = 0
+$global:DomQHostLastCall = @{}
 
 function Clear-DomQCache {
     $cdir = Join-Path $env:USERPROFILE ".domquery\.rdap_cache"
     if (Test-Path $cdir) { Remove-Item (Join-Path $cdir "*") -Force -ErrorAction SilentlyContinue }
+}
+
+function Get-DomQCacheStatus([switch]$AsJson) {
+    $cdir = Join-Path $env:USERPROFILE ".domquery\.rdap_cache"
+    $ttl = 900
+    $valid = 0; $expired = 0; $bytes = 0; $minRem = $null; $maxRem = 0
+    if (Test-Path $cdir) {
+        $now = Get-Date
+        foreach ($f in (Get-ChildItem -Path $cdir -File -ErrorAction SilentlyContinue)) {
+            $bytes += $f.Length
+            $age = ($now - $f.LastWriteTime).TotalSeconds
+            if ($age -ge -5 -and $age -le $ttl) {
+                $valid++
+                $rem = [Math]::Max(0, [int]($ttl - $age))
+                $minRem = if ($null -eq $minRem) { $rem } else { [Math]::Min($minRem, $rem) }
+                $maxRem = [Math]::Max($maxRem, $rem)
+            } else { $expired++ }
+        }
+    }
+    if ($AsJson) {
+        [PSCustomObject]@{ cache_dir=$cdir; ttl_sec=$ttl; valid_entries=$valid; expired_entries=$expired; size_bytes=$bytes; min_remaining_sec=($minRem -as [int]); max_remaining_sec=$maxRem; retries_429=$global:DomQRateLimitRetries } | ConvertTo-Json -Compress
+    } else {
+        $kb = [Math]::Round($bytes / 1024.0, 1)
+        $remTxt = if ($valid -gt 0) { "${minRem}s-${maxRem}s" } else { "-" }
+        Write-Host "📦 RDAP-Cache-Status: $valid aktiv · $expired abgelaufen · $kb KB · Rest-TTL: $remTxt · 429-Retries: $($global:DomQRateLimitRetries) (Max: ${ttl}s)" -ForegroundColor DarkGray
+    }
 }
 
 function Get-HttpStatusCode([string]$Url) {
@@ -488,15 +516,32 @@ function Get-HttpStatusCode([string]$Url) {
             }
         }
     }
-    for ($attempt = 1; $attempt -le 2; $attempt++) {
+    try {
+        $uHost = ([Uri]$Url).Host
+        if ($uHost -and $global:DomQHostLastCall.ContainsKey($uHost)) {
+            $elapsedMs = ((Get-Date) - $global:DomQHostLastCall[$uHost]).TotalMilliseconds
+            if ($elapsedMs -lt 250) { Start-Sleep -Milliseconds ([int](250 - $elapsedMs)) }
+        }
+        if ($uHost) { $global:DomQHostLastCall[$uHost] = Get-Date }
+    } catch {}
+    $baseWait = 1.5; $rng = New-Object System.Random
+    for ($attempt = 1; $attempt -le 4; $attempt++) {
         try {
-            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ "User-Agent"="MKIT-DomQuery/2.5"; "Accept"="application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
+            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ "User-Agent"="MKIT-DomQuery/4.53"; "Accept"="application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
             $resCode = if ($Url -match "denic\.de" -and $resp.Content -match '"free"') { 404 } else { [int]$resp.StatusCode }
             if ($useCache -and $cacheFile -and ($resCode -in @(200,400,404))) { $global:DomQCacheMisses++; Set-Content -Path $cacheFile -Value $resCode -NoNewline }
             return $resCode
         } catch {
             $code = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
-            if ($code -eq 429 -and $attempt -eq 1) { Start-Sleep -Milliseconds 1500; continue }
+            if ($code -eq 429) {
+                $global:DomQRateLimitRetries++
+                if ($attempt -lt 4) {
+                    $jitter = $rng.Next(150, 550)
+                    Start-Sleep -Milliseconds ([int]($baseWait * 1000) + $jitter)
+                    $baseWait = [Math]::Min(12.0, $baseWait * 2.0)
+                    continue
+                }
+            }
             return $code
         }
     }
@@ -2173,6 +2218,7 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-audit" { domq-audit domquery.de -Demo | Out-Null }
     Invoke-SingleTest "domq-bdio (Marken-Entwurf / Brand Draft)" { $r = Invoke-domqbdioCore "mysamplename.de" 6>&1 | Out-String; Remove-Item (Join-Path $HOME "_\DomQuery\branddraft_mysamplename.*") -Force -ErrorAction SilentlyContinue; if ($r -notlike "*Marken-Entwurf / Brand Draft (domq-bdio)*") { throw "Brand Draft fehlt" } }
     Invoke-SingleTest "domq-cache (15-Min-RDAP-Cache)" { $pEnv = $env:DOMQ_USE_CACHE; $env:DOMQ_USE_CACHE = "1"; $global:DomQCacheHits = 0; try { Get-HttpStatusCode "https://denic.de" | Out-Null; Get-HttpStatusCode "https://denic.de" | Out-Null } finally { $env:DOMQ_USE_CACHE = $pEnv }; if ($global:DomQCacheHits -lt 1) { throw "Kein Cache-Hit" } }
+    Invoke-SingleTest "domq-cache-status (Cache-Transparenz)" { $out = (Get-DomQCacheStatus | Out-String); if ($out -notmatch "RDAP-Cache-Status:") { throw "Status fehlt" } }
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
     Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
     Invoke-SingleTest "domq-combo (m1k3,demo + test.pl)" { Invoke-domqcomboCore "m1k3,demo" "test" "pl" }
@@ -2902,7 +2948,7 @@ $script:DomQMeta = @{
 }
 Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
     param($cmd, $param, $wordToComplete, $ast, $fakeBound)
-    @("-Dach","-Tech","-Biz","-Short","-All","-De","-Eu","-Ir","-Hr","-Full","-Social","-Typo","-Watch","-Expiry","-Audit","-Raw","-Limit","-Word","-Real","-Check","-Pdf","--pdf","-Json","--json","-Belegt","-NoLog","-Free","-Open","-Github","-Purge","-Compact","--compact","-c","-Live","--live","-Cache","--cache","-CacheClear","--cache-clear") |
+    @("-Dach","-Tech","-Biz","-Short","-All","-De","-Eu","-Ir","-Hr","-Full","-Social","-Typo","-Watch","-Expiry","-Audit","-Raw","-Limit","-Word","-Real","-Check","-Pdf","--pdf","-Json","--json","-Belegt","-NoLog","-Free","-Open","-Github","-Purge","-Compact","--compact","-c","-Live","--live","-Cache","--cache","-CacheClear","--cache-clear","-CacheStatus","--cache-status") |
         Where-Object { $_ -like "$wordToComplete*" } |
         ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', "$($script:DomQMeta[$cmd]) | Parameter $_") }
 }

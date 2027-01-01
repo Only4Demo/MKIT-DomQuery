@@ -114,7 +114,7 @@ def sync_prompt_fortsetzung():
         f"# Projekt-Kontext & Arbeitsanweisungen: MKIT-DomQuery ({ver})", "",
         f"**Repository:** `Only4Demo/MKIT-DomQuery` (lokal: `_MKIT-DomQuery`)",
         f"**Aktueller Release-Stand:** `{ver}` (Stand: {date.today().isoformat()})",
-        f"**Verfügbare Befehle (42 öffentlich + 1 geheim: `domq-aimg`):** " + ", ".join(f"`{c}`" for c in sorted(k for k in json.loads((ROOT / "cmd_meta.json").read_text(encoding="utf-8")).keys() if k != "domq-aimg")), "",
+        f"**Verfügbare Befehle ({len(cmds)-1} öffentlich + 1 geheim: `domq-aimg`):** " + ", ".join(f"`{c}`" for c in sorted(k for k in json.loads((ROOT / "cmd_meta.json").read_text(encoding="utf-8")).keys() if k != "domq-aimg")), "",
         "## Zwingende Projekt-Regeln (Arbeitsanweisungen)",
         "1. **Single-Source-Build:** `domquery.zsh` ist die einzige Unix-Quelle. Nach jeder Änderung zwingend `python3 build.py && bash install.sh` ausführen (`domquery.bash` und `domquery_linux.bash` niemals direkt editieren).",
         "2. **Plattform-Parität:** Jedes Feature und jedes Flag muss identisch in `domquery.zsh` (via `build.py` auch für macOS Bash 3.2 & Linux Bash) sowie in `domquery.ps1` (Windows PowerShell) umgesetzt werden.",
@@ -125,6 +125,16 @@ def sync_prompt_fortsetzung():
         "9. **Doku-, Zähler- & Paket-Sync (Pflicht bei Änderungen/Releases):** Bei jedem neuen Befehl oder Release zwingend mitziehen: (a) Befehlszähler & Kategorie-Köpfe in `domquery.zsh`, `domquery.ps1` (`domq-help`, `domq-ui`, `domq-test` inkl. `total=XX`) und `README.md` (Schnellnavigation, Kategorie-Überschrift & durchgehende Tabellen-Nummerierung `1..N`), (b) Paket-Manifeste (`Formula/mkit-domquery.rb`, `packaging/macports/sysutils/mkit-domquery/Portfile`, `packaging/winget/Only4Demo.MKIT-DomQuery.yaml` – in `domq-release` automatisiert) sowie (c) lokalen Web-Teaser `_MKIT-Web/index.html` (`MKIT.de`, nicht im Git-Repo). Details siehe `CHECKLISTE_NEUER_BEFEHL.md`."
         "10. **Arbeitsweise & Terminal-Workflow:** Patches als kompakte, direkt copy-paste-fähige Terminal-Einzeiler (`python3 -c` oder kurze `cat << 'EOF'`-Blöcke, max. ~25 Zeilen) liefern – keine Datei-Downloads im Chat, unbekannte Zeilenformate vorher kurz per `rg` prüfen und in Follow-ups niemals nach Pause/Feierabend fragen.",
         "11. **Proaktive Tab-Hygiene & Übergabe-Prompt:** Nach Abschluss größerer Blöcke oder bei langen Verläufen (~20–25 Turns) aktiv empfehlen, einen neuen Chat-Tab zu starten, und direkt einen kompakten Übergabe-Prompt (aktueller Stand + nächstes Ziel) für die Kombination mit `PROMPT_FORTSETZUNG.md` bereitstellen.",
+        "12. **Papierkorb-Pflicht:** Niemals `rm` verwenden – alle Lösch- oder Bereinigungsvorgänge laufen ausschließlich über `mv <datei> ~/.Trash/`.",
+        "13. **Test-First-Pflicht vor Public/Online-Aktionen:** Vor jedem `git push`, `./deploy.sh nas-web`, Artfiles-Upload oder sonstigen öffentlichen Online-Änderungen wird ausnahmslos lokal getestet und verifiziert.",
+        "14. **Fortsetzungs-Update nach Meilensteinen:** Nach jedem Abschluss von Meilensteinen, Roadmap-Punkten oder relevanten Arbeitsschritten wird vor dem nächsten Schritt `PROMPT_FORTSETZUNG.md` (sowie ggf. private Fortsetzungs-Notizen) ergänzt und angepasst.",
+        "15. **Strikte Private/Public-Trennung:** Niemals private Daten, interne Pfade, private Web-Stände oder interne Checklisten in öffentliche Repositories (`MKIT-DomQuery`), Paket-Manifeste oder öffentliche Websites (`domquery.de`, `live.domquery.de`) übernehmen oder veröffentlichen.",
+        "16. **Glossar-Pflege-Pflicht:** Nach neuen Begriffen, Flags oder Meilensteinen das Glossar (Public: `BEDIENUNGSANLEITUNG.md` · Private: `GLOSSAR.md` / `glossar.html`, strikt getrennt) aktiv aktualisieren.",
+        "17. **Sorgfaltsgrundsatz:** Alle Arbeiten, Prüfungen und Dokumentationen erfolgen nach bestem Wissen und Gewissen – gründlich, reproduzierbar und ohne Sicherheits-Abkürzungen.",
+        "18. **Zähler- & Test-Paritäts-Abgleich:** `build.py` synchronisiert und prüft Befehls- und Testzähler (`47` Befehle, `55` Selbsttests) automatisch.",
+        "19. **Atomare Git-Commit-Hygiene:** Nach abgeschlossenen Meilensteinen und grünen lokalen Tests werden Public- und Private-Repo getrennt per sauberem Commit gesichert.",
+        "20. **Vollständiger SVG- & HTML-Validator:** `build.py` prüft alle SVGs (inkl. `landingpage_domquery/`) auf gültigen W3C-SVG-Namespace und XML-Integrität.",
+        "15. **Strikte Private/Public-Trennung:** Niemals private Daten, interne Pfade, private Web-Stände oder interne Checklisten in öffentliche Repositories (`MKIT-DomQuery`), Paket-Manifeste oder öffentliche Websites (`domquery.de`, `live.domquery.de`) übernehmen oder veröffentlichen.",
     ]
     (ROOT / "PROMPT_FORTSETZUNG.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"📝 PROMPT_FORTSETZUNG.md auf {ver} ({len(cmds)} Befehle) aktualisiert.")

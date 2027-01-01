@@ -38,3 +38,7 @@ Diese Anleitung beschreibt Installation, tägliche Nutzung, Offline-Funktionen, 
 1. In **iSH Shell** einmalig `apk add --no-cache bash curl ca-certificates python3 whois openssl git unzip` ausführen.
 2. `MKIT-DomQuery` klonen und `bash install.sh` starten (`exec bash -l` lädt alle 42 `domq-*`-Befehle).
 3. Updates auf dem iPad laufen identisch über `domq-update` (zieht automatisch den aktuellen Stand von GitHub inkl. `SHA256SUMS`-Prüfung).
+
+## 📖 Glossar & Cache-Transparenz (`--cache-status`)
+- **`--cache-status` / `-CacheStatus`:** Zeigt aktive RDAP-Cache-Einträge, Rest-TTL (15 Min.), Speicherbedarf und aufgetretene HTTP-429-Retries an.
+- **RDAP-Host-Pacing:** Automatischer 250-ms-Mindestabstand pro Registry-Host bei Batch-Abfragen zum Schutz vor Rate-Limits.

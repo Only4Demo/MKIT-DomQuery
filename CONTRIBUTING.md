@@ -24,3 +24,9 @@ Vor jedem Pull Request müssen alle lokalen Prüfungen erfolgreich durchlaufen:
 
 ## Neue Befehle einbetten
 Bitte nutze vor jedem Pull Request mit neuen CLI-Befehlen die [CHECKLISTE_NEUER_BEFEHL.md](CHECKLISTE_NEUER_BEFEHL.md).
+
+## 🏛 Engineering Governance & Qualitätsregelwerk
+
+![Engineering Governance & Qualitätsregelwerk](./assets/governance-rules.svg)
+
+Das Projekt folgt einem verbindlichen 4-Säulen-Regelwerk für **Architektur & Plattform-Parität** (`domquery.zsh` als Single Source of Truth für Zsh, Bash 3.2, Linux Bash & PowerShell), **Test-First-Qualitätssicherung** (Offline- & Live-Selbsttests, Syntax-Gates, CI), **Sicherheit & Compliance** (strikte Trennung interner Artefakte, Papierkorb-Sicherheit, Zero-Tracking, EU AI Act Art. 50) sowie **Workflow & Barrierefreiheit**.
