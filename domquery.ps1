@@ -2029,7 +2029,7 @@ function Invoke-domqmatrixCore {
 # 10a. Live-Test-Szenarien für alle 43 Befehle (domq-test -Live [befehl1 befehl2 ...|-All|-List])
 function Invoke-domqlivetestCore {
     param([string[]]$Mode = @("-List"), [switch]$Compact)
-    $cmds = @("domq","domq-top","domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-market","domq-matrix","domq-price","domq-relax","domq-release","domq-rollback","domq-score","domq-set","domq-lab","domq-sha256","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-trace","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
+    $cmds = @("domq","domq-all","domq-bdio","domq-check","domq-combo","domq-de","domq-diff","domq-dns","domq-dpma","domq-expire","domq-export","domq-expose","domq-fav","domq-file","domq-gen","domq-help","domq-history","domq-info","domq-lab","domq-market","domq-matrix","domq-price","domq-relax","domq-release","domq-rollback","domq-score","domq-set","domq-sha256","domq-social","domq-ssl","domq-stats","domq-test","domq-th","domq-top","domq-trace","domq-typo","domq-ui","domq-uninstall","domq-update","domq-version","domq-whois")
     $targets = @(); $runAll = $false; $customTarget = ""
     foreach ($m in $Mode) {
         if (-not $m) { continue }
@@ -2166,9 +2166,12 @@ function Invoke-domqtestCore {
         }
     }
     Write-TestLog "🧪 Starte MKIT-DomQuery Selbsttest ($ts · Basis: $baseName)..."
+    Invoke-SingleTest "cmd_meta.json & -Help (46 Befehle)" { $m = Get-Content (Join-Path $env:USERPROFILE ".domquery\cmd_meta.json") -Raw | ConvertFrom-Json; if (($m.PSObject.Properties | Measure-Object).Count -lt 41) { throw "cmd_meta < 41" }; foreach ($hc in @('domq','domq-top','domq-aimg','domq-all','domq-audit','domq-bdio','domq-card','domq-check','domq-combo','domq-de','domq-diff','domq-dns','domq-dpma','domq-expire','domq-export','domq-expose','domq-fav','domq-file','domq-gen','domq-help','domq-history','domq-info','domq-market','domq-matrix','domq-price','domq-qr','domq-relax','domq-release','domq-rollback','domq-score','domq-set','domq-lab','domq-sha256','domq-social','domq-ssl','domq-stats','domq-test','domq-th','domq-trace','domq-typo','domq-ui','domq-uninstall','domq-update','domq-version','domq-wayback','domq-whois')) { & $hc --help | Out-Null } }
     Invoke-SingleTest "domq (Schnellstart-Menü & Beenden)" { "0" | domq | Out-Null }
     Invoke-SingleTest "domq-all ($baseName.pl & mike.ag)" { Invoke-domqallCore @("$baseName.pl", "mike.ag") }
+    Invoke-SingleTest "domq-audit" { domq-audit domquery.de -Demo | Out-Null }
     Invoke-SingleTest "domq-bdio (Marken-Entwurf / Brand Draft)" { $r = Invoke-domqbdioCore "mysamplename.de" 6>&1 | Out-String; Remove-Item (Join-Path $HOME "_\DomQuery\branddraft_mysamplename.*") -Force -ErrorAction SilentlyContinue; if ($r -notlike "*Marken-Entwurf / Brand Draft (domq-bdio)*") { throw "Brand Draft fehlt" } }
+    Invoke-SingleTest "domq-cache (15-Min-RDAP-Cache)" { $pEnv = $env:DOMQ_USE_CACHE; $env:DOMQ_USE_CACHE = "1"; $global:DomQCacheHits = 0; try { Get-HttpStatusCode "https://denic.de" | Out-Null; Get-HttpStatusCode "https://denic.de" | Out-Null } finally { $env:DOMQ_USE_CACHE = $pEnv }; if ($global:DomQCacheHits -lt 1) { throw "Kein Cache-Hit" } }
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
     Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
     Invoke-SingleTest "domq-combo (m1k3,demo + test.pl)" { Invoke-domqcomboCore "m1k3,demo" "test" "pl" }
@@ -2181,41 +2184,38 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-dpma (mysamplename)" { Invoke-domqdpmaCore "mysamplename" }
     Invoke-SingleTest "domq-export (html & md)" { $out = domq-export html { Invoke-domqdeCore "$baseName.de" } 6>&1 | Out-String; if ($out -match 'Export gespeichert:\s*(.+)$') { $ef = $Matches[1].Trim(); if (Test-Path $ef) { Remove-Item $ef -Force -ErrorAction SilentlyContinue } } }
     Invoke-SingleTest "domq-export (pdf)" { $out = domq-export pdf { Invoke-domqdeCore "$baseName.de" } 6>&1 | Out-String; $f = Get-ChildItem (Join-Path $env:USERPROFILE "_\DomQuery\export_*.*") -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1; $okPdf = ($null -ne $f) -and ($f.Length -gt 0); Get-ChildItem (Join-Path $env:USERPROFILE "_\DomQuery\export_*.*") -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt (Get-Date).AddMinutes(-1) } | Remove-Item -Force -ErrorAction SilentlyContinue; if (-not $okPdf) { throw "PDF/HTML-Export nicht erzeugt" } }
-    Invoke-SingleTest "domq-cache (15-Min-RDAP-Cache)" { $pEnv = $env:DOMQ_USE_CACHE; $env:DOMQ_USE_CACHE = "1"; $global:DomQCacheHits = 0; try { Get-HttpStatusCode "https://denic.de" | Out-Null; Get-HttpStatusCode "https://denic.de" | Out-Null } finally { $env:DOMQ_USE_CACHE = $pEnv }; if ($global:DomQCacheHits -lt 1) { throw "Kein Cache-Hit" } }
     Invoke-SingleTest "domq-expose (max. 3 Domains Sperre)" { $r = Invoke-domqexposeCore "a.de" "b.de" "c.de" "d.de" 6>&1 | Out-String; if ($r -notmatch "Maximal 3 Domains") { throw "3-Domains-Sperre fehlt" } }
     Invoke-SingleTest "domq-fav (add/list/del)" { Invoke-domqfavCore "add" "test-selfcheck-xyz.li"; Invoke-domqfavCore "list"; Invoke-domqfavCore "del" "test-selfcheck-xyz.li" }
-    Invoke-SingleTest "domq-fav (watch)" { Invoke-domqfavCore "watch" }
     Invoke-SingleTest "domq-fav (alert/webhook)" { Invoke-domqfavCore "alert"; Invoke-domqfavCore "watch" "--test-alert" }
+    Invoke-SingleTest "domq-fav (watch)" { Invoke-domqfavCore "watch" }
     Invoke-SingleTest "domq-file (Temp-Liste)" { $tf = [System.IO.Path]::GetTempFileName(); Set-Content -Path $tf -Value @("$baseName.de", "beispiel.li") -Encoding UTF8; try { domq-file $tf -NoLog } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue } }
+    Invoke-SingleTest "domq-gen (-En 5 3)" { $r = Invoke-domqgenCore -Length 5 -Count 3 -En 6>&1 | Out-String; if ([string]::IsNullOrWhiteSpace($r)) { throw "Keine -En Ausgabe" } }
     Invoke-SingleTest "domq-gen (-Icao 4 2)" { Invoke-domqgenCore -Length 4 -Count 2 -Icao -Check }
     Invoke-SingleTest "domq-gen (-Word dom 3)" { Invoke-domqgenCore -Word "dom" -Count 3 -Check:$false }
-    Invoke-SingleTest "domq-gen (-En 5 3)" { $r = Invoke-domqgenCore -Length 5 -Count 3 -En 6>&1 | Out-String; if ([string]::IsNullOrWhiteSpace($r)) { throw "Keine -En Ausgabe" } }
     Invoke-SingleTest "domq-help" { Invoke-domqhelpCore | Out-Null }
     Invoke-SingleTest "domq-history" { Invoke-domqhistoryCore 5 }
     Invoke-SingleTest "domq-info ($baseName.de)" { Invoke-domqinfoCore "$baseName.de" }
+    Invoke-SingleTest "domq-lab","domq-sha256" { domq-sha256 mysamplename.de -Demo -Avalanche | Out-Null }
     Invoke-SingleTest "domq-market ($baseName.de)" { Invoke-domqmarketCore "$baseName.de" }
     Invoke-SingleTest "domq-matrix ($baseName & demo)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de,com" }
     Invoke-SingleTest "domq-matrix (-Dach vertikale TLDs)" { $r = Invoke-domqmatrixCore "-Dach" $baseName "m1k3domqdemo99" 6>&1 | Out-String; if ($r -notmatch "TLD" -or $r -notmatch "Paket/1\.J\.") { throw "Vertikale Matrix fehlt" } }
     Invoke-SingleTest "domq-matrix (-Sort score)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de" -Sort "score" }
     Invoke-SingleTest "domq-matrix (max. 8 Namen Sperre)" { $r = Invoke-domqmatrixCore "n1" "n2" "n3" "n4" "n5" "n6" "n7" "n8" "n9" 6>&1 | Out-String; if ($r -notmatch "Maximal 8 Namen") { throw "8-Namen-Sperre fehlt" } }
     Invoke-SingleTest "domq-price (de com ag)" { Invoke-domqpriceCore "de" "com" "ag" }
+    Invoke-SingleTest "domq-qr" { domq-qr domquery.de -Demo | Out-Null }
+    Invoke-SingleTest "domq-relax" { domq-relax -Demo | Out-Null }
+    Invoke-SingleTest "domq-score" { domq-score domquery.de -Demo | Out-Null }
     Invoke-SingleTest "domq-set (Standard-Set: $baseName)" { Invoke-domqsetCore $baseName }
     Invoke-SingleTest "domq-social ($baseName)" { Invoke-domqsocialCore $baseName }
     Invoke-SingleTest "domq-ssl ($baseName.de)" { Invoke-domqsslCore "$baseName.de" }
     Invoke-SingleTest "domq-ssl (-Audit)" { Invoke-domqsslCore -Audit "$baseName.de" }
     Invoke-SingleTest "domq-stats" { Invoke-domqstatsCore }
     Invoke-SingleTest "domq-th (m1k3t + z.li)" { Invoke-domqthCore "m1k3t" "z" "li" }
-    Invoke-SingleTest "domq-ui (Menü-Start & Beenden)" { "0" | domq-ui | Out-Null }
-    Invoke-SingleTest "domq-relax" { domq-relax -Demo | Out-Null }
-    Invoke-SingleTest "domq-qr" { domq-qr domquery.de -Demo | Out-Null }
-    Invoke-SingleTest "domq-score" { domq-score domquery.de -Demo | Out-Null }
-    Invoke-SingleTest "domq-audit" { domq-audit domquery.de -Demo | Out-Null }
     Invoke-SingleTest "domq-trace" { domq-trace domquery.de -Demo | Out-Null }
-    Invoke-SingleTest "domq-lab","domq-sha256" { domq-sha256 mysamplename.de -Demo -Avalanche | Out-Null }
+    Invoke-SingleTest "domq-ui (Menü-Start & Beenden)" { "0" | domq-ui | Out-Null }
     Invoke-SingleTest "domq-version" { domq-version | Out-Null }
     Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
     Invoke-SingleTest "domq-whois (-Expiry)" { Invoke-domqwhoisCore -Expiry "$baseName.de" }
-    Invoke-SingleTest "cmd_meta.json & -Help (46 Befehle)" { $m = Get-Content (Join-Path $env:USERPROFILE ".domquery\cmd_meta.json") -Raw | ConvertFrom-Json; if (($m.PSObject.Properties | Measure-Object).Count -lt 41) { throw "cmd_meta < 41" }; foreach ($hc in @('domq','domq-top','domq-aimg','domq-all','domq-audit','domq-bdio','domq-card','domq-check','domq-combo','domq-de','domq-diff','domq-dns','domq-dpma','domq-expire','domq-export','domq-expose','domq-fav','domq-file','domq-gen','domq-help','domq-history','domq-info','domq-market','domq-matrix','domq-price','domq-qr','domq-relax','domq-release','domq-rollback','domq-score','domq-set','domq-lab','domq-sha256','domq-social','domq-ssl','domq-stats','domq-test','domq-th','domq-trace','domq-typo','domq-ui','domq-uninstall','domq-update','domq-version','domq-wayback','domq-whois')) { & $hc --help | Out-Null } }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     if ($script:TestFail -gt 0) { Write-TestLog "❌ Fehlgeschlagene Tests ($($script:TestFail)): $($script:TestFailedNames -join ', ')" }

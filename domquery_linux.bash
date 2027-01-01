@@ -3464,7 +3464,7 @@ _domq_live_test_core() {
   local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
   local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
-  local cmds=(domq domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  local cmds=(domq domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-lab domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-top domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--help" || "$1" == "-h" || "$1" == "--list" || "$1" == "list" ]]; then
     echo "🎬 Verfügbare Live-Test-Szenarien (45 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
@@ -3701,9 +3701,12 @@ local outdir="$HOME/_/DomQuery"
     fi
   }
 
+  _run_t "cmd_meta.json & --help (46 Befehle)" _domq_t_meta
   _run_t "domq (Schnellstart-Menü & Beenden)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq >/dev/null'
   _run_t "domq-all (${base_name}.pl & mike.ag)" _domq_all_core ${base_name}.pl mike.ag
+  _run_t "domq-audit (--demo & --json)" domq-audit domquery.de --demo --json
   _run_t "domq-bdio (Marken-Entwurf / Brand Draft)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(_domq_bdio_core mysamplename.de 2>&1); rm -f "$HOME/_/DomQuery/branddraft_mysamplename."* 2>/dev/null; [[ "$out" == *"Marken-Entwurf / Brand Draft (domq-bdio)"* ]]'
+  _run_t "domq-cache (15-Min-RDAP-Cache)" _domq_t_cache "${base_name}"
   _run_t "domq-card (85x55mm & --vcard back.svg)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-card mysamplename.de --theme gold --vcard --name "Max Muster" --phone "+49 89 12345" --role "Founder" >/dev/null && test -s "$HOME/_/DomQuery/cards/domq-card-mysamplename.de.svg" && test -s "$HOME/_/DomQuery/cards/domq-card-mysamplename.de-back.svg" && rm -f "$HOME/_/DomQuery/cards/domq-card-mysamplename.de"*.svg'
   _run_t "domq-check (${base_name})" domq-check "${base_name}"
   _run_t "domq-check (--audit)" domq-check ${base_name}.de
@@ -3714,19 +3717,18 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-diff (--watch)" _domq_diff_core --watch
   _run_t "domq-dns (${base_name}.de)" _domq_dns_core ${base_name}.de
   _run_t "domq-dns (--audit)" _domq_dns_core ${base_name}.de
+  _domq_t_cache() { ( unset _DOMQ_NESTED; _domq_run _domq_de_core "denic.de" --cache --nolog >/dev/null 2>&1 || true; local _co; _co=$(_domq_run _domq_de_core "denic.de" --cache --nolog 2>&1 || true); [[ "$_co" == *"RDAP-Cache: 1 Treffer"* ]] ); }
   _run_t "domq-dpma (mysamplename)" _domq_dpma_core mysamplename
   _run_t "domq-export (html, md & pdf)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" >/dev/null 2>&1 || true; out=$(domq-export html domq-de "${1:-mysamplename}.de" </dev/null 2>&1); f=$(printf "%s\n" "$out" | awk "/gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
   _run_t "domq-export (pdf)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" >/dev/null 2>&1 || true; out=$(domq-export pdf domq-de "${1:-mysamplename}.de" </dev/null 2>&1); f=$(printf "%s\n" "$out" | awk "/gespeichert/{print \$NF}"); [ -s "$f" ] && rm -f "$f"' _ "${base_name}"
-  _domq_t_cache() { ( unset _DOMQ_NESTED; _domq_run _domq_de_core "denic.de" --cache --nolog >/dev/null 2>&1 || true; local _co; _co=$(_domq_run _domq_de_core "denic.de" --cache --nolog 2>&1 || true); [[ "$_co" == *"RDAP-Cache: 1 Treffer"* ]] ); }
-  _run_t "domq-cache (15-Min-RDAP-Cache)" _domq_t_cache "${base_name}"
   _run_t "domq-expose (max. 3 Domains Sperre)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(_domq_expose_core a.de b.de c.de d.de 2>&1 || true); [[ "$out" == *"Maximal 3 Domains"* ]]'
   _run_t "domq-fav (add/list/del)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-fav add test-selfcheck-xyz.li --nolog && domq-fav list --nolog && domq-fav del test-selfcheck-xyz.li --nolog'
-  _run_t "domq-fav (watch)" _domq_fav_core watch
   _run_t "domq-fav (alert/webhook)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-fav alert --nolog && domq-fav watch --test-alert --nolog'
+  _run_t "domq-fav (watch)" _domq_fav_core watch
   _run_t "domq-file (Temp-Liste)" bash -c 'tf=$(mktemp); printf "m1k3-selfcheck-xyz99.de\n" > "$tf"; source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-file "$tf" --nolog; rc=$?; rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; exit $rc'
+  _run_t "domq-gen (--en 5 3)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" >/dev/null 2>&1 || true; out=$(_domq_gen_core --en 5 3 </dev/null 2>&1); [ -n "$out" ]'
   _run_t "domq-gen (--icao 4 2)" _domq_gen_core --icao 4 2 < /dev/null
   _run_t "domq-gen (--word dom 3)" _domq_gen_core --word dom 3
-  _run_t "domq-gen (--en 5 3)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" >/dev/null 2>&1 || true; out=$(_domq_gen_core --en 5 3 </dev/null 2>&1); [ -n "$out" ]'
   _run_t "domq-help" _domq_help_core
   _run_t "domq-history" _domq_history_core 5
   _run_t "domq-info (${base_name}.de)" _domq_info_core ${base_name}.de
@@ -3736,26 +3738,24 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-matrix (--sort score)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de --sort score
   _run_t "domq-matrix (max. 8 Namen Sperre)" bash -c "source \"$HOME/.domquery/domquery_linux.bash\" 2>/dev/null || true; out=\$(_domq_matrix_core n1 n2 n3 n4 n5 n6 n7 n8 n9 2>&1 || true); [[ \"\$out\" == *\"Maximal 8 Namen\"* ]]" 
   _run_t "domq-price (de com ag)" _domq_price_core de com ag
+  _run_t "domq-qr (Unicode Terminal-QR-Code)" domq-qr domquery.de --demo
+  _run_t "domq-relax (ANSI-Blockgrafik & --blocks)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-relax --demo >/dev/null && domq-relax --blocks --demo >/dev/null'
+  _run_t "domq-score (--demo & --json)" domq-score domquery.de --demo --json
+  _run_t "domq-score (0-100 Marken-Score)" domq-score domquery.de --demo
   _run_t "domq-set (Standard-Set: ${base_name})" _domq_set_core ${base_name}
+  _run_t "domq-sha256 (5-Phasen-Demo & --avalanche)" domq-sha256 mysamplename.de --demo --avalanche
   _run_t "domq-social (${base_name})" _domq_social_core ${base_name}
   _run_t "domq-ssl (${base_name}.de)" _domq_ssl_core ${base_name}.de
   _run_t "domq-ssl (--audit)" _domq_ssl_core ${base_name}.de
   _run_t "domq-stats" _domq_stats_core
   _run_t "domq-th (m1k3t + z.li)" _domq_th_core "m1k3t" "z" "li"
-  _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
-  _run_t "domq-relax (ANSI-Blockgrafik & --blocks)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-relax --demo >/dev/null && domq-relax --blocks --demo >/dev/null'
-  _run_t "domq-qr (Unicode Terminal-QR-Code)" domq-qr domquery.de --demo
-  _run_t "domq-score (0-100 Marken-Score)" domq-score domquery.de --demo
-  _run_t "domq-audit (--demo & --json)" domq-audit domquery.de --demo --json
   _run_t "domq-top (5-Sekunden-Cheat-Sheet)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-top >/dev/null'
   _run_t "domq-trace (--demo & --json)" domq-trace domquery.de --demo --json
-  _run_t "domq-score (--demo & --json)" domq-score domquery.de --demo --json
-  _run_t "domq-sha256 (5-Phasen-Demo & --avalanche)" domq-sha256 mysamplename.de --demo --avalanche
+  _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
   _run_t "domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de
-  _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
   _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' || return 1; local _hc; for _hc in domq domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do "$_hc" --help >/dev/null 2>&1 || return 1; done; }
-  _run_t "cmd_meta.json & --help (46 Befehle)" _domq_t_meta
+  _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
 
   echo "" | tee -a "$testlog"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
