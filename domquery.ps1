@@ -2036,12 +2036,12 @@ function Invoke-domqlivetestCore {
         if ($m -in @("-List","--list","list","-Help","--help","-h")) { $targets = @(); $runAll = $false; break }
         if ($m -in @("-Compact","--compact","-compact")) { $Compact = $true; continue }
         if ($m -in @("-All","--all","all")) { $runAll = $true; continue }
-        $cand = if ($m -notlike "domq-*") { "domq-$m" } else { $m }
+        $cand = if ($m -ne "domq" -and $m -notlike "domq-*") { "domq-$m" } else { $m }
         if ($cmds -contains $cand) { $targets += $cand } elseif (-not $customTarget) { $customTarget = $m }
     }
     if ($runAll -or ($targets.Count -eq 0 -and $customTarget)) { $targets = $cmds }
     if ($targets.Count -eq 0) {
-        Write-Host "🎬 Verfügbare Live-Test-Szenarien (43 Befehle):" -ForegroundColor Cyan
+        Write-Host "🎬 Verfügbare Live-Test-Szenarien (45 Befehle):" -ForegroundColor Cyan
         Write-Host "   Verwendung: domq-test -Live [befehl1 ...] [name|domain.tld]  oder  domq-test -Live -All [name|domain.tld]" -ForegroundColor Yellow
         $cmds | ForEach-Object { Write-Host "   • $_" }
         return

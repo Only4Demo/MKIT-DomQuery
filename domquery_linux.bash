@@ -3466,7 +3466,7 @@ _domq_live_test_core() {
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
   local cmds=(domq domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-price domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--help" || "$1" == "-h" || "$1" == "--list" || "$1" == "list" ]]; then
-    echo "🎬 Verfügbare Live-Test-Szenarien (43 Befehle):"
+    echo "🎬 Verfügbare Live-Test-Szenarien (45 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
     printf "   • %s
 " "${cmds[@]}"
@@ -3479,7 +3479,7 @@ _domq_live_test_core() {
       --list|list) ;;
       *)
         local _cand="$_arg"
-        [[ "$_cand" != domq-* ]] && _cand="domq-${_cand}"
+        [[ "$_cand" != "domq" && "$_cand" != domq-* ]] && _cand="domq-${_cand}"
         if [[ " ${cmds[*]} " == *" ${_cand} "* ]]; then
           targets+=("$_cand")
         elif [[ "$_arg" == "--compact" || "$_arg" == "-c" ]]; then
