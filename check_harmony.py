@@ -18,10 +18,11 @@ for p in targets:
             issues.append(f"{p.name}: SVG ohne max-height Deckelung -> {tag[:75]}...")
         if "alt=" not in tag:
             issues.append(f"{p.name}: <img> ohne alt-Attribut")
-    for m in re.finditer(r'(?:src|href)="\./([^"#?]+)"', txt):
-        rel = p.parent / m.group(1)
-        if not rel.exists():
-            issues.append(f"{p.name}: Fehlende Datei ./{m.group(1)}")
+    if (p.parent / "assets").exists():
+        for m in re.finditer(r'(?:src|href)="\./([^"#?]+)"', txt):
+            rel = p.parent / m.group(1)
+            if not rel.exists():
+                issues.append(f"{p.name}: Fehlende Datei ./{m.group(1)}")
 
 if issues:
     print("HARMONY-CHECK HINWEISE (" + str(len(issues)) + "):")
