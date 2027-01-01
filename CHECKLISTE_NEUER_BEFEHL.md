@@ -100,3 +100,5 @@ Damit bei Erweiterungen keine veralteten Zähler oder Manifeste stehen bleiben, 
 - [ ] **GitHub Actions CI (`[5/5]`):** Nach Push `gh run list -R Only4Demo/MKIT-DomQuery -L 3` prüfen (Linux, macOS & Windows PowerShell AST müssen grün sein).
 
 - [ ] **Befehlsmatrix / Feature-Matrix (`landingpage_domquery/demo-domq.html`):** `<title>`, Header-Zähler (`vX.Y.Z · N Befehle`), `Feature-Matrix (N)`-Button sowie Tabellenzeilen für alle neuen Befehle abgeglichen.
+
+- [ ] **Tab-Completion-Gruppenzähler & fortlaufende Nummerierung:** Gruppen-Summen in `_domq_complete` (`domquery.zsh`), durchnummerierte Listen in `domq-help` (Zsh + PS1) sowie Tabellenzeilen & laufende Nummerierung in `README.md` abgeglichen.

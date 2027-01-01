@@ -1378,7 +1378,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-de mysamplename beispiel.de" -ForegroundColor Yellow
     Write-Host ("  4. ") -NoNewline; Write-Host "domq-bdio","domq-card" -ForegroundColor Cyan -NoNewline; Write-Host " [domain]"
     Write-Host "     Beispiel: domq-bdio mysamplename.de" -ForegroundColor Yellow
-    Write-Host ("  6. ") -NoNewline; Write-Host "domq-expose" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1> [domain2] [domain3]"
+    Write-Host ("  5. ") -NoNewline; Write-Host "domq-expose" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1> [domain2] [domain3]"
     Write-Host "     Beispiel: domq-expose mysamplename.de mysamplename.ai" -ForegroundColor Yellow
     Write-Host ("  6. ") -NoNewline; Write-Host "domq-file" -ForegroundColor Cyan -NoNewline; Write-Host " <datei.txt> [--all] [--delay <sek>]"
     Write-Host "     Beispiel: domq-file ~/Desktop/ideen.txt --all" -ForegroundColor Yellow
@@ -1389,70 +1389,70 @@ function Invoke-domqhelpCore {
     Write-Host ("  9. ") -NoNewline; Write-Host "domq-set" -ForegroundColor Cyan -NoNewline; Write-Host " [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]"
     Write-Host "     Beispiel: domq-set --dach mysamplename" -ForegroundColor Yellow
     Write-Host "`n🛡️  -> Analyse & Sicherheit (12)" -ForegroundColor Magenta
-    Write-Host ("  *. ") -NoNewline; Write-Host "domq-mail" -ForegroundColor Cyan -NoNewline; Write-Host " <domain> [-Selector <sel>] [-Compact] [-Detail] [-Demo] [-Json]"
-    Write-Host ("  *. ") -NoNewline; Write-Host "domq-caa" -ForegroundColor Cyan -NoNewline; Write-Host " <domain> [-Compact] [-Detail] [-Demo] [-Json]"
-    Write-Host (" 10. ") -NoNewline; Write-Host "domq-dns" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
+    Write-Host (" 10. ") -NoNewline; Write-Host "domq-mail" -ForegroundColor Cyan -NoNewline; Write-Host " <domain> [-Selector <sel>] [-Compact] [-Detail] [-Demo] [-Json]"
+    Write-Host (" 11. ") -NoNewline; Write-Host "domq-caa" -ForegroundColor Cyan -NoNewline; Write-Host " <domain> [-Compact] [-Detail] [-Demo] [-Json]"
+    Write-Host (" 12. ") -NoNewline; Write-Host "domq-dns" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-dns domquery.de" -ForegroundColor Yellow
-    Write-Host (" 11. ") -NoNewline; Write-Host "domq-dpma" -ForegroundColor Cyan -NoNewline; Write-Host " <marke1> [marke2 ...] [--open]"
+    Write-Host (" 13. ") -NoNewline; Write-Host "domq-dpma" -ForegroundColor Cyan -NoNewline; Write-Host " <marke1> [marke2 ...] [--open]"
     Write-Host "     Beispiel: domq-dpma mysamplename --all --open" -ForegroundColor Yellow
-    Write-Host (" 12. ") -NoNewline; Write-Host "domq-info" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1[.de|.tld]> [domain2 ...]"
+    Write-Host (" 14. ") -NoNewline; Write-Host "domq-info" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1[.de|.tld]> [domain2 ...]"
     Write-Host "     Beispiel: domq-info domquery.de denic.de" -ForegroundColor Yellow
-    Write-Host (" 13. ") -NoNewline; Write-Host "domq-puny" -ForegroundColor Cyan -NoNewline; Write-Host " <domain|name> [-Check] [-Compact] [-Detail] [-Demo] [-Json]"
-    Write-Host (" 13. ") -NoNewline; Write-Host "domq-price" -ForegroundColor Cyan -NoNewline; Write-Host " [--dach|--tech|--biz|--short|--all] <tld|domain>"
+    Write-Host (" 15. ") -NoNewline; Write-Host "domq-puny" -ForegroundColor Cyan -NoNewline; Write-Host " <domain|name> [-Check] [-Compact] [-Detail] [-Demo] [-Json]"
+    Write-Host (" 16. ") -NoNewline; Write-Host "domq-price" -ForegroundColor Cyan -NoNewline; Write-Host " [--dach|--tech|--biz|--short|--all] <tld|domain>"
     Write-Host "     Beispiel: domq-price de com eu io ai" -ForegroundColor Yellow
-    Write-Host (" 14. ") -NoNewline; Write-Host "domq-social" -ForegroundColor Cyan -NoNewline; Write-Host " <name1|@handle> [name2 ...]"
+    Write-Host (" 17. ") -NoNewline; Write-Host "domq-social" -ForegroundColor Cyan -NoNewline; Write-Host " <name1|@handle> [name2 ...]"
     Write-Host "     Beispiel: domq-social domquery @mysamplename" -ForegroundColor Yellow
-    Write-Host (" 15. ") -NoNewline; Write-Host "domq-ssl" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
+    Write-Host (" 18. ") -NoNewline; Write-Host "domq-ssl" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-ssl domquery.de github.com" -ForegroundColor Yellow
-    Write-Host (" 16. ") -NoNewline; Write-Host "domq-typo" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...] [--limit <n>]"
+    Write-Host (" 19. ") -NoNewline; Write-Host "domq-typo" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...] [--limit <n>]"
     Write-Host "     Beispiel: domq-typo domquery.de --limit 25" -ForegroundColor Yellow
     Write-Host "   " -NoNewline; Write-Host "domq-whois" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...] [--raw]"
     Write-Host "     Beispiel: domq-whois domquery.de github.com" -ForegroundColor Yellow
     Write-Host "`n🧬  -> Generator & Serien (3)" -ForegroundColor Magenta
-    Write-Host (" 18. ") -NoNewline; Write-Host "domq-combo" -ForegroundColor Cyan -NoNewline; Write-Host " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [--all] [--delay <sek>]"
+    Write-Host (" 20. ") -NoNewline; Write-Host "domq-combo" -ForegroundColor Cyan -NoNewline; Write-Host " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [--all] [--delay <sek>]"
     Write-Host "     Beispiel: domq-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`"" -ForegroundColor Yellow
-    Write-Host (" 19. ") -NoNewline; Write-Host "domq-gen" -ForegroundColor Cyan -NoNewline; Write-Host " <länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]"
+    Write-Host (" 21. ") -NoNewline; Write-Host "domq-gen" -ForegroundColor Cyan -NoNewline; Write-Host " <länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]"
     Write-Host "     Beispiel: domq-gen --word dom 10 de --check" -ForegroundColor Yellow
-    Write-Host (" 20. ") -NoNewline; Write-Host "domq-th" -ForegroundColor Cyan -NoNewline; Write-Host " `"<präfix>`" `"<suffix>`" `"<tld>`" [--all] [--delay <sek>]"
+    Write-Host (" 22. ") -NoNewline; Write-Host "domq-th" -ForegroundColor Cyan -NoNewline; Write-Host " `"<präfix>`" `"<suffix>`" `"<tld>`" [--all] [--delay <sek>]"
     Write-Host "     Beispiel: domq-th `"{{a..z},{0..9}}`" `"th`" `"de`"" -ForegroundColor Yellow
     Write-Host "`n👁️  -> Watchlist & Automation (4)" -ForegroundColor Magenta
-    Write-Host (" 21. ") -NoNewline; Write-Host "domq-diff" -ForegroundColor Cyan -NoNewline; Write-Host " [--watch|--reset] [name1 ...]"
+    Write-Host (" 23. ") -NoNewline; Write-Host "domq-diff" -ForegroundColor Cyan -NoNewline; Write-Host " [--watch|--reset] [name1 ...]"
     Write-Host "     Beispiel: domq-diff --watch" -ForegroundColor Yellow
-    Write-Host (" 22. ") -NoNewline; Write-Host "domq-expire" -ForegroundColor Cyan -NoNewline; Write-Host " [TAGE] [--all] [--json]"
+    Write-Host (" 24. ") -NoNewline; Write-Host "domq-expire" -ForegroundColor Cyan -NoNewline; Write-Host " [TAGE] [--all] [--json]"
     Write-Host "     Beispiel: domq-expire 30 --all" -ForegroundColor Yellow
-    Write-Host (" 23. ") -NoNewline; Write-Host "domq-export" -ForegroundColor Cyan -NoNewline; Write-Host " <csv|json|md|html|pdf> <domq-befehl ...>"
+    Write-Host (" 25. ") -NoNewline; Write-Host "domq-export" -ForegroundColor Cyan -NoNewline; Write-Host " <csv|json|md|html|pdf> <domq-befehl ...>"
     Write-Host "     Beispiel: domq-export html domq-set mysamplename" -ForegroundColor Yellow
-    Write-Host (" 24. ") -NoNewline; Write-Host "domq-fav" -ForegroundColor Cyan -NoNewline; Write-Host " <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]"
+    Write-Host (" 26. ") -NoNewline; Write-Host "domq-fav" -ForegroundColor Cyan -NoNewline; Write-Host " <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]"
     Write-Host "     Beispiel: domq-fav add wunschname.de && domq-fav check" -ForegroundColor Yellow
     Write-Host "`n⚙️  -> Verwaltung & System (12)" -ForegroundColor Magenta
     Write-Host (" 24a. ") -NoNewline; Write-Host "domq-audit" -ForegroundColor Cyan -NoNewline; Write-Host " <domain|url> [-Detail|-Compact|-Demo|-Json]"
     Write-Host (" 24b. ") -NoNewline; Write-Host "domq-init" -ForegroundColor Cyan -NoNewline; Write-Host " [-Defaults|-Show|-Reset]"
     Write-Host (" 24c. ") -NoNewline; Write-Host "domq-lab" -ForegroundColor Cyan -NoNewline; Write-Host ""
-    Write-Host (" 25. ") -NoNewline; Write-Host "domq-help" -ForegroundColor Cyan -NoNewline; Write-Host ""
+    Write-Host (" 27. ") -NoNewline; Write-Host "domq-help" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-help" -ForegroundColor Yellow
-    Write-Host (" 26. ") -NoNewline; Write-Host "domq-history" -ForegroundColor Cyan -NoNewline; Write-Host " [suchbegriff|--free|--open]"
+    Write-Host (" 28. ") -NoNewline; Write-Host "domq-history" -ForegroundColor Cyan -NoNewline; Write-Host " [suchbegriff|--free|--open]"
     Write-Host "     Beispiel: domq-history --free" -ForegroundColor Yellow
-    Write-Host (" 27. ") -NoNewline; Write-Host "domq-release" -ForegroundColor Cyan -NoNewline; Write-Host " <version> [nachricht]"
+    Write-Host (" 29. ") -NoNewline; Write-Host "domq-release" -ForegroundColor Cyan -NoNewline; Write-Host " <version> [nachricht]"
     Write-Host "     Beispiel: domq-release v3.9.1 `"Release-Notiz`"" -ForegroundColor Yellow
-    Write-Host (" 28. ") -NoNewline; Write-Host "domq-rollback" -ForegroundColor Cyan -NoNewline; Write-Host " [version]"
+    Write-Host (" 30. ") -NoNewline; Write-Host "domq-rollback" -ForegroundColor Cyan -NoNewline; Write-Host " [version]"
     Write-Host "     Beispiel: domq-rollback v3.9.1" -ForegroundColor Yellow
-    Write-Host (" 29. ") -NoNewline; Write-Host "domq-stats" -ForegroundColor Cyan -NoNewline; Write-Host " [--export|--reset]"
+    Write-Host (" 31. ") -NoNewline; Write-Host "domq-stats" -ForegroundColor Cyan -NoNewline; Write-Host " [--export|--reset]"
     Write-Host "     Beispiel: domq-stats" -ForegroundColor Yellow
-    Write-Host (" 30. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname | -Live [befehl1 befehl2 ...|-All|-List]]"
+    Write-Host (" 32. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname | -Live [befehl1 befehl2 ...|-All|-List]]"
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor Yellow
     Write-Host (" 31. ") -NoNewline; Write-Host "domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
   domq-ui (2-Ebenen-Menü: 9 Workflows + 47 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-ui" -ForegroundColor Yellow
-    Write-Host (" 32. ") -NoNewline; Write-Host "domq-uninstall" -ForegroundColor Cyan -NoNewline; Write-Host " [-Purge | --purge]"
+    Write-Host (" 33. ") -NoNewline; Write-Host "domq-uninstall" -ForegroundColor Cyan -NoNewline; Write-Host " [-Purge | --purge]"
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor Yellow
-    Write-Host (" 33. ") -NoNewline; Write-Host "domq-update" -ForegroundColor Cyan -NoNewline; Write-Host " [/pfad | --github | -Github]"
+    Write-Host (" 34. ") -NoNewline; Write-Host "domq-update" -ForegroundColor Cyan -NoNewline; Write-Host " [/pfad | --github | -Github]"
     Write-Host "     Beispiel: domq-update" -ForegroundColor Yellow
-    Write-Host (" 34. ") -NoNewline; Write-Host "domq-version" -ForegroundColor Cyan -NoNewline; Write-Host ""
+    Write-Host (" 35. ") -NoNewline; Write-Host "domq-version" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-version" -ForegroundColor Yellow
-    Write-Host (" 35. ") -NoNewline; Write-Host "domq-relax" -ForegroundColor Cyan -NoNewline; Write-Host " [-Game|-Blocks]"
+    Write-Host (" 36. ") -NoNewline; Write-Host "domq-relax" -ForegroundColor Cyan -NoNewline; Write-Host " [-Game|-Blocks]"
     Write-Host "     ANSI-Blockgrafik-Screensaver & TLD-Catcher-Minispiel"
     Write-Host "     Beispiel: domq-relax -Blocks" -ForegroundColor Yellow
-    Write-Host (" 36. ") -NoNewline; Write-Host "domq-lab","domq-sha256" -ForegroundColor Cyan -NoNewline; Write-Host " [Text] [-Avalanche] [-Self]"
+    Write-Host (" 37. ") -NoNewline; Write-Host "domq-lab","domq-sha256" -ForegroundColor Cyan -NoNewline; Write-Host " [Text] [-Avalanche] [-Self]"
     Write-Host "     5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung"
     Write-Host "     Beispiel: domq-sha256 mysamplename.de -Avalanche" -ForegroundColor Yellow
     Write-Host "======================================================================" -ForegroundColor DarkGray

@@ -2355,76 +2355,76 @@ _domq_help_core() {
   echo "======================================================================"
   printf "Globale Flags: ${g}--belegt${r} · ${g}--nolog${r} · ${g}--json${r} · ${g}--compact${r} (einzeiliger Fortschritt) · ${g}--live${r}\n"
   printf "\n${m}🌐  -> Domain-Checks (12)${r}\n"
-  printf "   1. ${c}domq-all${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-all mysamplename.com mysamplename.eu mysamplename.ai${r}\n"
-  printf "   2. ${c}domq-check${r} <name> [--social] [--typo] [--full]\n     Beispiel: ${y}domq-check mysamplename --full${r}\n"
-  printf "   3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n     Beispiel: ${y}domq-de mysamplename beispiel.de${r}\n"
-  printf "   4. ${c}domq-bdio${r} [domain]\n     Beispiel: ${y}domq-bdio mysamplename.de${r}\n"
-  printf "   5. ${c}domq-expose${r} <domain1> [domain2] [domain3]\n     Beispiel: ${y}domq-expose mysamplename.de mysamplename.ai${r}\n"
-  printf "  *. ${c}domq-card${r} <domain> [--theme dark|light|minimal|gold] [--vcard] [--name ...] [--role ...] [--email ...] [--phone ...] [--org ...] [--sheet] [--png] [--pdf] [--clean]
+  printf "  1. ${c}domq-all${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-all mysamplename.com mysamplename.eu mysamplename.ai${r}\n"
+  printf "  2. ${c}domq-check${r} <name> [--social] [--typo] [--full]\n     Beispiel: ${y}domq-check mysamplename --full${r}\n"
+  printf "  3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n     Beispiel: ${y}domq-de mysamplename beispiel.de${r}\n"
+  printf "  4. ${c}domq-bdio${r} [domain]\n     Beispiel: ${y}domq-bdio mysamplename.de${r}\n"
+  printf "  5. ${c}domq-expose${r} <domain1> [domain2] [domain3]\n     Beispiel: ${y}domq-expose mysamplename.de mysamplename.ai${r}\n"
+  printf "  6. ${c}domq-card${r} <domain> [--theme dark|light|minimal|gold] [--vcard] [--name ...] [--role ...] [--email ...] [--phone ...] [--org ...] [--sheet] [--png] [--pdf] [--clean]
      Beispiel: ${y}domq-card domquery.de --vcard --name \"Mike Kramer\"${r}\n"
-  printf "   6. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n     Beispiel: ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
-  printf "   7. ${c}domq-market${r} <domain1.tld> [domain2 ...] [--open]\n     Beispiel: ${y}domq-market mysamplename.de${r}\n"
-  printf "   8. ${c}domq-matrix${r} <name1> [name2..8] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds ...] [--social]\n     Beispiel: ${y}domq-matrix --eu-countries mysamplename musterdomain --social${r}\n"
-  printf "   9. ${c}domq-set${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach mysamplename${r}\n"
+  printf "  7. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n     Beispiel: ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
+  printf "  8. ${c}domq-market${r} <domain1.tld> [domain2 ...] [--open]\n     Beispiel: ${y}domq-market mysamplename.de${r}\n"
+  printf "  9. ${c}domq-matrix${r} <name1> [name2..8] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds ...] [--social]\n     Beispiel: ${y}domq-matrix --eu-countries mysamplename musterdomain --social${r}\n"
+  printf " 10. ${c}domq-set${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach mysamplename${r}\n"
   printf "\n${m}🛡️  -> Analyse & Sicherheit (12)${r}\n"
-  printf "  *. ${c}domq-mail${r} <domain> [--selector <sel>] [--compact] [--detail] [--demo] [--json]\n     Beispiel: ${y}domq-mail domquery.de --demo${r}\n"
-  printf "  *. ${c}domq-caa${r} <domain> [--compact] [--detail] [--demo] [--json]\n     Beispiel: ${y}domq-caa domquery.de --demo${r}\n"
-  printf " 10. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-dns domquery.de${r}\n"
-  printf " 11. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]\n     Beispiel: ${y}domq-dpma mysamplename --all --open${r}\n"
-  printf " 12. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n     Beispiel: ${y}domq-info domquery.de denic.de${r}\n"
-  printf "  *. ${c}domq-puny${r} <domain|name> [--check] [--compact] [--detail] [--demo] [--json]\n     Beispiel: ${y}domq-puny münchen.de --check${r}\n"
-  printf " 13. ${c}domq-price${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <tld|domain>\n     Beispiel: ${y}domq-price de com eu io ai${r}\n"
-  printf "  *. ${c}domq-qr${r} <Domain|URL> [--svg <datei.svg>] [--open]\n     Beispiel: ${y}domq-qr https://domquery.de${r}\n"
-  printf " 14. ${c}domq-social${r} <name1|@handle> [name2 ...]\n     Beispiel: ${y}domq-social domquery @mysamplename${r}\n"
-  printf " 15. ${c}domq-sub${r} <domain> [--resolve] [--limit <n>] [--compact] [--demo] [--json]\n     Beispiel: ${y}domq-sub domquery.de --demo${r}\n"
-  printf " 17. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-ssl domquery.de github.com${r}\n"
-  printf " 16. ${c}domq-typo${r} <domain1.tld> [domain2 ...] [--limit <n>]\n     Beispiel: ${y}domq-typo domquery.de --limit 25${r}\n"
-  printf "  *. ${c}domq-tech${r} <domain|url> [--compact] [--detail] [--demo] [--json]\n     Beispiel: ${y}domq-tech domquery.de --demo${r}\n"
-  printf " 17. ${c}domq-trace${r} <domain>\n     Visualisiert den Auflösungspfad (IDN -> Root -> TLD -> Auth-NS -> TLS)\n     Beispiel: ${y}domq-trace domquery.de${r}\n"
-  printf " 18. ${c}domq-score${r} <domain>\n     Berechnet den Marken- & Domain-Readiness-Score (0–100 Punkte)\n     Beispiel: ${y}domq-score domquery.de${r}\n"
-  printf " 19. ${c}domq-wayback${r} <domain.tld> [--demo] [--json]\n     Beispiel: ${y}domq-wayback domquery.de\n"
-  printf " 20. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n     Beispiel: ${y}domq-whois domquery.de github.com${r}\n"
+  printf " 11. ${c}domq-mail${r} <domain> [--selector <sel>] [--compact] [--detail] [--demo] [--json]\n     Beispiel: ${y}domq-mail domquery.de --demo${r}\n"
+  printf " 12. ${c}domq-caa${r} <domain> [--compact] [--detail] [--demo] [--json]\n     Beispiel: ${y}domq-caa domquery.de --demo${r}\n"
+  printf " 13. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-dns domquery.de${r}\n"
+  printf " 14. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]\n     Beispiel: ${y}domq-dpma mysamplename --all --open${r}\n"
+  printf " 15. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n     Beispiel: ${y}domq-info domquery.de denic.de${r}\n"
+  printf " 16. ${c}domq-puny${r} <domain|name> [--check] [--compact] [--detail] [--demo] [--json]\n     Beispiel: ${y}domq-puny münchen.de --check${r}\n"
+  printf " 17. ${c}domq-price${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <tld|domain>\n     Beispiel: ${y}domq-price de com eu io ai${r}\n"
+  printf " 18. ${c}domq-qr${r} <Domain|URL> [--svg <datei.svg>] [--open]\n     Beispiel: ${y}domq-qr https://domquery.de${r}\n"
+  printf " 19. ${c}domq-social${r} <name1|@handle> [name2 ...]\n     Beispiel: ${y}domq-social domquery @mysamplename${r}\n"
+  printf " 20. ${c}domq-sub${r} <domain> [--resolve] [--limit <n>] [--compact] [--demo] [--json]\n     Beispiel: ${y}domq-sub domquery.de --demo${r}\n"
+  printf " 21. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-ssl domquery.de github.com${r}\n"
+  printf " 22. ${c}domq-typo${r} <domain1.tld> [domain2 ...] [--limit <n>]\n     Beispiel: ${y}domq-typo domquery.de --limit 25${r}\n"
+  printf " 23. ${c}domq-tech${r} <domain|url> [--compact] [--detail] [--demo] [--json]\n     Beispiel: ${y}domq-tech domquery.de --demo${r}\n"
+  printf " 24. ${c}domq-trace${r} <domain>\n     Visualisiert den Auflösungspfad (IDN -> Root -> TLD -> Auth-NS -> TLS)\n     Beispiel: ${y}domq-trace domquery.de${r}\n"
+  printf " 25. ${c}domq-score${r} <domain>\n     Berechnet den Marken- & Domain-Readiness-Score (0–100 Punkte)\n     Beispiel: ${y}domq-score domquery.de${r}\n"
+  printf " 26. ${c}domq-wayback${r} <domain.tld> [--demo] [--json]\n     Beispiel: ${y}domq-wayback domquery.de\n"
+  printf " 27. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n     Beispiel: ${y}domq-whois domquery.de github.com${r}\n"
   printf "\n${m}🧬  -> Generator & Serien (3)${r}\n"
-  printf " 21. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-combo "smart,cloud,pro" "app,hub,lab" "de"${r}\n"
-  printf " 22. ${c}domq-gen${r} <länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]\n     Beispiel: ${y}domq-gen --word dom 10 de --check${r}\n"
-  printf " 23. ${c}domq-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-th \"{{a..z},{0..9}}\" "th" "de"${r}\n"
+  printf " 28. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-combo "smart,cloud,pro" "app,hub,lab" "de"${r}\n"
+  printf " 29. ${c}domq-gen${r} <länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]\n     Beispiel: ${y}domq-gen --word dom 10 de --check${r}\n"
+  printf " 30. ${c}domq-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-th \"{{a..z},{0..9}}\" "th" "de"${r}\n"
   printf "\n${m}👁️  -> Watchlist & Automation (4)${r}\n"
-  printf " 24. ${c}domq-diff${r} [--watch|--reset] [name1 ...]\n     Beispiel: ${y}domq-diff --watch${r}\n"
-  printf " 25. ${c}domq-expire${r} [TAGE] [--all] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
-  printf " 26. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set mysamplename${r}\n"
-  printf " 27. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
+  printf " 31. ${c}domq-diff${r} [--watch|--reset] [name1 ...]\n     Beispiel: ${y}domq-diff --watch${r}\n"
+  printf " 32. ${c}domq-expire${r} [TAGE] [--all] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
+  printf " 33. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set mysamplename${r}\n"
+  printf " 34. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
   printf "
 ${m}⚙️  -> Verwaltung & System (16)${r}
 "
-  printf " 28. ${c}domq-audit${r} <domain|url> [--detail|--compact|--demo|--json]
+  printf " 35. ${c}domq-audit${r} <domain|url> [--detail|--compact|--demo|--json]
      Beispiel: ${y}domq-audit domquery.de --compact${r}
 "
-  printf " 29. ${c}domq-help${r}
+  printf " 36. ${c}domq-help${r}
      Beispiel: ${y}domq-help${r}
 "
-  printf " 30. ${c}domq-history${r} [suchbegriff|--free|--open]
+  printf " 37. ${c}domq-history${r} [suchbegriff|--free|--open]
      Beispiel: ${y}domq-history --free${r}
 "
-  printf " 31. ${c}domq-init${r} [--defaults|--show|--reset]
+  printf " 38. ${c}domq-init${r} [--defaults|--show|--reset]
      Beispiel: ${y}domq-init --show${r}
 "
-  printf " 32. ${c}domq-lab${r}
+  printf " 39. ${c}domq-lab${r}
      Beispiel: ${y}domq-lab${r}
 "
-  printf " 33. ${c}domq-mcp${r} [--serve|--config|--list-tools|--self-test]
+  printf " 40. ${c}domq-mcp${r} [--serve|--config|--list-tools|--self-test]
      MCP JSON-RPC 2.0 stdio-Server für lokale KI-Agenten
      Beispiel: ${y}domq-mcp --config${r}
 "
-  printf " 34. ${c}domq-release${r} <version> [nachricht]
+  printf " 41. ${c}domq-release${r} <version> [nachricht]
      Beispiel: ${y}domq-release v3.9.1 \"Release-Notiz\"${r}
 "
-  printf " 35. ${c}domq-rollback${r} [version]
+  printf " 42. ${c}domq-rollback${r} [version]
      Beispiel: ${y}domq-rollback v3.9.1${r}
 "
-  printf " 36. ${c}domq-stats${r} [--export|--reset]
+  printf " 43. ${c}domq-stats${r} [--export|--reset]
      Beispiel: ${y}domq-stats${r}
 "
-  printf " 37. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]
+  printf " 44. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]
      Beispiel: ${y}domq-test --live --all${r}
 "
   printf " 38. ${c}domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
@@ -2433,20 +2433,20 @@ ${m}⚙️  -> Verwaltung & System (16)${r}
      Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 47 Befehle in 5 Kategorien)
      Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 52 Befehle nach 5 Kategorien gruppiert an.
 "
-  printf " 39. ${c}domq-uninstall${r} [-Purge | --purge]
+  printf " 45. ${c}domq-uninstall${r} [-Purge | --purge]
      Beispiel: ${y}domq-uninstall${r}
 "
-  printf " 40. ${c}domq-update${r} [/pfad | --github | -Github]
+  printf " 46. ${c}domq-update${r} [/pfad | --github | -Github]
      Beispiel: ${y}domq-update${r}
 "
-  printf " 41. ${c}domq-version${r}
+  printf " 47. ${c}domq-version${r}
      Beispiel: ${y}domq-version${r}
 "
-  printf " 42. ${c}domq-relax${r} [--game|--blocks]
+  printf " 48. ${c}domq-relax${r} [--game|--blocks]
      ANSI-Blockgrafik-Screensaver, TLD-Catcher & Block-Puzzle
      Beispiel: ${y}domq-relax --blocks${r}
 "
-  printf " 43. ${c}domq-sha256${r} [text] [--avalanche] [--self]
+  printf " 49. ${c}domq-sha256${r} [text] [--avalanche] [--self]
      5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung
      Beispiel: ${y}domq-sha256 mysamplename.de --avalanche${r}
 "
@@ -4098,7 +4098,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-check (${base_name})" domq-check "${base_name}"
   _run_t "domq-check (--audit)" domq-check ${base_name}.de
   _run_t "domq-combo (m1k3,demo + test.de)" _domq_combo_core "m1k3,demo" "test" "de"
-  _run_t "domq-completion (43 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery.zsh" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery.zsh") -ge 31 ]]' 
+  _run_t "domq-completion (52 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery.zsh" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery.zsh") -ge 31 ]]' 
   _run_t "domq-de (${base_name}.de)" _domq_de_core ${base_name}.de
   _run_t "domq-diff (${base_name}.de)" _domq_diff_core ${base_name}.de --reset
   _run_t "domq-diff (--watch)" _domq_diff_core --watch
@@ -4954,7 +4954,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       )
       g_sys=(
         'domq-audit:Website-, SEO-, JSON-LD- & Security-Audit (--demo)'
-      'domq-help:Alle 47 Befehle & Beispiele anzeigen'
+      'domq-help:Alle 52 Befehle & Beispiele anzeigen'
         'domq-history:Verlauf & gefundene freie Domains (--free)'
       'domq-init:15-Sekunden-First-Run-Assistent (config.env)'
       'domq-mcp:MCP JSON-RPC 2.0 stdio-Server für lokale KI-Agenten (--config)'
@@ -4975,7 +4975,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-sha256:5-Phasen SHA-256-Algorithmus-Demo & Integritätsprüfung'
       )
       _describe -t domq-1-check '🌐 Domain-Checks (12)' g_check
-      _describe -t domq-2-sec   '🛡️  Analyse & Sicherheit (10)' g_sec
+      _describe -t domq-2-sec   '🛡️  Analyse & Sicherheit (15)' g_sec
       _describe -t domq-3-gen   '🧬 Generator & Serien (3)' g_gen
       _describe -t domq-4-watch '👁️  Watchlist & Automation (4)' g_watch
       _describe -t domq-5-sys   '⚙️  Verwaltung & System (18)' g_sys
