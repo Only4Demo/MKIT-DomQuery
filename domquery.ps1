@@ -589,7 +589,18 @@ function _domq_http_rdap {
     return 0
 }
 
+function Show-DomQNextStep([string]$State, [string]$Target) {
+    if ($env:DOMQ_IN_TEST -eq "1" -or $env:DOMQ_HIDE_NEXT -eq "1" -or -not $Target) { return }
+    $stem = ($Target -split '\.')[0]
+    if ($State -eq "free") {
+        Write-Host "💡 Nächster Schritt: Exposé & Bewertung erstellen → domq-expose $Target" -ForegroundColor Cyan
+    } else {
+        Write-Host "💡 Nächster Schritt: Freie Wort-Alternativen finden → domq-gen --word $stem 5 de --check" -ForegroundColor Yellow
+    }
+}
+
 function Invoke-domqdeCore {
+    $nsFree = ""; $nsTaken = ""
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     if ($Domains -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-diff"; return }
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-de <domain1[.de]> [domain2 ...]"; return }
@@ -611,7 +622,7 @@ function Invoke-domqdeCore {
             }
             if (-not $body) { $body = [string]$resp.Content }
             if ($body -match '"free"') { Write-Host "✅ $domain ist FREI"; continue ; _domq_legal_hint $domain }
-            Write-Host "❌ $domain ist BELEGT"
+            if (-not $nsTaken) { $nsTaken = $domain }; Write-Host "❌ $domain ist BELEGT"
             if ($body -match 'redemption') {
                 $favDir = Split-Path $favFile -Parent
                 if (-not (Test-Path $favDir)) { New-Item -ItemType Directory -Force -Path $favDir | Out-Null }
@@ -622,11 +633,12 @@ function Invoke-domqdeCore {
             }
         } catch {
             $sc = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
-            if ($sc -eq 404) { Write-Host "✅ $domain ist FREI" ; _domq_legal_hint $domain }
+            if ($sc -eq 404) { if (-not $nsFree) { $nsFree = $domain }; Write-Host "✅ $domain ist FREI" ; _domq_legal_hint $domain }
             elseif ($sc -eq 429) { Write-Host "⚠️  $domain -> Rate-Limit erreicht" }
             else { Write-Host "❓ $domain -> Fehler (HTTP-Code: $sc)" }
         }
     }
+    if ($nsFree) { Show-DomQNextStep "free" $nsFree } elseif ($nsTaken) { Show-DomQNextStep "taken" $nsTaken }
 }
 
 function Get-DomRdapUrl([string]$AceDomain) {

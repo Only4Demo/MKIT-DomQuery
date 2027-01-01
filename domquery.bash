@@ -135,8 +135,21 @@ unset _old_fn
 # MKIT-DomQuery – DOMAIN-CHECK TOOLKIT FÜR MACOS (ZSH & BASH)
 # ==============================================================================
 
+_domq_next_step() {
+  [[ "${_DOMQ_IN_TEST:-0}" == "1" || "${_DOMQ_JSON_MODE:-0}" == "1" || "${_DOMQ_HIDE_NEXT:-0}" == "1" ]] && return 0
+  local state="$1" target="$2"
+  [[ -z "$target" ]] && return 0
+  local stem="${target%%.*}"
+  if [[ "$state" == "free" ]]; then
+    printf "\033[36m💡 Nächster Schritt:\033[0m Exposé & Bewertung erstellen → \033[1mdomq-expose %s\033[0m\n" "$target"
+  else
+    printf "\033[33m💡 Nächster Schritt:\033[0m Freie Wort-Alternativen finden → \033[1mdomq-gen --word %s 5 de --check\033[0m\n" "$stem"
+  fi
+}
+
 # 1. DENIC RDAP Domain-Check (nur .de)
 _domq_de_core() {
+  local _ns_free="" _ns_taken=""
   if [ $# -eq 0 ]; then
     echo "Verwendung: domq-de <domain1[.de]> [domain2[.de] ...]"
     return 1
@@ -182,8 +195,9 @@ except Exception:
 '*}"
     if [[ "$code" == "200" ]] && echo "$body" | command grep -q '"free"'; then code="404"; fi
     case "$code" in
-      404) echo "✅ ${domain} ist FREI"; _domq_legal_hint "$domain" ;;
+      404) [[ -z "$_ns_free" ]] && _ns_free="$domain"; echo "✅ ${domain} ist FREI"; _domq_legal_hint "$domain" ;;
       200)
+        [[ -z "$_ns_taken" ]] && _ns_taken="$domain"
         echo "❌ ${domain} ist BELEGT"
         if echo "$body" | command grep -qi 'redemption'; then
           mkdir -p "$HOME/.domquery"
@@ -206,6 +220,7 @@ except Exception:
       *)   echo "❓ ${domain} -> Fehler/Unbekannt (HTTP-Code: $code)" ;;
     esac
   done
+  if [[ -n "$_ns_free" ]]; then _domq_next_step "free" "$_ns_free"; elif [[ -n "$_ns_taken" ]]; then _domq_next_step "taken" "$_ns_taken"; fi
 }
 
 # 2. Universal RDAP Domain-Check
@@ -289,7 +304,7 @@ except Exception:
     local code=$(/usr/bin/curl -s -L -H "Accept: application/rdap+json" -o /dev/null -w "%{http_code}" "$target")
     case "$code" in
       404) echo "✅ ${domain} ist FREI"; _domq_legal_hint "$domain" ;;
-      200) echo "❌ ${domain} ist BELEGT" ;;
+      200) [[ -z "$_ns_taken" ]] && _ns_taken="$domain"; echo "❌ ${domain} ist BELEGT" ;;
       429) echo "⚠️  ${domain} -> Rate-Limit erreicht (bitte kurz warten)" ;;
       *)   echo "❓ ${domain} -> Fehler/Unbekannt (HTTP-Code: $code)" ;;
     esac
@@ -2081,6 +2096,7 @@ _domq_help_core() {
 
 # 8. Deutscher Kunstwort-, Buchstabieralphabet- & Markennamen-Generator
 _domq_gen_core() {
+  if [[ "${1:-}" == "--word" && $# -lt 2 ]]; then echo "Verwendung: domq-gen --word <stamm> [anzahl] [tld] [--check]"; return 1; fi
   if [ $# -lt 1 ]; then
     echo "Verwendung: domq-gen [länge] [anzahl=20] [tld=de] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]"
     return 1
@@ -4202,7 +4218,7 @@ domq-whois()   { _domq_run _domq_whois_core "$@"; }
 
 
 domq-check() {
-  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-stats"; return 0; }
+  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-check"; return 0; }
   local name="" social=0 typo=0
   for arg in "$@"; do
     case "$arg" in
@@ -4232,6 +4248,12 @@ domq-check() {
   if [[ "$social" -eq 1 ]]; then
     echo ""
     _DOMQ_NESTED=1 _domq_social_core "$name"
+  fi
+  local _chk_code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 4 "https://denic.de{name}.de" 2>/dev/null || echo "000")
+  if [[ "$_chk_code" == "404" ]]; then
+    _domq_next_step "free" "${name}.de"
+  else
+    _domq_next_step "taken" "$name"
   fi
 }
 
