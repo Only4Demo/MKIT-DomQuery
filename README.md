@@ -135,7 +135,7 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 | Nr. | Befehl & Parameter | Beschreibung | Beispiel-Aufruf |
 | :--- | :--- | :--- | :--- |
 | **11** | **`domq-dns`** `<domain1.tld> [domain2 ...] [--audit]` | Prüft DNS-Records (A, AAAA, MX, NS) & Mail-/Web-Security-Header (`--audit`) | `domq-dns domquery.de --audit` |
-| **12** | **`domq-dpma`** `<marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]` | Marken- & Registerrecherche für DPMA (DE), EUIPO (EU), WIPO (Int.) & Handelsregister | `domq-dpma mysamplename --all --open` |
+| **12** | **`domq-dpma`** `<marke1> [marke2 ...] [--de\|--eu\|--ir\|--hr\|--all] [--open]` | Marken- & Registerrecherche für DPMA (DE), EUIPO (EU), WIPO (Int.) & Handelsregister | `domq-dpma mysamplename --all --open` |
 | **13** | **`domq-info`** `<domain1[.de\|.tld]> [domain2 ...]` | Zeigt RDAP-Status, Zeitstempel und Nameserver an | `domq-info domquery.de denic.de` |
 | **14** | **`domq-price`** `[--dach\|--tech\|--biz\|--short\|--all\|...] <tld\|domain>` | Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD) | `domq-price de com eu io ai` |
 | **15** | **`domq-qr`** `<domain\|url> [--svg <datei.svg>] [--open]` | Rendert einen scannbaren Unicode-QR-Code direkt im Terminal (inkl. Quishing-Hinweis) | `domq-qr https://domquery.de` |
