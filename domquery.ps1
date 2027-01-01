@@ -2996,7 +2996,6 @@ $script:DomQMeta = @{
     "domq-info"      = "[🛡️ Analyse & Sicherheit] RDAP-Status & Nameserver-Details"
     "domq-price"     = "[🛡️ Analyse & Sicherheit] TLD-Preisvergleich (DE/EU/USD)"
     "domq-puny"      = "[🛡️ Analyse & Sicherheit] IDN / Punycode-Konverter & Homograph-Guard"
-    "domq-puny"      = "[🛡️ Analyse & Sicherheit] IDN / Punycode-Konverter & Homograph-Guard"
     "domq-social"    = "[🛡️ Analyse & Sicherheit] Social-Media-Handle-Check (7 Plattformen)"
     "domq-ssl"       = "[🛡️ Analyse & Sicherheit] SSL/TLS-Zertifikat & HTTP-Redirect-Inspektor"
     "domq-typo"      = "[🛡️ Analyse & Sicherheit] Typosquatting- & Phishing-Schutz-Check"
