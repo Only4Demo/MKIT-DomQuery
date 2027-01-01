@@ -1,7 +1,7 @@
-# MKIT-DomQuery Befehls-Glossar (51 öffentliche Befehle · v4.56.0)
+# MKIT-DomQuery Befehls-Glossar (52 öffentliche Befehle · v4.57.3)
 Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parametern, Kernfunktionen und Output-Modi (AI GENERATED · Ohne Gewähr).
 ## Schnellnavigation (A–Z)
-[`domq`](#domq) · [`domq-all`](#domq-all) · [`domq-audit`](#domq-audit) · [`domq-bdio`](#domq-bdio) · [`domq-caa`](#domq-caa) · [`domq-card`](#domq-card) · [`domq-check`](#domq-check) · [`domq-combo`](#domq-combo) · [`domq-de`](#domq-de) · [`domq-diff`](#domq-diff) · [`domq-dns`](#domq-dns) · [`domq-dpma`](#domq-dpma) · [`domq-expire`](#domq-expire) · [`domq-export`](#domq-export) · [`domq-expose`](#domq-expose) · [`domq-fav`](#domq-fav) · [`domq-file`](#domq-file) · [`domq-gen`](#domq-gen) · [`domq-help`](#domq-help) · [`domq-history`](#domq-history) · [`domq-info`](#domq-info) · [`domq-init`](#domq-init) · [`domq-lab`](#domq-lab) · [`domq-mail`](#domq-mail) · [`domq-market`](#domq-market) · [`domq-matrix`](#domq-matrix) · [`domq-mcp`](#domq-mcp) · [`domq-price`](#domq-price) · [`domq-puny`](#domq-puny) · [`domq-qr`](#domq-qr) · [`domq-relax`](#domq-relax) · [`domq-release`](#domq-release) · [`domq-rollback`](#domq-rollback) · [`domq-score`](#domq-score) · [`domq-set`](#domq-set) · [`domq-sha256`](#domq-sha256) · [`domq-social`](#domq-social) · [`domq-ssl`](#domq-ssl) · [`domq-stats`](#domq-stats) · [`domq-tech`](#domq-tech) · [`domq-test`](#domq-test) · [`domq-th`](#domq-th) · [`domq-top`](#domq-top) · [`domq-trace`](#domq-trace) · [`domq-typo`](#domq-typo) · [`domq-ui`](#domq-ui) · [`domq-uninstall`](#domq-uninstall) · [`domq-update`](#domq-update) · [`domq-version`](#domq-version) · [`domq-wayback`](#domq-wayback) · [`domq-whois`](#domq-whois)
+[`domq`](#domq) · [`domq-all`](#domq-all) · [`domq-audit`](#domq-audit) · [`domq-bdio`](#domq-bdio) · [`domq-caa`](#domq-caa) · [`domq-card`](#domq-card) · [`domq-check`](#domq-check) · [`domq-combo`](#domq-combo) · [`domq-de`](#domq-de) · [`domq-diff`](#domq-diff) · [`domq-dns`](#domq-dns) · [`domq-dpma`](#domq-dpma) · [`domq-expire`](#domq-expire) · [`domq-export`](#domq-export) · [`domq-expose`](#domq-expose) · [`domq-fav`](#domq-fav) · [`domq-file`](#domq-file) · [`domq-gen`](#domq-gen) · [`domq-help`](#domq-help) · [`domq-history`](#domq-history) · [`domq-info`](#domq-info) · [`domq-init`](#domq-init) · [`domq-lab`](#domq-lab) · [`domq-mail`](#domq-mail) · [`domq-market`](#domq-market) · [`domq-matrix`](#domq-matrix) · [`domq-mcp`](#domq-mcp) · [`domq-price`](#domq-price) · [`domq-puny`](#domq-puny) · [`domq-qr`](#domq-qr) · [`domq-relax`](#domq-relax) · [`domq-release`](#domq-release) · [`domq-rollback`](#domq-rollback) · [`domq-score`](#domq-score) · [`domq-set`](#domq-set) · [`domq-sha256`](#domq-sha256) · [`domq-social`](#domq-social) · [`domq-ssl`](#domq-ssl) · [`domq-stats`](#domq-stats) · [`domq-sub`](#domq-sub) · [`domq-tech`](#domq-tech) · [`domq-test`](#domq-test) · [`domq-th`](#domq-th) · [`domq-top`](#domq-top) · [`domq-trace`](#domq-trace) · [`domq-typo`](#domq-typo) · [`domq-ui`](#domq-ui) · [`domq-uninstall`](#domq-uninstall) · [`domq-update`](#domq-update) · [`domq-version`](#domq-version) · [`domq-wayback`](#domq-wayback) · [`domq-whois`](#domq-whois)
 
 ---
 
@@ -556,7 +556,23 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 40. `domq-tech`
+### 40. `domq-sub`
+- **Kategorie:** Analyse & Sicherheit
+- **Aufruf:** `domq-sub <domain> [--resolve] [--limit <n>] [--compact] [--detail] [--demo] [--json]`
+- **Funktion:** Subdomain-Discovery via Certificate Transparency (crt.sh) & optionale DNS-Auflösung
+- **Praxisbeispiel:** `domq-sub domquery.de --demo`
+- **Parameter & Flags:**
+  - `--resolve`: Befehlsspezifische Option `--resolve` für `domq-sub`
+  - `--limit`: Befehlsspezifische Option `--limit` für `domq-sub`
+  - `--compact`: Einzeilige Kompakt-Ansicht mit Fortschrittsbalken
+  - `--detail`: Erweiterte Detail- & Diagnose-Ausgabe
+  - `--demo`: Deterministischer Offline-Demo-Modus ohne Netzwerklast
+  - `--json`: Strukturierte JSON-Ausgabe für Skripte, Pipes & KI-Agenten
+  - `--help`: Zeigt die kompakte 4-Zeilen-Hilfebox im Terminal an
+
+---
+
+### 41. `domq-tech`
 - **Kategorie:** Analyse & Sicherheit
 - **Aufruf:** `domq-tech <domain|url> [--compact] [--detail] [--demo] [--json]`
 - **Funktion:** Tech-Stack-, CDN/WAF-, Generator- & Security-Header-Fingerprint einer Live-Website
@@ -570,7 +586,7 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 41. `domq-test`
+### 42. `domq-test`
 - **Kategorie:** Verwaltung & System
 - **Aufruf:** `domq-test [--compact] [--live] [--all]`
 - **Funktion:** 46 automatisierte Selbsttests & Live-Szenarien
@@ -583,7 +599,7 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 42. `domq-th`
+### 43. `domq-th`
 - **Kategorie:** Generator & Serien
 - **Aufruf:** `domq-th <Muster> [--tld de] [--cache]`
 - **Funktion:** Präfix-/Suffix-Serie prüfen (z.B. app{a..z})
@@ -598,7 +614,7 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 43. `domq-top`
+### 44. `domq-top`
 - **Kategorie:** Verwaltung & System
 - **Aufruf:** `domq-top`
 - **Funktion:** Kompaktes 5-Sekunden-Cheat-Sheet der Top-7-Alltagsbefehle (12-Zeilen-Karte)
@@ -608,7 +624,7 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 44. `domq-trace`
+### 45. `domq-trace`
 - **Kategorie:** Domain-Checks
 - **Aufruf:** `domq-trace <Domain> [--demo] [--json]`
 - **Funktion:** DNS-, IDN/Punycode-, Redirect- & TLS-Auflösungspfad
@@ -620,7 +636,7 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 45. `domq-typo`
+### 46. `domq-typo`
 - **Kategorie:** Analyse & Sicherheit
 - **Aufruf:** `domq-typo <Domain> [--real] [--json]`
 - **Funktion:** Typosquatting- & Phishing-Schutz-Check
@@ -633,7 +649,7 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 46. `domq-ui`
+### 47. `domq-ui`
 - **Kategorie:** Verwaltung & System
 - **Aufruf:** `domq-ui`
 - **Funktion:** Interaktives 2-Ebenen-Terminal-Menü starten
@@ -643,7 +659,7 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 47. `domq-uninstall`
+### 48. `domq-uninstall`
 - **Kategorie:** Verwaltung & System
 - **Aufruf:** `domq-uninstall [--purge]`
 - **Funktion:** MKIT-DomQuery sauber deinstallieren
@@ -654,7 +670,7 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 48. `domq-update`
+### 49. `domq-update`
 - **Kategorie:** Verwaltung & System
 - **Aufruf:** `domq-update [Pfad|--github]`
 - **Funktion:** Auf neueste Version aktualisieren (NAS oder GitHub)
@@ -665,7 +681,7 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 49. `domq-version`
+### 50. `domq-version`
 - **Kategorie:** Verwaltung & System
 - **Aufruf:** `domq-version`
 - **Funktion:** Installierte MKIT-DomQuery Version anzeigen
@@ -675,7 +691,7 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 50. `domq-wayback`
+### 51. `domq-wayback`
 - **Kategorie:** Analyse & Sicherheit
 - **Aufruf:** `domq-wayback <domain.tld> [--demo] [--json]`
 - **Funktion:** Wayback-Machine-Historie & Snapshot-Check
@@ -687,7 +703,7 @@ Vollständige Referenz aller öffentlichen CLI-Befehle mit Aufruf-Syntax, Parame
 
 ---
 
-### 51. `domq-whois`
+### 52. `domq-whois`
 - **Kategorie:** Analyse & Sicherheit
 - **Aufruf:** `domq-whois <Domain> [--raw]`
 - **Funktion:** Klassischer Port-43 WHOIS-Lookup

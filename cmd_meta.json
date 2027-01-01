@@ -449,6 +449,19 @@
       "--help"
     ]
   ],
+  "domq-sub": [
+    "domq-sub <domain> [--resolve] [--limit <n>] [--compact] [--detail] [--demo] [--json]",
+    "Subdomain-Discovery via Certificate Transparency (crt.sh) & optionale DNS-Auflösung",
+    [
+      "--resolve",
+      "--limit",
+      "--compact",
+      "--detail",
+      "--demo",
+      "--json",
+      "--help"
+    ]
+  ],
   "domq-tech": [
     "domq-tech <domain|url> [--compact] [--detail] [--demo] [--json]",
     "Tech-Stack-, CDN/WAF-, Generator- & Security-Header-Fingerprint einer Live-Website",

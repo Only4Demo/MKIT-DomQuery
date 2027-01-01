@@ -1,6 +1,6 @@
 # 🌐 MKIT-DomQuery
 
-> **🚀 Sofort im Browser testen (ohne Installation):** **[live.domquery.de](https://live.domquery.de)** · Hybrid Web-Cockpit & Web-Terminal (51/51 Befehle)
+> **🚀 Sofort im Browser testen (ohne Installation):** **[live.domquery.de](https://live.domquery.de)** · Hybrid Web-Cockpit & Web-Terminal (52/52 Befehle)
  (`DomQuery.de`) — Projekt-Vorstellung & Pitch Deck
 
 ---

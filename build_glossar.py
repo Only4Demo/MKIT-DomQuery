@@ -11,7 +11,7 @@ CAT = {
     "domq-de":"Domain-Checks","domq-expose":"Domain-Checks","domq-file":"Domain-Checks","domq-market":"Domain-Checks",
     "domq-matrix":"Domain-Checks","domq-qr":"Domain-Checks","domq-score":"Domain-Checks","domq-set":"Domain-Checks","domq-trace":"Domain-Checks",
     "domq-caa":"Analyse & Sicherheit","domq-dns":"Analyse & Sicherheit","domq-dpma":"Analyse & Sicherheit","domq-info":"Analyse & Sicherheit","domq-mail":"Analyse & Sicherheit",
-    "domq-price":"Analyse & Sicherheit","domq-puny":"Analyse & Sicherheit","domq-social":"Analyse & Sicherheit","domq-ssl":"Analyse & Sicherheit",
+    "domq-price":"Analyse & Sicherheit","domq-puny":"Analyse & Sicherheit","domq-social":"Analyse & Sicherheit","domq-ssl":"Analyse & Sicherheit","domq-sub":"Analyse & Sicherheit",
     "domq-tech":"Analyse & Sicherheit","domq-typo":"Analyse & Sicherheit","domq-wayback":"Analyse & Sicherheit","domq-whois":"Analyse & Sicherheit",
     "domq-combo":"Generator & Serien","domq-gen":"Generator & Serien","domq-th":"Generator & Serien",
     "domq-diff":"Watchlist & Automation","domq-expire":"Watchlist & Automation","domq-export":"Watchlist & Automation","domq-fav":"Watchlist & Automation",
