@@ -15,7 +15,7 @@ Diese Anleitung beschreibt Installation, tägliche Nutzung, Offline-Funktionen, 
 ---
 
 ## 2. Tägliche Bedienung & Schnelleinstieg
-* **Interaktives Terminal-Menü (`domq-ui`):** Startet eine übersichtliche 2-Ebenen-Auswahl für alle 44 Befehle und 9 fertige Kombi-Workflows – ideal ohne Auswendiglernen von Parametern.
+* **Interaktives Terminal-Menü (`domq-ui`):** Startet eine übersichtliche 2-Ebenen-Auswahl für alle 52 Befehle und 9 fertige Kombi-Workflows – ideal ohne Auswendiglernen von Parametern.
 * **Tab-Completion & Hilfebox:** `domq-` + `Tab` zeigt alle Befehle nach Kategorien sortiert an; jeder Befehl erklärt sich selbst über `domq-<befehl> --help` (Windows: `-Help`).
 * **All-in-One-Vorabcheck:** `domq-check wunschname --full` prüft DACH-Domains, Richtpreise, DNS, Marken-/Handelsregister-Links, Social-Media-Handles und Typosquatting in einem Durchlauf.
 * **Pitch-Exposé & Visitenkarte:** `domq-expose wunschname.de` erzeugt ein HTML- & PDF-Exposé inkl. 3D-Markenbühne; `domq-card wunschname.de --vcard` erstellt druckfertige 85×55-mm-Visitenkarten mit QR-Code.
@@ -32,7 +32,7 @@ Diese Anleitung beschreibt Installation, tägliche Nutzung, Offline-Funktionen, 
 ## 4. Eigene Daten sichern, Updates & Rollback
 * **Speicherort persönlicher Daten (`~/_/DomQuery/`):** Merkliste (`favorites.txt`), Prüfverlauf (`history.csv`), Exporte und Exposés liegen gebündelt im Benutzerordner `~/_/DomQuery/` (Windows: `%USERPROFILE%\_\DomQuery\`) und bleiben bei Updates oder einer Deinstallation (`domq-uninstall`) erhalten.
 * **Updates (`domq-update`):** Lädt neue Releases automatisch und verifiziert alle Dateien vorab über kryptografische Prüfsummen (`SHA256SUMS`).
-* **Versions-Rollback (`domq-rollback`):** Zeigt verfügbare Release-Tags an und ermöglicht bei Bedarf das gezielte Zurückwechseln auf eine frühere Version (z. B. `domq-rollback v4.48.2`).
+* **Versions-Rollback (`domq-rollback`):** Zeigt verfügbare Release-Tags an und ermöglicht bei Bedarf das gezielte Zurückwechseln auf eine frühere Version (z. B. `domq-rollback v4.58.4`).
 
 ## 📱 Nutzung auf dem iPad (iPadOS · iSH & UTM)
 1. In **iSH Shell** einmalig `apk add --no-cache bash curl ca-certificates python3 whois openssl git unzip` ausführen.
