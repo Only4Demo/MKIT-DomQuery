@@ -60,6 +60,7 @@ demo_args = {
 }
 
 offline_fallbacks = {
+    "domq-top": "⚡ MKIT-DomQuery · 5-Sekunden-Cheat-Sheet (Top-7-Alltagsbefehle)\n1. domq  2. domq-check  3. domq-de  4. domq-matrix  5. domq-gen  6. domq-expose  7. domq-ui",
     "domq": "--help",
     "domq": "🚀 MKIT-DomQuery v" + ver + " – Schnellstart (domq)\n1) Wunschname prüfen  2) Matrix  3) Namen erfinden  4) TUI-Cockpit (45 Befehle)",
     "domq-ui": "🌐 MKIT-DomQuery v" + ver + " · Interaktives 2-Ebenen-Menü\n1) Schnell-Check  2) Matrix  3) Marken/Social  4) Security\nAlle 43 Befehle in 5 Kategorien auswählbar.",

@@ -2468,6 +2468,7 @@ function domq-help {
     Write-Host " 37. domq-test [basisname | -Live [befehl1 befehl2 ...|-All|-List]]" -ForegroundColor White
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor DarkGray
     Write-Host " 38. domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
+  domq-top · 5-Sekunden-Cheat-Sheet der Top-7-Alltagsbefehle
   domq-ui (2-Ebenen-Menü: 9 Workflows + 43 Befehle)" -ForegroundColor White
     Write-Host "     Beispiel: domq-ui" -ForegroundColor DarkGray
     Write-Host " 39. domq-uninstall [-Purge]" -ForegroundColor White
@@ -2569,6 +2570,21 @@ function domq-release {
     }
     Write-Host "  ℹ️  domq-release ($Version) ist ausschließlich für den Entwicklungs-Mac (macOS/Zsh) vorgesehen." -ForegroundColor Yellow
     Show-DomQFooter
+}
+
+function domq-top {
+  if ($args -contains "--help" -or $args -contains "-h" -or $args -contains "-help") { Show-DomQCmdHelp "domq-top"; return }
+  Write-Host "╔══════════════════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+  Write-Host "║  ⚡ MKIT-DomQuery · 5-Sekunden-Cheat-Sheet (Top-7-Alltagsbefehle)        ║" -ForegroundColor Cyan
+  Write-Host "╠══════════════════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+  Write-Host "║  1. domq                         → 4-Punkte-Schnellstart-Menü            ║"
+  Write-Host "║  2. domq-check <name> [--full]   → All-in-One Check (DACH/DNS/DPMA/Web)  ║"
+  Write-Host "║  3. domq-de <name>               → Schneller .de-Verfügbarkeits-Check    ║"
+  Write-Host "║  4. domq-matrix <n1> <n2>        → Bis zu 8 Wunschnamen vergleichen      ║"
+  Write-Host "║  5. domq-gen --word <stamm> 5 de → Freie Wort-Alternativen erfinden      ║"
+  Write-Host "║  6. domq-expose <domain>         → Kunden-Exposé & PDF-Pitch erstellen   ║"
+  Write-Host "║  7. domq-ui                      → Vollständiges TUI-Cockpit (46 Befehle)║"
+  Write-Host "╚══════════════════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 }
 
 function domq {

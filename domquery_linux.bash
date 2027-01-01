@@ -2084,6 +2084,7 @@ _domq_help_core() {
   printf " 29. ${c}domq-stats${r} [--export|--reset]\n     Beispiel: ${y}domq-stats${r}\n"
   printf " 30. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
   printf " 31. ${c}domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
+  domq-top · 5-Sekunden-Cheat-Sheet der Top-7-Alltagsbefehle
   domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 43 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 43 Befehle nach 5 Kategorien gruppiert an.\n"
   printf " 32. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
   printf " 33. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
@@ -4257,6 +4258,21 @@ domq-check() {
   fi
 }
 
+
+domq-top() {
+  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-top"; return 0; }
+  printf "\033[36m╔══════════════════════════════════════════════════════════════════════════╗\033[0m\n"
+  printf "\033[36m║  ⚡ MKIT-DomQuery · 5-Sekunden-Cheat-Sheet (Top-7-Alltagsbefehle)        ║\033[0m\n"
+  printf "\033[36m╠══════════════════════════════════════════════════════════════════════════╣\033[0m\n"
+  echo "║  1. domq                         → 4-Punkte-Schnellstart-Menü            ║"
+  echo "║  2. domq-check <name> [--full]   → All-in-One Check (DACH/DNS/DPMA/Web)  ║"
+  echo "║  3. domq-de <name>               → Schneller .de-Verfügbarkeits-Check    ║"
+  echo "║  4. domq-matrix <n1> <n2>        → Bis zu 8 Wunschnamen vergleichen      ║"
+  echo "║  5. domq-gen --word <stamm> 5 de → Freie Wort-Alternativen erfinden      ║"
+  echo "║  6. domq-expose <domain>         → Kunden-Exposé & PDF-Pitch erstellen   ║"
+  echo "║  7. domq-ui                      → Vollständiges TUI-Cockpit (46 Befehle)║"
+  printf "\033[36m╚══════════════════════════════════════════════════════════════════════════╝\033[0m\n"
+}
 
 domq() {
   [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq"; return 0; }

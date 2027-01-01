@@ -479,5 +479,12 @@
       "<wunschname> (Direkt-Check)",
       "--help"
     ]
+  ],
+  "domq-top": [
+    "domq-top",
+    "Kompaktes 5-Sekunden-Cheat-Sheet der Top-7-Alltagsbefehle (12-Zeilen-Karte)",
+    [
+      "--help"
+    ]
   ]
 }
