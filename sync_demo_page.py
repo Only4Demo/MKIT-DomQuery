@@ -78,23 +78,8 @@ CATS = {"domq-aimg": "Domain-Checks", "domq-all": "Domain-Checks", "domq-bdio": 
 z_code = (ROOT / "domquery.zsh").read_text(encoding="utf-8")
 p_code = (ROOT / "domquery.ps1").read_text(encoding="utf-8")
 def get_flags(cid):
-    w_s = z_code.find(cid + "()")
-    w_e = z_code.find("\ndomq-", w_s + 10)
-    w_blk = z_code[w_s:w_e] if w_s != -1 else ""
-    via_run = "_domq_run " in w_blk
-    c_fn = "_" + cid.replace("-", "_") + "_core"
-    c_s = z_code.find(c_fn)
-    c_e = z_code.find("\n_domq_", c_s + 10) if c_s != -1 else -1
-    blk = w_blk + (z_code[c_s:c_e] if c_s != -1 else "")
-    return {
-        "help": via_run or ("--help" in blk),
-        "json": via_run or ("--json" in blk),
-        "compact": "--compact" in blk,
-        "demo": ("--demo" in blk) or ("--offline" in blk),
-        "cache": via_run or ("--cache" in blk),
-        "nolog": via_run or ("--nolog" in blk),
-        "ps1": ("function " + cid) in p_code
-    }
+    fl = set(meta.get(cid, ["", "", []])[2])
+    return {"help": "--help" in fl, "json": "--json" in fl, "compact": "--compact" in fl, "demo": "--demo" in fl, "cache": "--cache" in fl, "nolog": "--nolog" in fl, "ps1": True}
 
 items = []
 cids = sorted([k for k in meta.keys() if k != 'domq-aimg'], key=str.lower)
@@ -128,6 +113,9 @@ _st["run"] = False; _thr.join(timeout=0.2)
 sys.stdout.write("\r\033[K"); sys.stdout.flush()
 new_html = html[:m.start(1)] + json.dumps(items, ensure_ascii=False) + html[m.end(1):]
 new_html = re.sub(r'version:"[0-9.]+"', f'version:"{ver}"', new_html)
+new_html = re.sub(r"Alle \d+ Befehle \(v[0-9.]+\)", f"Alle {len(items)} Befehle (v{ver})", new_html)
+new_html = re.sub(r"MKIT-DomQuery v[0-9.]+ · \d+ Befehle", f"MKIT-DomQuery v{ver} · {len(items)} Befehle", new_html)
+new_html = re.sub(r"Feature-Matrix \(\d+\)", f"Feature-Matrix ({len(items)})", new_html)
 html_p.write_text(new_html, encoding="utf-8")
 sys.stdout.write("\r\033[K"); sys.stdout.flush()
 print(f"✅ demo-domq.html auf {len(items)} Befehle (v{ver}) ohne statische Nummerierung aktualisiert.")

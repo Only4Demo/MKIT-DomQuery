@@ -2,7 +2,7 @@
 
 # 🌐 MKIT-DomQuery
 
-> **🚀 Sofort im Browser testen (ohne Installation):** **[live.domquery.de](https://live.domquery.de)** · Hybrid Web-Cockpit & Web-Terminal (47/50 Befehle)
+> **🚀 Sofort im Browser testen (ohne Installation):** **[live.domquery.de](https://live.domquery.de)** · Hybrid Web-Cockpit & Web-Terminal (50/50 Befehle)
  (`DomQuery.de`)
 
 > **🤖 Transparenzhinweis gemäß EU AI Act (Verordnung (EU) 2024/1689, Art. 50):**  
@@ -104,7 +104,7 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 
 ![MKIT-DomQuery 8-Phasen End-to-End Lifecycle (AI GENERATED)](./assets/domq-lifecycle.svg)
 
-## 🛠 Befehlsübersicht nach Kategorien (47 öffentliche Befehle + 1 geheim)
+## 🛠 Befehlsübersicht nach Kategorien (50 öffentliche Befehle + 1 geheim)
 
 > **Schnellnavigation:**  
 > [🌐 Domain-Checks (11)](#kat-checks) · [🛡️ Analyse & Sicherheit (12)](#kat-analyse) · [🧬 Generator & Serien (3)](#kat-generator) · [👁️ Watchlist & Automation (4)](#kat-watchlist) · [⚙️ Verwaltung & System (16)](#kat-system)

@@ -368,3 +368,6 @@ for _hf, _pairs in [
             _ht = _re.sub(_pat, _rep, _ht)
         open(_hf, "w", encoding="utf-8").write(_ht)
 print(f"🖼️  Dynamische Social-Preview (DomQ-Bot) & HTML-Zähler aktualisiert ({_pub_cnt} Befehle, {_test_cnt}/{_test_cnt} Tests, {_ver}).")
+
+import subprocess
+subprocess.run(["python3", "check_harmony.py"], check=True)
