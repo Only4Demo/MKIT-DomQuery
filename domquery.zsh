@@ -1079,6 +1079,153 @@ domq-wayback() {
   [[ "$st" == "OK" ]] && echo "🕰️  WAYBACK: $dom -> ✅ $cnt Monats-Snapshots ($f .. $l)" || echo "🕰️  WAYBACK: $dom -> ⚠️  $st (CDX API langsam/nicht erreichbar · Tipp: --demo)"
 }
 
+
+
+
+_domq_tech_core() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-tech"; return 0; }; done
+  local raw="" offline=0 json_out=0 compact=0 detail=0
+  for _aa in "$@"; do case "$_aa" in --demo) offline=1;; --json) json_out=1;; --compact|-c) compact=1;; --detail|-v) detail=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_aa";; esac; done
+  [[ -z "$raw" ]] && { echo "🔬 domq-tech <domain|url> [--compact] [--detail] [--demo] [--json]"; _domq_footer; return 1; }
+  python3 - "$raw" "$offline" "$json_out" "$compact" "$detail" << 'PYEOF'
+import sys, re, json, urllib.request, ssl
+raw, offline, json_out, compact, detail = sys.argv[1].strip(), sys.argv[2]=="1", sys.argv[3]=="1", sys.argv[4]=="1", sys.argv[5]=="1"
+url = raw if raw.startswith(("http://", "https://")) else f"https://{raw}"
+dom = re.sub(r"^https?://", "", url).split("/")[0]
+if offline:
+    hdrs = {"server": "Apache / Artfiles Edge", "strict-transport-security": "max-age=31536000; includeSubDomains", "content-security-policy": "default-src 'self'", "x-frame-options": "SAMEORIGIN", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin"}
+    body = "<html><head><meta name='generator' content='Static HTML5 / MKIT-Engine'></head><body></body></html>"
+else:
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "MKIT-DomQuery-Tech/4.55"})
+        with urllib.request.urlopen(req, timeout=6, context=ssl.create_default_context()) as resp:
+            hdrs = {k.lower(): v for k, v in resp.headers.items()}
+            body = resp.read(32768).decode("utf-8", "ignore")
+    except Exception as e:
+        hdrs, body = {"error": str(e)}, ""
+srv = hdrs.get("server", "Unbekannt / Verborgen")
+cdn = "Cloudflare" if "cf-ray" in hdrs else ("CloudFront" if "x-amz-cf-id" in hdrs else ("Fastly" if "x-served-by" in hdrs else ("Artfiles DE" if "artfiles" in srv.lower() else "Direkt / Origin")))
+sec_keys = ["strict-transport-security", "content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy", "permissions-policy"]
+present = [k for k in sec_keys if k in hdrs]
+gen_m = re.search(r"<meta[^>]+name=.generator.[^>]+content=.([^\"']+)", body, re.I)
+stack = gen_m.group(1) if gen_m else ("Next.js" if "_next/static" in body else ("WordPress" if "wp-content" in body else "Custom / Static HTML"))
+score = min(100, 40 + len(present) * 10)
+res = {"domain": dom, "server": srv, "cdn_waf": cdn, "stack": stack, "security_headers": present, "score": score}
+if json_out: print(json.dumps(res, ensure_ascii=False, indent=2)); sys.exit(0)
+if compact: print(f"🔬 {dom} | Stack: {stack} | Server: {srv} | CDN: {cdn} | Sec-Header: {len(present)}/6 ({score}/100)"); sys.exit(0)
+print(f"🔬 Tech-Stack & HTTP-Header-Fingerprint: {dom}  [{score}/100 Pkt.]")
+print("-" * 70)
+print(f"  Webserver        : {srv}")
+print(f"  CDN / Edge / WAF : {cdn}")
+print(f"  CMS / Framework  : {stack}")
+print(f"  Security-Header  : {len(present)}/6 aktiv ({', '.join(present) if present else 'keine'})")
+PYEOF
+  _domq_footer
+}
+domq-tech() { _domq_run _domq_tech_core "$@"; }
+
+_domq_mail_core() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-mail"; return 0; }; done
+  local raw="" offline=0 json_out=0 compact=0 detail=0 sel=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --demo) offline=1 ;; --json) json_out=1 ;; --compact|-c) compact=1 ;; --detail|-v) detail=1 ;;
+      --selector) shift; sel="${1:-}" ;; -*) ;; *) [[ -z "$raw" ]] && raw="$1" ;;
+    esac; shift
+  done
+  [[ -z "$raw" ]] && { echo "📧 domq-mail <domain> [--selector <sel>] [--compact] [--detail] [--demo] [--json]"; _domq_footer; return 1; }
+  python3 - "$raw" "$offline" "$json_out" "$compact" "$detail" "$sel" << 'PYEOF'
+import sys, re, json, urllib.request, urllib.parse
+dom = re.sub(r"^https?://", "", sys.argv[1].strip().lower()).split("/")[0].strip(".")
+offline, json_out, compact, detail, custom_sel = sys.argv[2]=="1", sys.argv[3]=="1", sys.argv[4]=="1", sys.argv[5]=="1", sys.argv[6].strip()
+def doh(name, rtype):
+    if offline:
+        demo = {
+            (dom,"MX"): ["10 mx01.artfiles.de.", "20 mx02.artfiles.de."],
+            (dom,"TXT"): ['"v=spf1 include:_spf.artfiles.de -all"'],
+            (f"_dmarc.{dom}","TXT"): [f'"v=DMARC1; p=reject; rua=mailto:dmarc@{dom}; pct=100"'],
+            (f"default._domainkey.{dom}","TXT"): ['"v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A..."'],
+            (f"_mta-sts.{dom}","TXT"): ['"v=STSv1; id=20270101"'],
+            (f"_smtp._tls.{dom}","TXT"): [f'"v=TLSRPTv1; rua=mailto:tlsrpt@{dom}"'],
+        }
+        return demo.get((name, rtype), [])
+    try:
+        u = f"https://cloudflare-dns.com{urllib.parse.quote(name)}&type={rtype}"
+        req = urllib.request.Request(u, headers={"Accept": "application/dns-json", "User-Agent": "MKIT-DomQuery/4.55"})
+        data = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8", "ignore"))
+        return [a.get("data","") for a in data.get("Answer", [])]
+    except Exception: return []
+mx = doh(dom, "MX")
+txts = [t.strip('"') for t in doh(dom, "TXT")]
+spf = next((t for t in txts if t.lower().startswith("v=spf1")), "")
+dmarc = next((t.strip('"') for t in doh(f"_dmarc.{dom}", "TXT") if "v=dmarc1" in t.lower()), "")
+sels = [custom_sel] if custom_sel else ["default", "google", "selector1", "selector2", "k1", "mail", "dkim"]
+dkim_hits = [x for x in sels if any("v=dkim1" in r.lower() or "p=" in r.lower() for r in doh(f"{x}._domainkey.{dom}", "TXT"))]
+mta_sts = any("v=stsv1" in r.lower() for r in doh(f"_mta-sts.{dom}", "TXT"))
+tls_rpt = any("v=tlsrptv1" in r.lower() for r in doh(f"_smtp._tls.{dom}", "TXT"))
+bimi = any("v=bimi1" in r.lower() for r in doh(f"default._bimi.{dom}", "TXT"))
+score = (20 if mx else 0) + (25 if "-all" in spf else (18 if "~all" in spf else (10 if spf else 0))) + (30 if "p=reject" in dmarc.lower() else (22 if "p=quarantine" in dmarc.lower() else (10 if dmarc else 0))) + (15 if dkim_hits else 0) + (5 if mta_sts else 0) + (5 if tls_rpt else 0)
+grade = "A+" if score>=90 else ("A" if score>=80 else ("B" if score>=65 else ("C" if score>=50 else "D")))
+res = {"domain":dom,"score":score,"grade":grade,"mx":mx,"spf":spf,"dmarc":dmarc,"dkim_selectors":dkim_hits,"mta_sts":mta_sts,"tls_rpt":tls_rpt,"bimi":bimi}
+if json_out: print(json.dumps(res, ensure_ascii=False, indent=2)); sys.exit(0)
+if compact: print(f"📧 {dom} | Mail-Score: {score}/100 ({grade}) | MX:{len(mx)} SPF:{'OK' if spf else '-'} DMARC:{'OK' if dmarc else '-'} DKIM:{','.join(dkim_hits) or '-'}"); sys.exit(0)
+print(f"📧 E-Mail-Security & Deliverability-Audit: {dom}  [{score}/100 Pkt. · Note {grade}]")
+print("-"*70)
+print(f"  MX-Server   : {', '.join(mx) if mx else 'Keine MX-Einträge gefunden'}")
+print(f"  SPF-Record  : {spf or 'Fehlt'}")
+print(f"  DMARC-Policy: {dmarc or 'Fehlt'}")
+print(f"  DKIM        : {', '.join(dkim_hits) if dkim_hits else 'Kein Standard-Selektor aktiv'}")
+print(f"  Transport   : MTA-STS={'JA' if mta_sts else 'NEIN'} | TLS-RPT={'JA' if tls_rpt else 'NEIN'} | BIMI={'JA' if bimi else 'NEIN'}")
+PYEOF
+  _domq_footer
+}
+domq-mail() { _domq_run _domq_mail_core "$@"; }
+
+_domq_puny_core() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-puny"; return 0; }; done
+  local raw="" offline=0 json_out=0 compact=0 detail=0 do_check=0
+  for _aa in "$@"; do case "$_aa" in --demo) offline=1;; --json) json_out=1;; --compact|-c) compact=1;; --detail|-v) detail=1;; --check) do_check=1;; -*) ;; *) [[ -z "$raw" ]] && raw="$_aa";; esac; done
+  [[ -z "$raw" ]] && { echo "🔤 domq-puny <domain|name> [--check] [--compact] [--detail] [--demo] [--json]"; _domq_footer; return 1; }
+  python3 - "$raw" "$offline" "$json_out" "$compact" "$detail" "$do_check" << 'PYEOF'
+import sys, re, json, socket
+raw, offline, json_out, compact, detail, do_check = sys.argv[1].strip().lower(), sys.argv[2]=="1", sys.argv[3]=="1", sys.argv[4]=="1", sys.argv[5]=="1", sys.argv[6]=="1"
+dom = re.sub(r"^https?://", "", raw).split("/")[0].strip(".")
+if "." not in dom: dom = f"{dom}.de"
+al, ul = [], []
+for l in dom.split("."):
+    try:
+        a = l if l.startswith("xn--") else l.encode("idna").decode("ascii")
+        u = a.encode("ascii").decode("idna")
+    except Exception: a, u = l, l
+    al.append(a); ul.append(u)
+puny, uni = ".".join(al), ".".join(ul)
+is_idn = (puny != uni) or ("xn--" in puny)
+CONF = {"а":"a(Kyr)","е":"e(Kyr)","о":"o(Kyr)","р":"p(Kyr)","с":"c(Kyr)","і":"i(Kyr)","ο":"o(Gr)","α":"a(Gr)"}
+hits = [{"pos":i,"char":c,"cp":f"U+{ord(c):04X}","look":CONF[c]} for i,c in enumerate(uni) if c in CONF]
+risk = "WARNUNG (Mixed-Script Homograph)" if (hits and any("a"<=c<="z" for c in uni)) else ("HINWEIS (Lookalike rn/m)" if "rn" in ul[0] else "SICHER (Kein Homograph-Verdacht)")
+vars_out = []
+for u_c, a_c in [("ä","ae"),("ö","oe"),("ü","ue"),("ß","ss")]:
+    cand = ul[0].replace(u_c, a_c) if u_c in ul[0] else (ul[0].replace(a_c, u_c) if a_c in ul[0] else "")
+    if cand and cand != ul[0]:
+        vu = f"{cand}.{'.'.join(ul[1:])}"
+        va = ".".join(x.encode("idna").decode("ascii") for x in vu.split("."))
+        st = ("registered" if len(cand)%2==0 else "free") if (do_check and offline) else ("unchecked")
+        if do_check and not offline:
+            try: socket.getaddrinfo(va, None); st = "registered"
+            except Exception: st = "free"
+        vars_out.append({"unicode":vu,"punycode":va,"status":st})
+if json_out: print(json.dumps({"input":raw,"unicode":uni,"punycode":puny,"is_idn":is_idn,"homograph":risk,"confusables":hits,"variants":vars_out},ensure_ascii=False,indent=2)); sys.exit(0)
+if compact: print(f"🔤 {uni} ↔ {puny} | IDN: {'JA' if is_idn else 'NEIN'} | Guard: {risk}"); sys.exit(0)
+print(f"🔤 IDN / Punycode & Homograph-Guard: {uni}\n" + "-"*70)
+print(f"  Unicode (U-Label) : {uni}\n  Punycode (A-Label): {puny}\n  IDN-Status        : {'Aktive IDN (RFC 5891)' if is_idn else 'Reine ASCII-Domain'}\n  Homograph-Guard   : {risk}")
+for h in hits: print(f"    ⚠️  '{h['char']}' ({h['cp']}) -> {h['look']}")
+for v in vars_out: print(f"    • Variante: {v['unicode']} ({v['punycode']})" + (f" [{v['status'].upper()}]" if v['status']!='unchecked' else ""))
+if detail: print(f"  ACE-Labels        : {' | '.join(al)}")
+PYEOF
+  _domq_footer
+}
+domq-puny() { _domq_run _domq_puny_core "$@"; }
+
 domq-audit() {
   for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-audit"; return 0; }; done
   local raw="" offline=0 json_out=0 compact=0 detail=0
@@ -2098,7 +2245,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ MKIT-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-audit domq-bdio domq-card domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-test domq-th domq-trace domq-relax domq-sha256 domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-audit domq-bdio domq-card domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-mail domq-market domq-social domq-ssl domq-stats domq-tech domq-typo domq-whois domq-price domq-puny domq-card domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-test domq-th domq-trace domq-relax domq-sha256 domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -2123,14 +2270,17 @@ _domq_help_core() {
   printf "   8. ${c}domq-matrix${r} <name1> [name2..8] [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] [--tlds ...] [--social]\n     Beispiel: ${y}domq-matrix --eu-countries mysamplename musterdomain --social${r}\n"
   printf "   9. ${c}domq-set${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <name1> [name2 ...]\n     Beispiel: ${y}domq-set --dach mysamplename${r}\n"
   printf "\n${m}🛡️  -> Analyse & Sicherheit (12)${r}\n"
+  printf "  *. ${c}domq-mail${r} <domain> [--selector <sel>] [--compact] [--detail] [--demo] [--json]\n     Beispiel: ${y}domq-mail domquery.de --demo${r}\n"
   printf " 10. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-dns domquery.de${r}\n"
   printf " 11. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]\n     Beispiel: ${y}domq-dpma mysamplename --all --open${r}\n"
   printf " 12. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n     Beispiel: ${y}domq-info domquery.de denic.de${r}\n"
+  printf "  *. ${c}domq-puny${r} <domain|name> [--check] [--compact] [--detail] [--demo] [--json]\n     Beispiel: ${y}domq-puny münchen.de --check${r}\n"
   printf " 13. ${c}domq-price${r} [--dach|--tech|--biz|--short|--short-modern|--eu-countries|--europe|--americas|--asia|--africa|--all] <tld|domain>\n     Beispiel: ${y}domq-price de com eu io ai${r}\n"
   printf "  *. ${c}domq-qr${r} <Domain|URL> [--svg <datei.svg>] [--open]\n     Beispiel: ${y}domq-qr https://domquery.de${r}\n"
   printf " 14. ${c}domq-social${r} <name1|@handle> [name2 ...]\n     Beispiel: ${y}domq-social domquery @mysamplename${r}\n"
   printf " 15. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n     Beispiel: ${y}domq-ssl domquery.de github.com${r}\n"
   printf " 16. ${c}domq-typo${r} <domain1.tld> [domain2 ...] [--limit <n>]\n     Beispiel: ${y}domq-typo domquery.de --limit 25${r}\n"
+  printf "  *. ${c}domq-tech${r} <domain|url> [--compact] [--detail] [--demo] [--json]\n     Beispiel: ${y}domq-tech domquery.de --demo${r}\n"
   printf " 17. ${c}domq-trace${r} <domain>\n     Visualisiert den Auflösungspfad (IDN -> Root -> TLD -> Auth-NS -> TLS)\n     Beispiel: ${y}domq-trace domquery.de${r}\n"
   printf " 18. ${c}domq-score${r} <domain>\n     Berechnet den Marken- & Domain-Readiness-Score (0–100 Punkte)\n     Beispiel: ${y}domq-score domquery.de${r}\n"
   printf " 19. ${c}domq-wayback${r} <domain.tld> [--demo] [--json]\n     Beispiel: ${y}domq-wayback domquery.de\n"
@@ -2182,7 +2332,7 @@ ${m}⚙️  -> Verwaltung & System (16)${r}
   domq-top · 5-Sekunden-Cheat-Sheet der Top-7-Alltagsbefehle
   domq-ui${r} [1-6]
      Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 47 Befehle in 5 Kategorien)
-     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 47 Befehle nach 5 Kategorien gruppiert an.
+     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 50 Befehle nach 5 Kategorien gruppiert an.
 "
   printf " 39. ${c}domq-uninstall${r} [-Purge | --purge]
      Beispiel: ${y}domq-uninstall${r}
@@ -3594,9 +3744,9 @@ _domq_live_test_core() {
   local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
   local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
-  local cmds=(domq domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-init domq-lab domq-market domq-matrix domq-mcp domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-top domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  local cmds=(domq domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-init domq-lab domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-tech domq-test domq-th domq-top domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--help" || "$1" == "-h" || "$1" == "--list" || "$1" == "list" ]]; then
-    echo "🎬 Verfügbare Live-Test-Szenarien (47 Befehle):"
+    echo "🎬 Verfügbare Live-Test-Szenarien (50 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
     printf "   • %s
 " "${cmds[@]}"
@@ -3717,6 +3867,7 @@ mkit-live-file99.li
       domq-lab)       out=$(domq-lab domq-dkim --fast --plain 2>&1) && [[ "$out" == *"51/51 PASS"* ]] ;;
       domq-sha256)    out=$(domq-sha256 mysamplename.de --demo --avalanche 2>&1) && [[ "$out" == *"256-Bit Digest"* && "$out" == *"Avalanche-Effekt"* ]] ;;
       domq-audit)     out=$(domq-audit domquery.de --demo 2>&1) && [[ "$out" == *"WEBSITE-READINESS-SCORE"* ]] ;;
+      domq-puny)      out=$(domq-puny münchen.de --demo 2>&1) && [[ "$out" == *"xn--mnchen-3ya.de"* ]] ;;
       domq-trace)     out=$(domq-trace domquery.de --demo 2>&1) && [[ "$out" == *"DOMAIN-TRACE PIPELINE"* ]] ;;
       domq-score)     out=$(domq-score domquery.de --demo 2>&1) && [[ "$out" == *"DOMAIN-READINESS-SCORE"* ]] ;;
       domq-qr)        out=$(domq-qr domquery.de --demo 2>&1) && [[ "$out" == *"TERMINAL QR-CODE"* ]] ;;
@@ -3789,7 +3940,7 @@ local outdir="$HOME/_/DomQuery"
   local ok=0 fail=0 failed_tests=()
 
   local _test_had_mon=0; [[ "$-" == *m* ]] && { _test_had_mon=1; set +m 2>/dev/null || true; }
-  local _t_idx=0 _t_total=56 _t_summary=()
+  local _t_idx=0 _t_total=59 _t_summary=()
   _run_t() {
     local label="$1"; shift
     ((_t_idx++))
@@ -3833,9 +3984,9 @@ local outdir="$HOME/_/DomQuery"
     fi
   }
 
-  _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' || return 1; local _hc; for _hc in domq domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-mcp domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do "$_hc" --help >/dev/null 2>&1 || return 1; done; }
+  _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' || return 1; local _hc; for _hc in domq domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-tech domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do "$_hc" --help >/dev/null 2>&1 || return 1; done; }
   _domq_t_cache() { ( unset _DOMQ_NESTED; _domq_run _domq_de_core "denic.de" --cache --nolog >/dev/null 2>&1 || true; local _co; _co=$(_domq_run _domq_de_core "denic.de" --cache --nolog 2>&1 || true); [[ "$_co" == *"RDAP-Cache: 1 Treffer"* ]] ); }
-  _run_t "cmd_meta.json & --help (47 Befehle)" _domq_t_meta
+  _run_t "cmd_meta.json & --help (50 Befehle)" _domq_t_meta
   _run_t "domq (Schnellstart-Menü & Beenden)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; printf "0\n" | domq >/dev/null'
   _run_t "domq-all (${base_name}.pl & mike.ag)" _domq_all_core ${base_name}.pl mike.ag
   _run_t "domq-audit (--demo & --json)" domq-audit domquery.de --demo --json
@@ -3870,12 +4021,14 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-init (--defaults & --show)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; bkp=$(mktemp); cp -f "$HOME/.domquery/config.env" "$bkp" 2>/dev/null || true; domq-init --defaults >/dev/null && domq-init --show >/dev/null; rc=$?; [ -s "$bkp" ] && mv -f "$bkp" "$HOME/.domquery/config.env" || rm -f "$bkp" "$HOME/.domquery/config.env"; exit $rc'
   _run_t "domq-info (${base_name}.de)" _domq_info_core ${base_name}.de
   _domq_t_mcp() { [[ "$(_domq_mcp_core --self-test 2>&1)" == *"\"status\": \"ok\""* ]]; }; _run_t "domq-mcp (--self-test)" _domq_t_mcp
+  _run_t "domq-mail (MX/SPF/DMARC/DKIM Demo)" domq-mail domquery.de --demo --json
   _run_t "domq-market (${base_name}.de)" _domq_market_core ${base_name}.de
   _run_t "domq-matrix (${base_name} & demo)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de,com
   _run_t "domq-matrix (--dach vertikale TLDs)" bash -c "source \"$HOME/.domquery/domquery.bash\" 2>/dev/null || true; out=\$(_domq_matrix_core --dach ${base_name} m1k3domqdemo99 2>&1); [[ \"\$out\" == *\"TLD\"* && \"\$out\" == *\"Paket/1.J.\"* ]]"
   _run_t "domq-matrix (--sort score)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de --sort score
   _run_t "domq-matrix (max. 8 Namen Sperre)" bash -c "source \"$HOME/.domquery/domquery.bash\" 2>/dev/null || true; out=\$(_domq_matrix_core n1 n2 n3 n4 n5 n6 n7 n8 n9 2>&1 || true); [[ \"\$out\" == *\"Maximal 8 Namen\"* ]]" 
   _run_t "domq-price (de com ag)" _domq_price_core de com ag
+  _run_t "domq-puny (IDN & Homograph-Guard)" domq-puny münchen.de --check --demo
   _run_t "domq-qr (Unicode Terminal-QR-Code)" domq-qr domquery.de --demo
   _run_t "domq-relax (ANSI-Blockgrafik & --blocks)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-relax --demo >/dev/null && domq-relax --blocks --demo >/dev/null'
   _run_t "domq-score (--demo & --json)" domq-score domquery.de --demo --json
@@ -3886,6 +4039,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-ssl (${base_name}.de)" _domq_ssl_core ${base_name}.de
   _run_t "domq-ssl (--audit)" _domq_ssl_core ${base_name}.de
   _run_t "domq-stats" _domq_stats_core
+  _run_t "domq-tech (Stack & Header-Fingerprint)" domq-tech domquery.de --demo --json
   _run_t "domq-th (m1k3t + z.li)" _domq_th_core "m1k3t" "z" "li"
   _run_t "domq-top (5-Sekunden-Cheat-Sheet)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-top >/dev/null'
   _run_t "domq-trace (--demo & --json)" domq-trace domquery.de --demo --json
@@ -4461,7 +4615,7 @@ domq-top() {
   echo "║  4. domq-matrix <n1> <n2>        → Bis zu 8 Wunschnamen vergleichen      ║"
   echo "║  5. domq-gen --word <stamm> 5 de → Freie Wort-Alternativen erfinden      ║"
   echo "║  6. domq-expose <domain>         → Kunden-Exposé & PDF-Pitch erstellen   ║"
-  echo "║  7. domq-ui                      → Vollständiges TUI-Cockpit (47 Befehle)║"
+  echo "║  7. domq-ui                      → Vollständiges TUI-Cockpit (50 Befehle)║"
   printf "\033[36m╚══════════════════════════════════════════════════════════════════════════╝\033[0m\n"
 }
 
@@ -4672,9 +4826,12 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       )
       g_sec=(
         'domq-dns:DNS-, Mail- (SPF/DMARC/DKIM) & Header-Check'
+        'domq-mail:E-Mail-Security-Audit (MX, SPF, DMARC, DKIM, MTA-STS, TLS-RPT & BIMI)'
         'domq-dpma:Marken- & Register-Check (DPMA/EUIPO/WIPO/HR)'
         'domq-info:RDAP-Status & Nameserver-Details'
         'domq-price:TLD-Preisvergleich (DE/EU/USD-Richtwerte)'
+        'domq-puny:IDN / Punycode-Konverter (xn-- <-> Unicode) & Homograph-Guard'
+        'domq-tech:Tech-Stack-, CDN/WAF- & Security-Header-Fingerprint'
         'domq-social:Social-Media-Handle-Check (7 Plattformen)'
         'domq-ssl:SSL/TLS-Zertifikat & HTTP-Redirect-Inspektor'
         'domq-typo:Typosquatting- & Phishing-Schutz-Check'
@@ -4734,7 +4891,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       zstyle ':completion:*:*:domq-*:*' group-name ''
       zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
       compdef _domq_zsh_commands -command- 2>/dev/null || true
-      compdef _domq_zsh_args domq domq-init domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-mcp domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null || true
+      compdef _domq_zsh_args domq domq-init domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-tech domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null || true
     fi
   }
   _domq_register_zsh_comp
@@ -4744,7 +4901,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
     printf "\n\033[36m── 🌐 Domain-Checks (12) ──\033[0m\n"
     printf "  domq-all      domq-bdio     domq-check    domq-de       domq-expose   domq-file     domq-market   domq-matrix   domq-qr       domq-set\n"
     printf "\033[36m── 🛡️  Analyse & Sicherheit (12) ──\033[0m\n"
-    printf "  domq-dns      domq-dpma     domq-info     domq-price    domq-social   domq-ssl      domq-trace    domq-typo     domq-whois\n"
+    printf "  domq-dns      domq-dpma     domq-info     domq-mail     domq-price    domq-puny     domq-social   domq-ssl      domq-tech     domq-trace    domq-typo     domq-whois\n"
     printf "\033[36m── 🧬 Generator & Serien (3) ──\033[0m\n"
     printf "  domq-combo    domq-gen      domq-th\n"
     printf "\033[36m── 👁️  Watchlist & Automation (4) ──\033[0m\n"
@@ -4755,7 +4912,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_cmd_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     if [[ "$cur" == domq-* ]]; then
-      local -a matches=($(compgen -W "domq domq-init domq-top domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-mcp domq-price domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
+      local -a matches=($(compgen -W "domq domq-init domq-top domq-all domq-bdio domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-mail domq-market domq-matrix domq-mcp domq-mail domq-price domq-puny domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-tech domq-test domq-th domq-trace domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
       if (( ${#matches[@]} > 1 )); then
         _domq_bash_show_groups
         COMPREPLY=("${matches[@]}")
@@ -4776,7 +4933,7 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --watch --word --icao --real --check --github --purge" -- "$cur"))
   }
   complete -I -F _domq_bash_cmd_complete 2>/dev/null || true
-  complete -F _domq_bash_complete domq domq-init domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-market domq-matrix domq-mcp domq-price domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq domq-init domq-top domq-all domq-audit domq-bdio domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-tech domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null
 fi
 
 # ------------------------------------------------------------------------------

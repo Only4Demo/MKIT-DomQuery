@@ -22,6 +22,9 @@ old = {re.sub(r"^\d+\.\s*", "", x["id"]): x for x in json.loads(m.group(1))}
 demo_args = {
     "domq-aimg": "domquery.de --demo",
     "domq-audit": "domquery.de --demo --compact",
+    "domq-puny": "münchen.de --check --demo",
+    "domq-mail": "domquery.de --demo",
+    "domq-tech": "domquery.de --demo",
     "domq-wayback": "domquery.de --demo",
     "domq-trace": "domquery.de --demo",
     "domq-score": "mysamplename.de --demo",

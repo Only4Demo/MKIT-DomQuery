@@ -1,3 +1,7 @@
+import sys, time
+def _step(n, tot, msg):
+    b = "█" * int(10 * n / tot) + "░" * (10 - int(10 * n / tot))
+    sys.stdout.write(f"\r  [{b}] {n}/{tot} {msg:<42}\n"); sys.stdout.flush()
 import json
 import re
 #!/usr/bin/env python3
@@ -145,7 +149,10 @@ def sync_prompt_fortsetzung():
 if __name__ == "__main__":
     build_unix()
     sync_prompt_fortsetzung()
+    _step(1, 4, 'Build & Shell-Sync abgeschlossen')
+    _step(2, 4, 'Landingpage & Social-Preview prüfen')
     sync_landingpage()
+    _step(3, 4, 'Parität, Leak-Guard & Hilfebox prüfen')
     verify_syntax()
     write_sha256sums()
     
@@ -264,11 +271,12 @@ print(f"📘 Hilfe-Paritäts-Test: {len(_cmds_sorted)}/{len(_cmds_sorted)} Befeh
 _pub = set(_meta.keys()) - {"domq-aimg"}
 _hblk = _zh
 _hcmds = set(_re.findall(r"\bdomq(?:-[a-z0-9-]+)?\b", _hblk))
-_cblk = _z.split("domq-1-check")[1].split("compdef")[0]
+_cblk = _z.split("_domq_zsh_commands()")[1].split("compdef")[0]
 _ccmds = set(_re.findall(r"'(domq(?:-[a-z0-9-]+)?):", _cblk))
 assert not (_pub - _hcmds), f"❌ Fehlt in domq-help: {sorted(_pub - _hcmds)}"
 assert not (_pub - _ccmds), f"❌ Fehlt in Tab-Completion: {sorted(_pub - _ccmds)}"
 assert "domq-aimg" not in _ccmds, "❌ Geheimer Befehl domq-aimg darf nicht in Tab-Completion stehen"
+_step(4, 4, "Tab-Completion & Vollständigkeit prüfen")
 print(f"✅ Vollständigkeits-Check: {len(_pub)}/{len(_pub)} öffentliche Befehle in domq-help & Tab-Completion!")
 
 import os as _os
