@@ -113,3 +113,4 @@ if [ -d "$DQ_OUT" ]; then
 fi
 
 _domq_step 2 "" "Dateien nach ~/.domquery kopiert"
+echo ""

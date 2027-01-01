@@ -3653,7 +3653,8 @@ local outdir="$HOME/_/DomQuery"
   mkdir -p "$outdir"
   local ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local testlog="${outdir}/testlauf_test_${ts}.log"
-  echo "🧪 Starte MKIT-DomQuery Selbsttest (${ts} · Basis: ${base_name})..." | tee -a "$testlog"
+  printf "\n🧪 Starte MKIT-DomQuery Selbsttest (${ts} · Basis: ${base_name})..." | tee -a "$testlog"
+  [ "$_t_compact" -eq 1 ] && echo ""
   local ok=0 fail=0 failed_tests=()
 
   local _test_had_mon=0; [[ "$-" == *m* ]] && { _test_had_mon=1; set +m 2>/dev/null || true; }
