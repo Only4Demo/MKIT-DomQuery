@@ -2394,7 +2394,7 @@ _domq_help_core() {
   printf " 33. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set mysamplename${r}\n"
   printf " 34. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
   printf "
-${m}⚙️  -> Verwaltung & System (16)${r}
+${m}⚙️  -> Verwaltung & System (18)${r}
 "
   printf " 35. ${c}domq-audit${r} <domain|url> [--detail|--compact|--demo|--json]
      Beispiel: ${y}domq-audit domquery.de --compact${r}
@@ -4762,8 +4762,8 @@ domq-ui() {
     printf "\033[36m║  🌐 MKIT-DomQuery (%s) – Hauptmenü (domq-ui)\033[0m\n" "$v"
     printf "\033[36m╠══════════════════════════════════════════════════════════════════\033[0m\n"
     echo "║  1) 🚀 Schnellstart & Kombi-Workflows (9 Workflows)"
-    echo "║  2) 🌐 Domain-Checks (11 Befehle)"
-    echo "║  3) 🛡️  Analyse & Sicherheit (12 Befehle)"
+    echo "║  2) 🌐 Domain-Checks (12 Befehle)"
+    echo "║  3) 🛡️  Analyse & Sicherheit (15 Befehle)"
     echo "║  4) 🧬 Generator & Serien (3 Befehle)"
     echo "║  5) 👁️  Watchlist & Automation (4 Befehle)"
     echo "║  6) ⚙️  Verwaltung & System (16 Befehle)"
@@ -5003,13 +5003,13 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_show_groups() {
     printf "\n\033[36m── 🌐 Domain-Checks (12) ──\033[0m\n"
     printf "  domq-all      domq-bdio     domq-check    domq-de       domq-expose   domq-file     domq-market   domq-matrix   domq-qr       domq-set\n"
-    printf "\033[36m── 🛡️  Analyse & Sicherheit (12) ──\033[0m\n"
+    printf "\033[36m── 🛡️  Analyse & Sicherheit (15) ──\033[0m\n"
     printf "  domq-dns      domq-dpma     domq-info     domq-mail     domq-price    domq-puny     domq-social   domq-ssl      domq-sub      domq-tech     domq-trace    domq-typo     domq-whois\n"
     printf "\033[36m── 🧬 Generator & Serien (3) ──\033[0m\n"
     printf "  domq-combo    domq-gen      domq-th\n"
     printf "\033[36m── 👁️  Watchlist & Automation (4) ──\033[0m\n"
     printf "  domq-diff     domq-expire   domq-export   domq-fav\n"
-    printf "\033[36m── ⚙️  Verwaltung & System (16) ──\033[0m\n"
+    printf "\033[36m── ⚙️  Verwaltung & System (18) ──\033[0m\n"
     printf "  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-relax    domq-lab      domq-sha256   domq          domq-init     domq-top      domq-ui       domq-uninstall domq-update   domq-version\n"
   }
   _domq_bash_cmd_complete() {

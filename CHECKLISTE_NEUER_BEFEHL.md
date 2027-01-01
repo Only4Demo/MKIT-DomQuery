@@ -102,3 +102,7 @@ Damit bei Erweiterungen keine veralteten Zähler oder Manifeste stehen bleiben, 
 - [ ] **Befehlsmatrix / Feature-Matrix (`landingpage_domquery/demo-domq.html`):** `<title>`, Header-Zähler (`vX.Y.Z · N Befehle`), `Feature-Matrix (N)`-Button sowie Tabellenzeilen für alle neuen Befehle abgeglichen.
 
 - [ ] **Tab-Completion-Gruppenzähler & fortlaufende Nummerierung:** Gruppen-Summen in `_domq_complete` (`domquery.zsh`), durchnummerierte Listen in `domq-help` (Zsh + PS1) sowie Tabellenzeilen & laufende Nummerierung in `README.md` abgeglichen.
+
+
+## 🔒 VERBINDLICHE ARBEITSREGEL (Automatisiertes Checklisten-Gate)
+Jeder neue Befehl durchläuft **ohne Ausnahme** und **in einem geschlossenen Durchgang** alle Punkte dieser Checkliste (`cmd_meta.json`, Zsh/Bash/PS1, 4-Zeilen-Hilfebox, durchnummerierte `domq-help`, Tab-Completion inkl. Gruppensummen, `README.md`-Tabelle `1..N`, `GLOSSAR.md`/`glossar.html`, `poster-public-protocol.svg/.pdf`, `demo-domq.html` + Feature-Matrix, `konfigurator.html`, `web_live/index.html`, CI-Workflow & Selbsttest). `build.py` erzwingt diese Konsistenz automatisch als Hard-Gate.

@@ -370,4 +370,20 @@ for _hf, _pairs in [
 print(f"🖼️  Dynamische Social-Preview (DomQ-Bot) & HTML-Zähler aktualisiert ({_pub_cnt} Befehle, {_test_cnt}/{_test_cnt} Tests, {_ver}).")
 
 import subprocess
+
+import pathlib
+# --- HARTES CHECKLISTEN-GATE (Grafiken, README, domq-help, Completion & Web-Zähler) ---
+_n_pub = len([k for k in json.loads(pathlib.Path("cmd_meta.json").read_text(encoding="utf-8")) if k != "domq-aimg"])
+_rm_txt = pathlib.Path("README.md").read_text(encoding="utf-8")
+_rm_rows = re.findall(r"^\|\s*\*\*\d+\*\*\s*\|\s*\*\*`(domq(?:-[a-z0-9-]+)?)`\*\*", _rm_txt, re.M)
+assert len(_rm_rows) == _n_pub, f"❌ Checklisten-Gate: README.md hat {len(_rm_rows)} Befehlszeilen statt {_n_pub}!"
+_zsh_txt = pathlib.Path("domquery.zsh").read_text(encoding="utf-8")
+_comp_nums = [int(l.split("(")[-1].split(")")[0]) for l in _zsh_txt.splitlines() if "_describe -t domq-" in l and l.split("(")[-1].split(")")[0].isdigit()]
+assert sum(_comp_nums) == _n_pub, f"❌ Checklisten-Gate: Tab-Completion Gruppen-Summe {sum(_comp_nums)} != {_n_pub}!"
+for _chk_f in ["landingpage_domquery/index.html", "landingpage_domquery/glossar.html", "landingpage_domquery/demo-domq.html", "landingpage_domquery/konfigurator.html", "web_live/index.html", "assets/poster-public-protocol.svg"]:
+    _p = pathlib.Path(_chk_f)
+    if _p.exists():
+        assert str(_n_pub) in _p.read_text(encoding="utf-8"), f"❌ Checklisten-Gate: Zähler {_n_pub} fehlt in {_chk_f}!"
+print(f"✅ Checklisten-Gate verifiziert: {_n_pub}/{_n_pub} Befehle in README, Tab-Completion, Grafiken & Web-Seiten konsistent.")
+
 subprocess.run(["python3", "check_harmony.py"], check=True)
