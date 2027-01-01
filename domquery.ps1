@@ -1305,10 +1305,10 @@ function Invoke-domquninstallCore {
 
 function Invoke-domqhelpCore {
     $v = Get-DomQVersion
-    Write-Host "🌐 MKIT-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (43 Befehle · AI GENERATED)" -ForegroundColor White
+    Write-Host "🌐 MKIT-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (47 Befehle · AI GENERATED)" -ForegroundColor White
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor Green
-    Write-Host "`n🌐  -> Domain-Checks (10)" -ForegroundColor Magenta
+    Write-Host "`n🌐  -> Domain-Checks (11)" -ForegroundColor Magenta
     Write-Host ("  1. ") -NoNewline; Write-Host "domq-all" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-all mysamplename.com mysamplename.eu mysamplename.ai" -ForegroundColor Yellow
     Write-Host ("  2. ") -NoNewline; Write-Host "domq-check" -ForegroundColor Cyan -NoNewline; Write-Host " <name> [--social] [--typo] [--full]"
@@ -1327,7 +1327,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-matrix mysamplename musterdomain --social" -ForegroundColor Yellow
     Write-Host ("  9. ") -NoNewline; Write-Host "domq-set" -ForegroundColor Cyan -NoNewline; Write-Host " [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]"
     Write-Host "     Beispiel: domq-set --dach mysamplename" -ForegroundColor Yellow
-    Write-Host "`n🛡️  -> Analyse & Sicherheit (10)" -ForegroundColor Magenta
+    Write-Host "`n🛡️  -> Analyse & Sicherheit (12)" -ForegroundColor Magenta
     Write-Host (" 10. ") -NoNewline; Write-Host "domq-dns" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-dns domquery.de" -ForegroundColor Yellow
     Write-Host (" 11. ") -NoNewline; Write-Host "domq-dpma" -ForegroundColor Cyan -NoNewline; Write-Host " <marke1> [marke2 ...] [--open]"
@@ -2234,7 +2234,7 @@ function Invoke-domqtestCore {
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
     Invoke-SingleTest "domq-check (-Audit)" { domq-check -Audit "$baseName.de" }
     Invoke-SingleTest "domq-combo (m1k3,demo + test.pl)" { Invoke-domqcomboCore "m1k3,demo" "test" "pl" }
-    Invoke-SingleTest "domq-completion (43 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/34" } }
+    Invoke-SingleTest "domq-completion (47 Befehle)" { if ($script:DomQMeta.Count -lt 31) { throw "Nur $($script:DomQMeta.Count)/34" } }
     Invoke-SingleTest "domq-de ($baseName.de)" { Invoke-domqdeCore "$baseName.de" }
     Invoke-SingleTest "domq-diff ($baseName.de)" { domq-diff "$baseName.de" -Reset }
     Invoke-SingleTest "domq-diff (-Watch)" { domq-diff -Watch }
@@ -2442,11 +2442,11 @@ function domq-uninstall {
 function domq-update  {
     foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-update"; return } } $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqupdateCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
 function domq-help {
-    Write-Host "🌐 MKIT-DomQuery ($(Get-DomQVersion)) – BEFEHLE NACH KATEGORIEN (43 Befehle · AI GENERATED)" -ForegroundColor Cyan
+    Write-Host "🌐 MKIT-DomQuery ($(Get-DomQVersion)) – BEFEHLE NACH KATEGORIEN (47 Befehle · AI GENERATED)" -ForegroundColor Cyan
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor DarkGray
     Write-Host ""
-    Write-Host "🌐  -> Domain-Checks (10)" -ForegroundColor Cyan
+    Write-Host "🌐  -> Domain-Checks (11)" -ForegroundColor Cyan
     Write-Host "  1. domq-all <domain1.tld> [domain2 ...]" -ForegroundColor White
     Write-Host "     Beispiel: domq-all mysamplename.com mysamplename.eu mysamplename.ai" -ForegroundColor DarkGray
     Write-Host "  2. domq-check <name> [-Social] [-Typo] [-Full]" -ForegroundColor White
@@ -2525,7 +2525,9 @@ function domq-help {
     Write-Host "     Beispiel: domq-release v4.41.4 `"Release-Notiz`"" -ForegroundColor DarkGray
     Write-Host " 34. domq-rollback [version]" -ForegroundColor White
     Write-Host "     Beispiel: domq-rollback v4.41.3" -ForegroundColor DarkGray
-    Write-Host " 35. domq-sha256 [Text] [-Avalanche] [-Self]" -ForegroundColor White
+    Write-Host " 35. domq-mcp [-Serve|-Config|-ListTools|-SelfTest]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-mcp -Config" -ForegroundColor DarkGray
+    Write-Host " 36. domq-sha256 [Text] [-Avalanche] [-Self]" -ForegroundColor White
     Write-Host "     Beispiel: domq-sha256 mysamplename.de -Avalanche" -ForegroundColor DarkGray
     Write-Host " 36. domq-stats [-Export|-Reset]" -ForegroundColor White
     Write-Host "     Beispiel: domq-stats" -ForegroundColor DarkGray
