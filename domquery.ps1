@@ -1908,7 +1908,14 @@ Set-Alias -Name domq-market -Value Invoke-domqmarketCore -Scope Global
 function Invoke-domqexposeCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     $deepMode = ($ArgsList -match "^(?i)--?deep$").Count -gt 0
-    $doms = @($ArgsList | Where-Object { $_ -and $_ -notmatch "^-" })
+    $wlMode = ($ArgsList -match "^(?i)--?(white-label|wl|brand|contact)$").Count -gt 0
+    $wlBrand = ""; $wlContact = ""; $doms = @()
+    for ($i = 0; $i -lt $ArgsList.Count; $i++) {
+        $a = $ArgsList[$i]
+        if ($a -match "^(?i)--?brand$" -and ($i+1) -lt $ArgsList.Count) { $wlMode = $true; $wlBrand = $ArgsList[++$i] }
+        elseif ($a -match "^(?i)--?contact$" -and ($i+1) -lt $ArgsList.Count) { $wlMode = $true; $wlContact = $ArgsList[++$i] }
+        elseif ($a -notmatch "^-") { $doms += $a }
+    }
     if ($doms.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3]" -ForegroundColor Yellow; return }
     if ($doms.Count -gt 3) { Write-Host ("❌ Maximal 3 Domains pro Exposé-Abfrage erlaubt (übergeben: {0})." -f $doms.Count) -ForegroundColor Red; return }
     $outDir = Join-Path $HOME "DomQuery"; if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
@@ -1939,6 +1946,11 @@ function Invoke-domqexposeCore {
         $hSvg = Get-DomQHeroSvg -Dom $dom -Ver $ver -Status $st -Score $bscore
         $bAll = [System.Net.WebUtility]::HtmlEncode("$r1`n`n$r2`n`n$r3`n`n$r4`n`n$r5`n`n$r6`n`n$r7`n`n$r8`n`n$r9")
         $doc = "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Exposé – $dom</title><style>@page{size:A4;margin:16mm 14mm 18mm 14mm;@top-left{content:'MKIT-DomQuery | DomQuery.de';font-size:8pt;color:#64748b}@top-right{content:'Domain-Expose';font-size:8pt;color:#64748b}@bottom-left{content:'DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery (MIT | EU AI Act Art. 50)';font-size:8pt;color:#64748b}@bottom-right{content:'Seite ' counter(page) ' von ' counter(pages);font-size:8pt;color:#64748b}}body{font-family:Segoe UI,sans-serif;background:#ffffff;color:#0f172a;padding:1.5rem}.hd{background:#0f172a;color:#fff;padding:1.3rem;border-radius:10px;border-left:6px solid $sc}pre{background:#fff;border:1px solid #cbd5e1;padding:1rem;border-radius:10px;white-space:pre-wrap;font-size:.82rem}.leg{background:#fffbeb;border:1px solid #f59e0b;padding:1rem;border-radius:10px;margin-top:1rem;font-size:.82rem}</style></head><body><div style='break-after:page;page-break-after:always'><div class='hd'><div>MKIT-DomQuery $ver · $tsH</div><h1>Domain-Exposé: $dom</h1><b>Status-Indikation: $st · ⭐ Brandability-Score: $bscore</b></div><div style='margin-top:1rem'>$hSvg</div></div><pre>$bAll</pre><div class='leg'><b>⚖️ Rechtliche Hinweise:</b> Unverbindliche technische Momentaufnahme ohne Gewähr; keine Rechtsberatung (§ 2 RDG) und kein Reservierungsanspruch. Marken-, Firmen- und Namensrechte (MarkenG, UMV, § 12 BGB, DPMA/EUIPO/WIPO TMview) sind vor Registrierung gesondert zu prüfen. Erstellt mit KI-unterstützter Software (EU AI Act Art. 50).<div style='margin-top:1rem;padding:.85rem 1.1rem;background:#0f172a;color:#cbd5e1;border-radius:10px;font-size:.82rem;display:flex;justify-content:space-between'><span>🌐 <a href='https://domquery.de style='color:#38bdf8'>DomQuery.de</a> · <a href='https://mkit.de style='color:#38bdf8'>MKIT.de</a> · <a href='https://github.com style='color:#38bdf8'>GitHub (#Only4Demo)</a></span><span>🤖 AI GENERATED (EU AI Act Art. 50) · MIT</span></div></div></body></html>"
+        if ($wlMode) {
+            $bEsc = if ($wlBrand) { $wlBrand } else { "Domain-Exposé" }
+            $cEsc = if ($wlContact) { $wlContact } else { "Exposé erstellt im Kundenauftrag" }
+            $doc = $doc.Replace("MKIT-DomQuery | DomQuery.de", $bEsc).Replace("DomQuery.de | MKIT.de | Only4Demo/MKIT-DomQuery", "$bEsc | $cEsc").Replace("MKIT-DomQuery $ver", $bEsc)
+        }
         Set-Content -Path $hf -Value $doc -Encoding UTF8
         $br = @("$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
         if ($br) { Start-Process -FilePath $br -ArgumentList "--headless","--disable-gpu","--no-pdf-header-footer","--print-to-pdf=`"$pf`"","`"file:///$($hf -replace '','/')`"" -Wait -NoNewWindow }

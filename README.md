@@ -121,7 +121,7 @@ Vom ersten Namensentwurf (`domq-gen`) über Marken-, Wert- und Security-Prüfung
 | **3** | **`domq-card`** `<domain> [--theme dark\|light\|minimal\|gold] [--vcard] [--name ...] [--email ...] [--phone ...] [--org ...]` | 85×55 mm Visitenkarten-Entwurf (SVG/PNG/PDF + vCard-3.0-QR-Rückseite) | `domq-card domquery.de --theme gold --vcard` |
 | **4** | **`domq-check`** `<name> [--social] [--typo] [--full]` | All-in-One Schnell-Check für DACH-Set, Preise, DNS, Marken, Social & Typosquatting | `domq-check mysamplename --full` |
 | **5** | **`domq-de`** `<name1[.de]> [name2 ...]` | Prüft `.de`-Domains via DENIC RDAP (inkl. `redemptionPeriod`-Auto-Fav) | `domq-de mysamplename beispiel.de` |
-| **6** | **`domq-expose`** `<domain1> [domain2] [domain3]` | Erstellt ein kompaktes Pitch-Exposé (max. 3 Domains) inkl. Bewertung & Marktcheck | `domq-expose mysamplename.de mysamplename.ai` |
+| **6** | **`domq-expose`** `<domain1> [domain2] [domain3] [--deep\|--white-label\|--brand ...]` | Erstellt ein kompaktes Pitch- & Agentur-Exposé (max. 3 Domains, inkl. White-Label-Modus) | `domq-expose mysamplename.de mysamplename.ai` |
 | **7** | **`domq-file`** `<datei.txt> [--all] [--delay <sek>]` | Prüft Domain-Listen aus Textdateien inkl. Export | `domq-file ~/Desktop/ideen.txt --all` |
 | **8** | **`domq-market`** `<domain1.tld> [domain2 ...] [--open]` | Prüft Marktplatz- & Handelsstatus sowie Marken-/Listing-Signale einer Domain | `domq-market mysamplename.de` |
 | **9** | **`domq-matrix`** `<name1> <name2> [name3 ...] [--tlds ...] [--social]` | Vergleicht mehrere Wunschnamen (max. 8) als kompakte Verfügbarkeits- & Social-Matrix | `domq-matrix mysamplename musterdomain --social` |

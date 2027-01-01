@@ -155,10 +155,13 @@
     ]
   ],
   "domq-expose": [
-    "domq-expose [--deep] [--open] <Domain1> [Domain2] [Domain3]",
-    "Full-Service Domain-Exposé (HTML & PDF + QR)",
+    "domq-expose <domain1> [domain2] [domain3] [--deep] [--white-label] [--brand <Name>] [--contact <Kontakt>]",
+    "Erstellt ein kompaktes Pitch- & Agentur-Exposé (max. 3 Domains, inkl. White-Label-Branding, Bewertung & Marktcheck)",
     [
       "--deep",
+      "--white-label",
+      "--brand",
+      "--contact",
       "--open",
       "--help"
     ]
