@@ -2296,7 +2296,7 @@ function Invoke-DomQRun {
         $s = "$a"
         if ($s -match '^(?i)--?no-?log$') { $noLog = $true }
         elseif ($s -match '^(?i)--?(no-)?belegt$') { $hideBelegtFile = $true }
-        elseif ($s -match '^(?i)--?json$') { $jsonMode = $true; $noLog = $true }
+        elseif ($s -match '^(?i)(--?json|-j)$') { $jsonMode = $true; $noLog = $true }
         else { $cleanArgs += $a }
     }
     $outDir = Join-Path $env:USERPROFILE "_\DomQuery"

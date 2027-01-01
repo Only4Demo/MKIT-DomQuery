@@ -2831,7 +2831,7 @@ _domq_whois_core() {
   for a in "$@"; do
     case "$a" in
       --raw|-raw) raw_mode=true ;;
-      --expiry|-expiry) expiry_mode=true ;;
+      --expiry|-expiry|-e) expiry_mode=true ;;
       --watch|-watch) expiry_mode=true; watch_add=true ;;
       --compact|-c) compact_mode=true ;;
       *) domains+=("$a") ;;
@@ -3638,7 +3638,7 @@ _domq_test_core() {
   for _ta in "$@"; do
     case "$_ta" in
       --help|-h|-help) echo "Verwendung: domq-test [basisname] [--compact]  |  domq-test --live [--compact] [befehl1 ...|--all|--list] [ziel]"; return 0 ;;
-      --compact|-compact) _t_compact=1 ;;
+      --compact|-compact|-c) _t_compact=1 ;;
       --all|-all|all) _t_args+=("$_ta") ;;
       --live|-live) _t_live=1 ;;
       *) _t_args+=("$_ta") ;;
@@ -3851,8 +3851,9 @@ _domq_run() {
             --help|-h|-help) _domq_show_cmd_help "domq-$cmd_tag"; return 0 ;;
             --nolog|--no-log) no_log=true ;;
             --belegt|--no-belegt) hide_belegt_file=true ;;
-            --json|-json) json_mode=true; no_log=true ;;
+            --json|-json|-j) json_mode=true; no_log=true ;;
             --cache|-cache) use_cache=true ;;
+            --compact|-compact|-c) args+=("--compact") ;;
             --cache-clear|-cache-clear) clear_cache=true ;;
             *) args+=("$a") ;;
         esac
@@ -3875,7 +3876,7 @@ _domq_run() {
     local _cnt_file
     _cnt_file=$(mktemp /tmp/domq_cnt.XXXXXX 2>/dev/null || echo "/tmp/domq_cnt_$$")
     local _raw_file=$(mktemp /tmp/domq_raw.XXXXXX 2>/dev/null || echo "/tmp/domq_raw_$$")
-    _DOMQ_NESTED=1 "$fn" "${args[@]}" | while IFS= read -r line; do
+    _DOMQ_NESTED=1 _DOMQ_JSON_MODE=$([[ "$json_mode" == true ]] && echo 1 || echo 0) "$fn" "${args[@]}" | while IFS= read -r line; do
         if [ "$json_mode" = true ]; then printf "%s\n" "$line" >> "$_raw_file"; else printf "%s\n" "$line"; fi
         [[ "$line" == *"✅"* ]] && printf "F\n" >> "$_cnt_file"
         [[ "$line" == *"❌"* ]] && printf "B\n" >> "$_cnt_file"

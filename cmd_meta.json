@@ -253,7 +253,7 @@
   ],
   "domq-matrix": [
     "domq-matrix <Name1..8> [--dach|--tech|--biz|--short|--all] [--social]",
-    "Transponierte Namens- & Wettbewerbs-Matrix (max. 8 Namen)",
+    "Transponierte Namens- & Wettbewerbs-Matrix (max. 8 Namen) (A11y/Screenreader: --compact / -c oder --json / -j)",
     [
       "--dach",
       "--tech",
