@@ -2068,7 +2068,8 @@ _domq_help_core() {
   printf " 28. ${c}domq-rollback${r} [version]\n     Beispiel: ${y}domq-rollback v3.9.1${r}\n"
   printf " 29. ${c}domq-stats${r} [--export|--reset]\n     Beispiel: ${y}domq-stats${r}\n"
   printf " 30. ${c}domq-test${r} [basisname | --live [befehl1 befehl2 ...|--all|--list]]\n     Beispiel: ${y}domq-test --live --all${r}\n"
-  printf " 31. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 43 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 43 Befehle nach 5 Kategorien gruppiert an.\n"
+  printf " 31. ${c}domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
+  domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 43 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 43 Befehle nach 5 Kategorien gruppiert an.\n"
   printf " 32. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
   printf " 33. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
   printf " 34. ${c}domq-version${r}\n     Beispiel: ${y}domq-version${r}\n"
@@ -3798,7 +3799,7 @@ _domq_show_cmd_help() {
   python3 - "$mf" "$1" << 'PYEOF'
 import sys, json
 mf, cmd = sys.argv[1], sys.argv[2]
-if not cmd.startswith("domq-"): cmd = "domq-" + cmd
+if cmd != "domq" and not cmd.startswith("domq-"): cmd = "domq-" + cmd
 d = json.load(open(mf, encoding="utf-8")).get(cmd)
 if not d: print(f"📘 {cmd} --help (Übersicht: domq-help)"); sys.exit(0)
 print(f"📘 Befehl:   {cmd}\n🧭 Syntax:   {d[0]}\n📝 Zweck:    {d[1]}\n⚙️  Optionen: {', '.join(d[2])}")
@@ -4234,6 +4235,37 @@ domq-check() {
   fi
 }
 
+
+domq() {
+  [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq"; return 0; }
+  local arg="${1:-}"
+  case "$arg" in ""|0|1|2|3|4) ;; *) domq-check "$@"; return $? ;; esac
+  local v="v4.49.31"
+  [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
+  local choice="$arg" q=""
+  if [[ -z "$choice" ]]; then
+    echo ""
+    printf "\033[36m╔══════════════════════════════════════════════════════════════════\033[0m\n"
+    printf "\033[36m║  🚀 MKIT-DomQuery (%s) – Schnellstart (domq)\033[0m\n" "$v"
+    printf "\033[36m╠══════════════════════════════════════════════════════════════════\033[0m\n"
+    echo "║  1) 🔎 Wunschname komplett prüfen      (domq-check <name>)"
+    echo "║  2) 📊 Mehrere Namen vergleichen       (domq-matrix <n1> <n2>)"
+    echo "║  3) 🧬 Freie Namen erfinden            (domq-gen)"
+    echo "║  4) 🎛️  Vollständiges TUI-Cockpit       (domq-ui · 45 Befehle)"
+    echo "║  0) 🚪 Beenden                         (Enter)"
+    printf "\033[36m╚══════════════════════════════════════════════════════════════════\033[0m\n"
+    printf "Auswahl [1-4, Enter=Ende]: "
+    read -r choice
+  fi
+  case "$choice" in
+    1) printf "Wunschname (z.B. klangwerk): "; read -r q; [[ -n "$q" ]] && domq-check "$q" ;;
+    2) printf "2-8 Namen (mit Leerzeichen): "; read -r q; [[ -n "$q" ]] && domq-matrix ${=q} ;;
+    3) printf "Wortstamm (optional, Enter=Zufall): "; read -r q; if [[ -n "$q" ]]; then domq-gen --word "$q" 8 de --check; else domq-gen 5 8 de --check; fi ;;
+    4) domq-ui ;;
+    0|q|Q|quit|exit|"") return 0 ;;
+    *) domq-check "$choice" ;;
+  esac
+}
 
 domq-ui() {
   [[ "${1:-}" == "--help" || "${1:-}" == "-h" || "${1:-}" == "-help" ]] && { _domq_show_cmd_help "domq-ui"; return 0; }

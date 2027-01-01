@@ -470,5 +470,14 @@
       "--nolog",
       "--raw"
     ]
+  ],
+  "domq": [
+    "domq [wunschname|1-4]",
+    "Interaktives 4-Punkte-Schnellstart-Menü oder Direkt-Check (domq <name>)",
+    [
+      "1..4 (Schnellstart)",
+      "<wunschname> (Direkt-Check)",
+      "--help"
+    ]
   ]
 }

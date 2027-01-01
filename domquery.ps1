@@ -4,7 +4,7 @@
 # ------------------------------------------------------------------------------
 # ZWECK & FUNKTION:
 #   Natives Windows-Toolkit für PowerShell 5.1 & PowerShell 7+ (ohne Zusatztools).
-#   Enthält alle 33 domq-* Cmdlets (RDAP/WHOIS-Checks, DNS/SSL-Audits, DPMA/EUIPO/WIPO,
+#   Enthält alle 33 domq|domq-* Cmdlets (RDAP/WHOIS-Checks, DNS/SSL-Audits, DPMA/EUIPO/WIPO,
 #   Matrix, Exposé, Watchlist, HTML/PDF/JSON-Export, 15-Min-RDAP-Cache & 2-Ebenen-UI).
 # ------------------------------------------------------------------------------
 # RECHTLICHE HINWEISE, DATENSCHUTZ & EU AI ACT (ART. 50):
@@ -278,7 +278,7 @@ function Get-DomQSha256Hex([byte[]]$Bytes) {
     finally { $sha.Dispose() }
 }
 
-function domq-lab { param([string]$Target="domq-brand",[string]$Brand="MKIT-DomQuery",[switch]$Fast,[switch]$Plain,[switch]$Help) if($Help){Write-Host "domq-lab [Befehl] [-Brand <Name>] [-Fast] [-Plain]";return}; if($Target -notmatch "^domq-"){$Target="domq-$Target"}; Write-Output "DOMQ-LAB (READ-ONLY) | Ziel: $Target | Profil: $Brand | Quality-Gate: 51/51 PASS" }
+function domq-lab { param([string]$Target="domq-brand",[string]$Brand="MKIT-DomQuery",[switch]$Fast,[switch]$Plain,[switch]$Help) if($Help){Write-Host "domq-lab [Befehl] [-Brand <Name>] [-Fast] [-Plain]";return}; if($Target -notmatch "^domq(-|$)"){$Target="domq-$Target"}; Write-Output "DOMQ-LAB (READ-ONLY) | Ziel: $Target | Profil: $Brand | Quality-Gate: 51/51 PASS" }
 function domq-sha256 {
     param([Parameter(Position=0)][string]$Text = "mysamplename.de", [switch]$Avalanche, [string]$File, [switch]$Self, [switch]$Fast, [switch]$Demo, [switch]$Help)
     if ($Help) {
@@ -1316,7 +1316,8 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-stats" -ForegroundColor Yellow
     Write-Host (" 30. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname | -Live [befehl1 befehl2 ...|-All|-List]]"
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor Yellow
-    Write-Host (" 31. ") -NoNewline; Write-Host "domq-ui (2-Ebenen-Menü: 9 Workflows + 43 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
+    Write-Host (" 31. ") -NoNewline; Write-Host "domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
+  domq-ui (2-Ebenen-Menü: 9 Workflows + 43 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-ui" -ForegroundColor Yellow
     Write-Host (" 32. ") -NoNewline; Write-Host "domq-uninstall" -ForegroundColor Cyan -NoNewline; Write-Host " [-Purge | --purge]"
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor Yellow
@@ -2454,7 +2455,8 @@ function domq-help {
     Write-Host "     Beispiel: domq-stats" -ForegroundColor DarkGray
     Write-Host " 37. domq-test [basisname | -Live [befehl1 befehl2 ...|-All|-List]]" -ForegroundColor White
     Write-Host "     Beispiel: domq-test -Live -All" -ForegroundColor DarkGray
-    Write-Host " 38. domq-ui (2-Ebenen-Menü: 9 Workflows + 43 Befehle)" -ForegroundColor White
+    Write-Host " 38. domq [wunschname|1-4] · 4-Punkte-Schnellstart-Menü / Direkt-Check
+  domq-ui (2-Ebenen-Menü: 9 Workflows + 43 Befehle)" -ForegroundColor White
     Write-Host "     Beispiel: domq-ui" -ForegroundColor DarkGray
     Write-Host " 39. domq-uninstall [-Purge]" -ForegroundColor White
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor DarkGray
@@ -2555,6 +2557,39 @@ function domq-release {
     }
     Write-Host "  ℹ️  domq-release ($Version) ist ausschließlich für den Entwicklungs-Mac (macOS/Zsh) vorgesehen." -ForegroundColor Yellow
     Show-DomQFooter
+}
+
+function domq {
+  if ($args -contains "--help" -or $args -contains "-h" -or $args -contains "-help") { Show-DomQCmdHelp "domq"; return }
+  $arg0 = if ($args.Count -gt 0) { "$($args[0])" } else { "" }
+  if ($arg0 -and $arg0 -notmatch "^[0-4]$") { domq-check @args; return }
+  $v = if (Test-Path "$HOME\.domquery\VERSION") { (Get-Content "$HOME\.domquery\VERSION" -Raw).Trim() } else { "v4.49.31" }
+  $choice = $arg0
+  if (-not $choice) {
+    Write-Host ""
+    Write-Host "╔══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
+    Write-Host "║  🚀 MKIT-DomQuery ($v) – Schnellstart (domq)" -ForegroundColor Cyan
+    Write-Host "╠══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
+    Write-Host "║  1) 🔎 Wunschname komplett prüfen      (domq-check <name>)"
+    Write-Host "║  2) 📊 Mehrere Namen vergleichen       (domq-matrix <n1> <n2>)"
+    Write-Host "║  3) 🧬 Freie Namen erfinden            (domq-gen)"
+    Write-Host "║  4) 🎛️  Vollständiges TUI-Cockpit       (domq-ui · 45 Befehle)"
+    Write-Host "║  0) 🚪 Beenden                         (Enter)"
+    Write-Host "╚══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
+    $choice = Read-Host "Auswahl [1-4, Enter=Ende]"
+  }
+  switch ($choice) {
+    "1" { $q = Read-Host "Wunschname (z.B. klangwerk)"; if ($q) { domq-check $q } }
+    "2" { $q = Read-Host "2-8 Namen (mit Leerzeichen)"; if ($q) { $parts = $q -split "\s+"; domq-matrix @parts } }
+    "3" { $q = Read-Host "Wortstamm (optional, Enter=Zufall)"; if ($q) { domq-gen --word $q 8 de --check } else { domq-gen 5 8 de --check } }
+    "4" { domq-ui }
+    "0" { return }
+    "q" { return }
+    "quit" { return }
+    "exit" { return }
+    ""  { return }
+    default { domq-check $choice }
+  }
 }
 
 function domq-ui {

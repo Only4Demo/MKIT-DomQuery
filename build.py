@@ -109,7 +109,7 @@ def sync_landingpage():
 def sync_prompt_fortsetzung():
     from datetime import date
     ver = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    cmds = sorted(set(re.findall(r"^(domq-[a-z0-9-]+)\(\)", SRC.read_text(encoding="utf-8"), flags=re.M)))
+    cmds = sorted(set(re.findall(r"^(domq(?:-[a-z0-9-]+)?)\(\)", SRC.read_text(encoding="utf-8"), flags=re.M)))
     lines = [
         f"# Projekt-Kontext & Arbeitsanweisungen: MKIT-DomQuery ({ver})", "",
         f"**Repository:** `Only4Demo/MKIT-DomQuery` (lokal: `_MKIT-DomQuery`)",
@@ -162,7 +162,7 @@ try:
     <text x="264" y="84" fill="#34d399" font-size="22" font-weight="700">{rel_count}</text>
     <text x="264" y="108" fill="#94a3b8" font-size="12">Veröffentlichte Releases</text>
     <rect x="468" y="56" width="202" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
-    <text x="484" y="84" fill="#a78bfa" font-size="22" font-weight="700">{len(re.findall(r"^domq-[a-z0-9-]+\(\)", Path("domquery.zsh").read_text(encoding="utf-8"), re.M))} / 51</text>
+    <text x="484" y="84" fill="#a78bfa" font-size="22" font-weight="700">{len(re.findall(r"^domq(?:-[a-z0-9-]+)?\(\)", Path("domquery.zsh").read_text(encoding="utf-8"), re.M))} / 51</text>
     <text x="484" y="108" fill="#94a3b8" font-size="12">Befehle &amp; Selbsttests</text>
     <rect x="688" y="56" width="204" height="68" rx="10" fill="#0f172a" stroke="#1e293b"/>
     <text x="704" y="84" fill="#fbbf24" font-size="19" font-weight="700">4 OS · 10 Env ✓</text>
@@ -200,8 +200,8 @@ _z = open("domquery.zsh", encoding="utf-8").read()
 _p = open("domquery.ps1", encoding="utf-8").read()
 
 # 1. Echte Funktionsdefinitionen abgleichen
-_zf = set(_re.findall(r"^(domq-[a-z0-9-]+)\(\)", _z, flags=_re.M))
-_pf = set(_re.findall(r"^function\s+(domq-[a-z0-9-]+)\b", _p, flags=_re.M | _re.I))
+_zf = set(_re.findall(r"^(domq(?:-[a-z0-9-]+)?)\(\)", _z, flags=_re.M))
+_pf = set(_re.findall(r"^function\s+(domq(?:-[a-z0-9-]+)?)\b", _p, flags=_re.M | _re.I))
 assert _zf == _pf, f"❌ Funktions-Paritätsfehler! Fehlt in PS1: {sorted(_zf - _pf)} | Fehlt in Zsh: {sorted(_pf - _zf)}"
 
 # 2. Aliase (dq*) abgleichen
@@ -213,8 +213,8 @@ if _za != _pa:
 # 3. domq-help Einträge abgleichen
 _zh = _z[_z.index("_domq_help_core()"):_z.index("\n}\n", _z.index("_domq_help_core()"))]
 _ph = _p[_p.index("function domq-help"):_p.index("\nfunction ", _p.index("function domq-help") + 10)]
-_zc = set(_re.findall(r"\bdomq-[a-z0-9-]+\b", _zh)) & _zf
-_pc = set(_re.findall(r"\bdomq-[a-z0-9-]+\b", _ph)) & _pf
+_zc = set(_re.findall(r"\bdomq(?:-[a-z0-9-]+)?\b", _zh)) & _zf
+_pc = set(_re.findall(r"\bdomq(?:-[a-z0-9-]+)?\b", _ph)) & _pf
 assert _zc == _pc, f"❌ domq-help Paritätsfehler! Nur Zsh: {sorted(_zc - _pc)} | Nur PS1: {sorted(_pc - _zc)}"
 
 print(f"✅ Paritäts-Check (Zsh vs. PS1): {len(_zf)} Funktionen, {len(_za)} Aliase & domq-help synchron.")

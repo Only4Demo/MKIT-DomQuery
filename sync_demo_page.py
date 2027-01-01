@@ -60,6 +60,8 @@ demo_args = {
 }
 
 offline_fallbacks = {
+    "domq": "--help",
+    "domq": "🚀 MKIT-DomQuery v" + ver + " – Schnellstart (domq)\n1) Wunschname prüfen  2) Matrix  3) Namen erfinden  4) TUI-Cockpit (45 Befehle)",
     "domq-ui": "🌐 MKIT-DomQuery v" + ver + " · Interaktives 2-Ebenen-Menü\n1) Schnell-Check  2) Matrix  3) Marken/Social  4) Security\nAlle 43 Befehle in 5 Kategorien auswählbar.",
     "domq-release": "📋 Pre-Release-Checkliste [1/5]..[5/5] -> SemVer-Bump -> SHA256SUMS -> GitHub-Release & NAS-Staging OK",
     "domq-rollback": "🏷️ Verfügbare Releases: v" + ver + " (aktuell), v4.46.0, v4.45.0",
