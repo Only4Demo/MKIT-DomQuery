@@ -3639,12 +3639,14 @@ _domq_test_core() {
     case "$_ta" in
       --help|-h|-help) echo "Verwendung: domq-test [basisname] [--compact]  |  domq-test --live [--compact] [befehl1 ...|--all|--list] [ziel]"; return 0 ;;
       --compact|-compact) _t_compact=1 ;;
+      --all|-all|all) _t_args+=("$_ta") ;;
       --live|-live) _t_live=1 ;;
       *) _t_args+=("$_ta") ;;
     esac
   done
   set -- "${_t_args[@]}"
   if [ "$_t_live" -eq 1 ]; then _DOMQ_LIVE_COMPACT="$_t_compact" _domq_live_test_core "$@"; return $?; fi
+  [[ "${1:-}" == "--all" || "${1:-}" == "-all" || "${1:-}" == "all" ]] && shift
   local base_name="${1:-mysamplename}"
   base_name="${base_name%%.*}"
 local outdir="$HOME/_/DomQuery"
