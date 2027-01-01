@@ -4459,7 +4459,7 @@ domq-ui() {
       6) while true; do
            echo ""; printf "\033[35m┌── ⚙️ Verwaltung & System ────────────────────────────────────────\033[0m\n"
            echo "│ 1) domq-help      2) domq-history   3) domq-release   4) domq-rollback"
-           echo "│ 5) domq-stats     6) domq-test      7) domq-ui        8) domq-uninstall"
+           echo "│ 5) domq-init      6) domq-top       7) domq-ui        8) domq-stats"
            echo "│ 9) domq-update   10) domq-version  11) domq-relax  12) domq-sha256  0) ↩️ Zurück"
            printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
            printf "Auswahl [0-12]: "; read -r sub

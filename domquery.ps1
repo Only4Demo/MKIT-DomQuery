@@ -2768,7 +2768,7 @@ function domq-ui {
             "6" { while ($true) {
                 Write-Host "`n┌── ⚙️ Verwaltung & System ────────────────────────────────────────" -ForegroundColor Magenta
                 Write-Host "│ 1) domq-help      2) domq-history   3) domq-release   4) domq-rollback"
-                Write-Host "│ 5) domq-stats     6) domq-test      7) domq-ui        8) domq-uninstall"
+                Write-Host "│ 5) domq-init      6) domq-top       7) domq-ui        8) domq-stats"
                 Write-Host "│ 9) domq-update   10) domq-version  11) domq-relax  12) domq-sha256  0) ↩️ Zurück"
                 Write-Host "└──────────────────────────────────────────────────────────────────" -ForegroundColor Magenta
                 $sub = Read-Host "Auswahl [0-10]"
