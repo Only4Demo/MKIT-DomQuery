@@ -12,6 +12,9 @@ Vielen Dank für dein Interesse an **MKIT-DomQuery**! Damit alle Plattformen kon
   * `domquery.zsh` (generiert via `build.py` auch die Bash-Varianten)
   * `domquery.ps1` (Windows PowerShell)
 
+## 2b. Dynamik-Pflicht (Keine hartcodierten Kennzahlen & Grafiken)
+* Versionsnummern, Befehls- und Testzähler sowie OpenGraph-/Showcase-Grafiken (`social-preview.svg`/`.png`, `evolution.svg`) werden dynamisch über `python3 build.py` aus `VERSION`, `cmd_meta.json` und `domquery.zsh` erzeugt.
+
 ## 3. Tests & Syntax-Checks
 Vor jedem Pull Request müssen alle lokalen Prüfungen erfolgreich durchlaufen:
 * `domq-test` (sowie gezielte Live-Tests mit `domq-test --live <befehle>`)
