@@ -122,6 +122,26 @@ function domq-score {
         Write-Host "   • Projekt-Code:    100 % Eigenentwicklung unter MIT-Lizenz (SHA256SUMS)"
         return
     }
+    if ($Ics) {
+        $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
+        New-Item -ItemType Directory -Path $outDir -Force | Out-Null
+        $icsPath = Join-Path $outDir ("domq-expiry_" + $now.ToString("yyyy-MM-dd") + ".ics")
+        $stamp = $now.ToString("yyyyMMddTHHmmssZ")
+        $evItems = @($results | Where-Object { $_.expiration_date })
+        if ($evItems.Count -eq 0 -and $Demo) { $evItems = @([PSCustomObject]@{ domain = "domquery.de"; expiration_date = $now.AddDays(45).ToString("yyyy-MM-dd") }) }
+        $ics = @("BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MKIT-DomQuery//Expiry Radar//DE","CALSCALE:GREGORIAN")
+        foreach ($it in $evItems) {
+            $expDt = [datetime]::ParseExact($it.expiration_date, "yyyy-MM-dd", $null)
+            foreach ($lead in @(30, 7)) {
+                $remDt = $expDt.AddDays(-$lead); $ds = $remDt.ToString("yyyyMMdd"); $de = $remDt.AddDays(1).ToString("yyyyMMdd")
+                $prio = if ($lead -eq 7) { " · DRINGEND" } else { "" }
+                $ics += @("BEGIN:VEVENT","UID:domq-$($it.domain)-${lead}d-$ds@domquery.de","DTSTAMP:$stamp","DTSTART;VALUE=DATE:$ds","DTEND;VALUE=DATE:$de","SUMMARY:[DomQuery ${lead}d$prio] Domain-Ablauf: $($it.domain)","BEGIN:VALARM","TRIGGER:-PT15H","ACTION:DISPLAY","DESCRIPTION:Domain-Ablauf in $lead Tagen: $($it.domain)","END:VALARM","END:VEVENT")
+            }
+        }
+        $ics += "END:VCALENDAR"
+        Set-Content -Path $icsPath -Value ($ics -join "`r`n") -Encoding UTF8
+        if (-not $Json) { Write-Host "📅 Kalender-Export (.ics · 30d & 7d Erinnerungen): $icsPath ($($evItems.Count) Domain(s))" }
+    }
     if ($Json) { [PSCustomObject]@{ domain=$dom; score=$tot; grade=$grade; length=$sLen; type=$sType; tld=$sTld; infra=$sInfra; brand=$sBrand } | ConvertTo-Json -Compress; return }
     $bar = { param($p,$m) $f = [int]($p * 20 / $m); ("█" * $f) + ("░" * (20 - $f)) }
     Write-Host ("═" * 70) -ForegroundColor Cyan
@@ -3178,7 +3198,7 @@ function domq-diff {
 
 function domq-expire {
     [CmdletBinding()]
-    param([Parameter(Position=0)][string]$Days = "60", [switch]$All, [switch]$Json, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
+    param([Parameter(Position=0)][string]$Days = "60", [switch]$All, [switch]$Ics, [switch]$Demo, [switch]$Json, [switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$Rest)
     if ($Help -or $Days -match '^(?i)(--help|-h|-help)$' -or ($Rest -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-expire"; return }
     $favFile = if ($env:DOMQUERY_FAV_FILE) { $env:DOMQUERY_FAV_FILE } else { Join-Path $HOME ".domquery_favorites" }
     if (-not (Test-Path $favFile) -or (Get-Item $favFile).Length -eq 0) {

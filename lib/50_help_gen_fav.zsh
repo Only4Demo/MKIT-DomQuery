@@ -41,7 +41,7 @@ _domq_help_core() {
   printf " 30. ${c}domq-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all] [--delay <sek>]\n     Beispiel: ${y}domq-th \"{{a..z},{0..9}}\" "th" "de"${r}\n"
   printf "\n${m}👁️  -> Watchlist & Automation (4)${r}\n"
   printf " 31. ${c}domq-diff${r} [--watch|--reset] [name1 ...]\n     Beispiel: ${y}domq-diff --watch${r}\n"
-  printf " 32. ${c}domq-expire${r} [TAGE] [--all] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
+  printf " 32. ${c}domq-expire${r} [TAGE] [--all] [--ics] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
   printf " 33. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set mysamplename${r}\n"
   printf " 34. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
   printf " 35. ${c}domq-portfolio${r} <add|list|audit|export|del> [domain] [--registrar R] [--cost EUR] [--tag T]\n     Beispiel: ${y}domq-portfolio add domquery.de --registrar Artfiles --cost 12 && domq-portfolio export --csv${r}\n"

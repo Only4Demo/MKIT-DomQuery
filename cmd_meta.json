@@ -157,10 +157,11 @@
     ]
   ],
   "domq-expire": [
-    "domq-expire [TAGE] [--all] [--json]",
+    "domq-expire [TAGE] [--all] [--ics] [--json]",
     "Ablauf-Radar für Watchlist-Domains (Standard <= 60 Tage)",
     [
       "--all",
+      "--ics",
       "--json",
       "--help"
     ]

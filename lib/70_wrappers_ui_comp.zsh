@@ -692,11 +692,15 @@ domq-expire() {
   local max_days=60
   local show_all=0
   local json_mode=0
+  local ics_mode=0
+  local demo_mode=0
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --all|-a)  show_all=1; shift ;;
       --json|-j) json_mode=1; shift ;;
+      --ics|-i)  ics_mode=1; shift ;;
+      --demo)    demo_mode=1; shift ;;
       --help|-h)
         echo "Verwendung: domq-expire [TAGE] [--all] [--json]"
         echo "Prüft Watchlist-Domains (domq-fav) via RDAP auf ihr Ablaufdatum (Standard: <= 60 Tage)."
@@ -708,7 +712,7 @@ domq-expire() {
   done
 
   local fav_file="${DOMQUERY_FAV_FILE:-$HOME/.domquery_favorites}"
-  if [[ ! -f "$fav_file" ]] || [[ ! -s "$fav_file" ]]; then
+  if [[ $demo_mode -eq 0 ]] && { [[ ! -f "$fav_file" ]] || [[ ! -s "$fav_file" ]]; }; then
     if [[ $json_mode -eq 1 ]]; then
       python3 -c 'import json; print(json.dumps({"command":"domq-expire","results":[],"summary":{"total":0,"critical":0,"warning":0},"notice":"Hinweis gemäß EU AI Act (Art. 50) & Markenrecht: Automatisierte technische RDAP-Abfrage ohne Rechtsberatung."}, ensure_ascii=False))'
     else
@@ -717,7 +721,7 @@ domq-expire() {
     return 0
   fi
 
-  python3 - "$fav_file" "$max_days" "$show_all" "$json_mode" << 'PYEOF'
+  python3 - "$fav_file" "$max_days" "$show_all" "$json_mode" "$ics_mode" "$demo_mode" << 'PYEOF'
 import sys, json, urllib.request, urllib.error
 from datetime import datetime, timezone
 
@@ -725,9 +729,14 @@ fav_file = sys.argv[1]
 max_days = int(sys.argv[2])
 show_all = sys.argv[3] == "1"
 json_mode = sys.argv[4] == "1"
+ics_mode = len(sys.argv) > 5 and sys.argv[5] == "1"
+demo_mode = len(sys.argv) > 6 and sys.argv[6] == "1"
 
-with open(fav_file, "r", encoding="utf-8") as f:
-    domains = sorted(set(line.strip().lower() for line in f if line.strip() and not line.startswith("#")))
+if demo_mode:
+    domains = ["domquery.de"]
+else:
+    with open(fav_file, "r", encoding="utf-8") as f:
+        domains = sorted(set(line.strip().lower() for line in f if line.strip() and not line.startswith("#")))
 
 now = datetime.now(timezone.utc)
 results = []
@@ -798,6 +807,45 @@ results.sort(key=lambda x: (x["days_left"] is None, x["days_left"] if x["days_le
 filtered = results if show_all else [
     r for r in results if r["status"] in ("CRITICAL", "WARNING", "AVAILABLE_OR_DROPPED")
 ]
+
+if ics_mode:
+    import os
+    from datetime import timedelta
+    outdir = os.path.expanduser("~/_/DomQuery")
+    os.makedirs(outdir, exist_ok=True)
+    ics_path = os.path.join(outdir, f"domq-expiry_{now.strftime('%Y-%m-%d')}.ics")
+    stamp = now.strftime("%Y%m%dT%H%M%SZ")
+    ev_items = [r for r in results if r.get("expiration_date")]
+    if not ev_items and demo_mode:
+        ev_items = [{"domain": "domquery.de", "expiration_date": (now + timedelta(days=45)).strftime("%Y-%m-%d")}]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MKIT-DomQuery//Expiry Radar//DE", "CALSCALE:GREGORIAN"]
+    for item in ev_items:
+        exp_dt = datetime.strptime(item["expiration_date"], "%Y-%m-%d")
+        for lead in (30, 7):
+            rem_dt = exp_dt - timedelta(days=lead)
+            d_s = rem_dt.strftime("%Y%m%d")
+            d_e = (rem_dt + timedelta(days=1)).strftime("%Y%m%d")
+            prio = " · DRINGEND" if lead == 7 else ""
+            lines += [
+                "BEGIN:VEVENT",
+                f"UID:domq-{item['domain']}-{lead}d-{d_s}@domquery.de",
+                f"DTSTAMP:{stamp}",
+                f"DTSTART;VALUE=DATE:{d_s}",
+                f"DTEND;VALUE=DATE:{d_e}",
+                f"SUMMARY:[DomQuery {lead}d{prio}] Domain-Ablauf: {item['domain']}",
+                f"DESCRIPTION:Ablaufdatum von {item['domain']}: {item['expiration_date']} (noch {lead} Tage). Geprueft mit MKIT-DomQuery (EU AI Act Art. 50, ohne Gewaehr).",
+                "BEGIN:VALARM",
+                "TRIGGER:-PT15H",
+                "ACTION:DISPLAY",
+                f"DESCRIPTION:Domain-Ablauf in {lead} Tagen: {item['domain']}",
+                "END:VALARM",
+                "END:VEVENT",
+            ]
+    lines.append("END:VCALENDAR")
+    with open(ics_path, "w", encoding="utf-8") as cf:
+        cf.write("\r\n".join(lines) + "\r\n")
+    if not json_mode:
+        print(f"📅 Kalender-Export (.ics · 30d & 7d Erinnerungen): {ics_path} ({len(ev_items)} Domain(s))")
 
 if json_mode:
     payload = {
