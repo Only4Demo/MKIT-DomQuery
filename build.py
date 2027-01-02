@@ -2,6 +2,9 @@ import sys, time
 def _step(n, tot, msg):
     b = "█" * int(10 * n / tot) + "░" * (10 - int(10 * n / tot))
     sys.stdout.write(f"\r  [{b}] {n}/{tot} {msg:<42}\n"); sys.stdout.flush()
+from pathlib import Path as _LibP
+if _LibP("lib").is_dir() and list(_LibP("lib").glob("*.zsh")):
+    _LibP("domquery.zsh").write_text("".join(_m.read_text(encoding="utf-8") for _m in sorted(_LibP("lib").glob("*.zsh"))), encoding="utf-8")
 import json
 import re
 #!/usr/bin/env python3
