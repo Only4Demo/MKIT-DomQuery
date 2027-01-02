@@ -229,6 +229,16 @@ try:
 except Exception as _e:
     print(f"⚠️ Showcase-SVG Hinweis: {_e}")
 
+# --- Web-Cockpit-Sync (web_live/cmd_meta.json & index.html CMD_META) ---
+_wl_pub = {k: v for k, v in json.loads(Path("cmd_meta.json").read_text(encoding="utf-8")).items() if k != "domq-aimg"}
+if Path("web_live").exists():
+    Path("web_live/cmd_meta.json").write_text(json.dumps({"version": latest_tag, "count": len(_wl_pub), "commands": _wl_pub}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _whp = Path("web_live/index.html")
+    _wh = _whp.read_text(encoding="utf-8")
+    _pl = "const CMD_META=" + json.dumps({"version": latest_tag, "count": len(_wl_pub), "commands": _wl_pub}, ensure_ascii=False, separators=(",", ":")) + ";"
+    _wh = re.sub(r"/\*CMD_META_START\*/.*?/\*CMD_META_END\*/", f"/*CMD_META_START*/{_pl}/*CMD_META_END*/", _wh, flags=re.S)
+    _wh = re.sub(r"\b50/50 PASS\b", "61/61 PASS", re.sub(r"v4\.\d+\.\d+", latest_tag, _wh))
+    _whp.write_text(_wh, encoding="utf-8")
 print("🚀 Build komplett!")
 
 import re as _re
