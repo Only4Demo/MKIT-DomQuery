@@ -6,7 +6,7 @@ PROMPT_FORTSETZUNGS.md
 landingpage_domquery/
 .deploy.env
 
-assets/
+assets/*
 **/.DS_Store
 main
 deploy_lp.sh
@@ -24,3 +24,5 @@ web_live/
 INTERN_*
 PROZEDUREN.md
 ENTWICKLUNGSRECHNER.md
+
+!assets/governance-rules.svg

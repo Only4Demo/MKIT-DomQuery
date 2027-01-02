@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="govTitle govDesc">
+  <title id="govTitle">MKIT-DomQuery – Engineering Governance &amp; Qualitätsregelwerk (20 Standards)</title>
+  <desc id="govDesc">4 Säulen für Architektur-Parität, Test-First-Qualität, Compliance und sauberen Workflow.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#071122"/><stop offset="100%" stop-color="#0d1b34"/></linearGradient>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#818cf8"/></linearGradient>
+  </defs>
+  <rect width="1120" height="640" rx="18" fill="url(#bg)" stroke="#1e3a5f" stroke-width="2"/>
+  <text x="48" y="52" fill="url(#hdr)" font-family="system-ui,-apple-system,sans-serif" font-size="25" font-weight="800">MKIT-DomQuery · Engineering Governance &amp; Qualitätsregelwerk</text>
+  <text x="48" y="80" fill="#94a3b8" font-family="system-ui,-apple-system,sans-serif" font-size="14">20 verbindliche Architektur-, Test-First-, Sicherheits- &amp; Sorgfaltsstandards (Open-Source-Kern · MIT)</text>
+  <g font-family="system-ui,-apple-system,sans-serif">
+    <rect x="48" y="106" width="496" height="236" rx="14" fill="#0f2342" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="72" y="138" fill="#38bdf8" font-size="16.5" font-weight="700">1. Architektur, Parität &amp; Zähler-Sync</text>
+    <text x="72" y="166" fill="#e2e8f0" font-size="13">• Single-Source-Build: domquery.zsh als alleinige Unix-Quelle</text>
+    <text x="72" y="191" fill="#e2e8f0" font-size="13">• Automatisierte Ableitung für macOS Bash 3.2 &amp; Linux Bash</text>
+    <text x="72" y="216" fill="#e2e8f0" font-size="13">• 100 % Feature-, Flag- &amp; Hilfe-Parität mit PowerShell 5.1/7+</text>
+    <text x="72" y="241" fill="#e2e8f0" font-size="13">• Automatischer Befehls-, Testzähler- &amp; Paket-Sync (47 Befehle)</text>
+    <text x="72" y="266" fill="#94a3b8" font-size="12.5">Build-Pipeline: python3 build.py &amp;&amp; bash install.sh</text>
+    <rect x="576" y="106" width="496" height="236" rx="14" fill="#0f2342" stroke="#34d399" stroke-width="1.5"/>
+    <text x="600" y="138" fill="#34d399" font-size="16.5" font-weight="700">2. Test-First-Pflicht &amp; Syntax-Gates</text>
+    <text x="600" y="166" fill="#e2e8f0" font-size="13">• Strikte Test-First-Pflicht vor jedem Push, Staging oder Upload</text>
+    <text x="600" y="191" fill="#e2e8f0" font-size="13">• 55/55 Offline-Selbsttests (A–Z) &amp; 45/45 Live-Checks</text>
+    <text x="600" y="216" fill="#e2e8f0" font-size="13">• Vollständige Syntax- &amp; XML/SVG-Gates (zsh, bash, node, xmllint)</text>
+    <text x="600" y="241" fill="#e2e8f0" font-size="13">• SHA256SUMS-Integrität &amp; atomare Git-Commits vor Releases</text>
+    <text x="600" y="266" fill="#94a3b8" font-size="12.5">Release-Pflege ausschließlich über domq-release</text>
+    <rect x="48" y="364" width="496" height="236" rx="14" fill="#0f2342" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="72" y="396" fill="#fbbf24" font-size="16.5" font-weight="700">3. Sicherheit, Datenhygiene &amp; Compliance</text>
+    <text x="72" y="424" fill="#e2e8f0" font-size="13">• Strikte Trennung zwischen internen &amp; öffentlichen Artefakten</text>
+    <text x="72" y="449" fill="#e2e8f0" font-size="13">• Papierkorb-Pflicht (mv ~/.Trash/) statt destruktivem Löschen</text>
+    <text x="72" y="474" fill="#e2e8f0" font-size="13">• Zero-Tracking, Host-Pacing (250ms) &amp; 429-Backoff-Schutz</text>
+    <text x="72" y="499" fill="#e2e8f0" font-size="13">• EU AI Act (Art. 50) Kennzeichnung &amp; Rechtshinweise</text>
+    <text x="72" y="524" fill="#94a3b8" font-size="12.5">Integrierter Leak-Guard in build.py schützt öffentliche Releases</text>
+    <rect x="576" y="364" width="496" height="236" rx="14" fill="#0f2342" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="600" y="396" fill="#c4b5fd" font-size="16.5" font-weight="700">4. Sorgfalt, Glossar, A11y &amp; Kontext-Pflege</text>
+    <text x="600" y="424" fill="#e2e8f0" font-size="13">• Arbeit nach bestem Wissen &amp; Gewissen (gründlich &amp; reproduzierbar)</text>
+    <text x="600" y="449" fill="#e2e8f0" font-size="13">• Einheitliche CLI-Ergonomie (--compact, --json, --cache-status)</text>
+    <text x="600" y="474" fill="#e2e8f0" font-size="13">• Barrierefreiheit (A11y): Tastatur-Navigation &amp; NO_COLOR-Support</text>
+    <text x="600" y="499" fill="#e2e8f0" font-size="13">• Aktive Glossar- &amp; Fortsetzungs-Pflege nach jedem Meilenstein</text>
+    <text x="600" y="524" fill="#94a3b8" font-size="12.5">Dokumentation: PROZEDUREN.md · CONTRIBUTING.md · architektur.html</text>
+  </g>
+</svg>
