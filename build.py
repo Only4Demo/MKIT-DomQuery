@@ -389,4 +389,5 @@ for _chk_f in ["landingpage_domquery/index.html", "landingpage_domquery/glossar.
         assert str(_n_pub) in _p.read_text(encoding="utf-8"), f"❌ Checklisten-Gate: Zähler {_n_pub} fehlt in {_chk_f}!"
 print(f"✅ Checklisten-Gate verifiziert: {_n_pub}/{_n_pub} Befehle in README, Tab-Completion, Grafiken & Web-Seiten konsistent.")
 
+subprocess.run(["python3", "build_poster_public.py"], check=True)
 subprocess.run(["python3", "check_harmony.py"], check=True)
