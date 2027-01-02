@@ -4350,6 +4350,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
   _run_t "domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de
+  _run_t "domq-expire (--ics Kalender-Export)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-expire --ics --demo | grep -q "domq-expiry_" && grep -q "BEGIN:VEVENT" "$HOME/_/DomQuery/domq-expiry_"*.ics'
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
 
   echo "" | tee -a "$testlog"
