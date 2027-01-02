@@ -2964,8 +2964,9 @@ function domq-expose {
     param([switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     if ($Help -or ($ArgsList -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-expose"; return }
     if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-expose"; return }
-    $targets = @($ArgsList | Where-Object { $_ -and -not $_.StartsWith("-") })
-    if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3]" -ForegroundColor Yellow; Show-DomQFooter; return }
+    $targets = @(); $wl = $false; $brand = "Domain-Exposé"; $contact = "Exposé erstellt im Kundenauftrag"; $theme = "agency"; $accent = ""
+    for ($i = 0; $i -lt $ArgsList.Count; $i++) { $a = $ArgsList[$i]; if ($a -match '^(?i)(--white-label|-WhiteLabel|--wl)$') { $wl = $true } elseif ($a -match '^(?i)(--brand|-Brand)$' -and ($i+1) -lt $ArgsList.Count) { $wl = $true; $i++; $brand = $ArgsList[$i] } elseif ($a -match '^(?i)(--contact|-Contact)$' -and ($i+1) -lt $ArgsList.Count) { $wl = $true; $i++; $contact = $ArgsList[$i] } elseif ($a -match '^(?i)(--theme|-Theme)$' -and ($i+1) -lt $ArgsList.Count) { $i++; $theme = $ArgsList[$i].ToLower() } elseif ($a -match '^(?i)(--accent|-Accent)$' -and ($i+1) -lt $ArgsList.Count) { $i++; $accent = $ArgsList[$i] } elseif ($a -and -not $a.StartsWith("-")) { $targets += $a } }
+    if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3] [--white-label] [--brand <Name>] [--theme agency|executive|minimal] [--accent <#hex>]" -ForegroundColor Yellow; Show-DomQFooter; return }
     if ($targets.Count -gt 3) { Write-Host "❌ Maximal 3 Domains pro Exposé erlaubt." -ForegroundColor Red; Show-DomQFooter; return }
     $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir -Force | Out-Null }
