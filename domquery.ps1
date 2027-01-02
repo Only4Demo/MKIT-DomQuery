@@ -1619,6 +1619,32 @@ function Invoke-domqfavCore {
                     elseif ($prev[$k] -ne $st) { $changes++; $ic = if ($st -eq "FREI") { "🎉" } else { "🔄" }; $changedMsgs += "$ic ${k}: $($prev[$k]) -> $st"; Write-Host "$ic ${k}: STATUSWECHSEL $($prev[$k])  ➡️  $st" }
                     else { Write-Host "🟰 ${k}: $st (unverändert)" }
                 }
+                $dnsFile = Join-Path (Split-Path $stateFile -Parent) "watch_dns_state.json"
+                $prevDns = @{}
+                if (Test-Path $dnsFile) { try { $do = Get-Content $dnsFile -Raw -Encoding UTF8 | ConvertFrom-Json; $do.PSObject.Properties | ForEach-Object { $prevDns[$_.Name] = @($_.Value) } } catch {} }
+                $currDns = [ordered]@{}
+                foreach ($k in $curr.Keys) {
+                    if ($curr[$k] -ne "BELEGT") { continue }
+                    try {
+                        $ips = @([System.Net.Dns]::GetHostAddresses($k) | Where-Object { $_.AddressFamily -eq "InterNetwork" } | ForEach-Object { $_.IPAddressToString } | Sort-Object -Unique)
+                        $currDns[$k] = $ips
+                        if ($prevDns.ContainsKey($k) -and (($prevDns[$k] -join ",") -ne ($ips -join ","))) {
+                            $changes++; $md = "🌐 ${k}: DNS-DRIFT [$($prevDns[$k] -join ',')] -> [$($ips -join ',')]"; $changedMsgs += $md; Write-Host $md
+                        }
+                    } catch {}
+                    try {
+                        $tcp = New-Object System.Net.Sockets.TcpClient; $ar = $tcp.BeginConnect($k, 443, $null, $null)
+                        if ($ar.AsyncWaitHandle.WaitOne(2500)) {
+                            $tcp.EndConnect($ar); $ssl = New-Object System.Net.Security.SslStream($tcp.GetStream(), $false, ({$true}))
+                            $ssl.AuthenticateAsClient($k); $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($ssl.RemoteCertificate)
+                            $days = ($cert.NotAfter - (Get-Date)).Days
+                            if ($days -lt 14) { $changes++; $ms = "🔐 ${k}: SSL-ABLAUF in $days Tagen (<14d)!"; $changedMsgs += $ms; Write-Host $ms }
+                            $ssl.Dispose()
+                        }
+                        $tcp.Dispose()
+                    } catch {}
+                }
+                $currDns | ConvertTo-Json -Depth 3 | Set-Content -Path $dnsFile -Encoding UTF8
                 $curr | ConvertTo-Json -Depth 3 | Set-Content -Path $stateFile -Encoding UTF8
                 Write-Host "💾 Watch-Status gespeichert ($($curr.Count) Domains, $changes Änderungen · $ts)"
             }

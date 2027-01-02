@@ -315,6 +315,36 @@ else:
             changed_msgs.append(f"{icon} {dom}: {old} -> {st}")
         else:
             print(f"🟰 {dom}: {st} (unverändert)")
+    import ssl, socket
+    dns_f = sf.parent / "watch_dns_state.json"
+    prev_dns = json.loads(dns_f.read_text("utf-8")) if dns_f.exists() else {}
+    curr_dns = {}
+    for dom, st in curr.items():
+        if st != "BELEGT": continue
+        try:
+            ips = sorted(set(socket.gethostbyname_ex(dom)[2]))
+            curr_dns[dom] = ips
+            if dom in prev_dns and prev_dns[dom] != ips:
+                changes += 1
+                msg_d = f"🌐 {dom}: DNS-DRIFT {prev_dns[dom]} -> {ips}"
+                print(msg_d); changed_msgs.append(msg_d)
+        except Exception:
+            pass
+        try:
+            ctx = ssl.create_default_context()
+            with socket.create_connection((dom, 443), timeout=3) as sock:
+                with ctx.wrap_socket(sock, server_hostname=dom) as ss:
+                    na = ss.getpeercert().get("notAfter", "")
+                    if na:
+                        exp = datetime.strptime(na, "%b %d %H:%M:%S %Y %Z")
+                        days = (exp - datetime.utcnow()).days
+                        if days < 14:
+                            changes += 1
+                            msg_s = f"🔐 {dom}: SSL-ABLAUF in {days} Tagen (<14d)!"
+                            print(msg_s); changed_msgs.append(msg_s)
+        except Exception:
+            pass
+    dns_f.write_text(json.dumps(curr_dns, ensure_ascii=False, indent=2), encoding="utf-8")
     sf.write_text(json.dumps(curr, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"💾 Watch-Status gespeichert ({len(curr)} Domains, {changes} Änderungen · {ts})")
 

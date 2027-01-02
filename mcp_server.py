@@ -10,6 +10,11 @@ TOOLS = [
     {"name": "domq_dpma", "description": "Marken-Vorprüfung (DPMA/EUIPO/WIPO)", "cmd": "domq-dpma"},
     {"name": "domq_price", "description": "Registrar-Preisvergleich", "cmd": "domq-price"},
     {"name": "domq_expire", "description": "Ablauf- & Drop-Status", "cmd": "domq-expire"},
+    {"name": "domq_caa", "description": "DNS-CAA-Policy (RFC 8659) & DANE", "cmd": "domq-caa"},
+    {"name": "domq_mail", "description": "E-Mail-Security-Audit (MX/SPF/DMARC/DKIM)", "cmd": "domq-mail"},
+    {"name": "domq_puny", "description": "IDN-Punycode & Homograph-Guard", "cmd": "domq-puny"},
+    {"name": "domq_sub", "description": "CT-Log Subdomain-Discovery (crt.sh)", "cmd": "domq-sub"},
+    {"name": "domq_tech", "description": "Web-Stack-, CDN- & Header-Fingerprint", "cmd": "domq-tech"},
     {"name": "domq_cache_status", "description": "RDAP-Cache-Status", "cmd": "domq-cache-status"},
 ]
 for t in TOOLS:
@@ -31,7 +36,7 @@ if __name__ == "__main__":
     for line in sys.stdin:
         if not line.strip(): continue
         m = json.loads(line); mid = m.get("id"); meth = m.get("method", "")
-        if meth == "initialize": res = {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "mkit-domquery", "version": "4.53.1"}}
+        if meth == "initialize": res = {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "mkit-domquery", "version": (open(os.path.expanduser("~/.domquery/VERSION")).read().strip() if os.path.exists(os.path.expanduser("~/.domquery/VERSION")) else (open("VERSION").read().strip() if os.path.exists("VERSION") else "4.59.1"))}}
         elif meth == "tools/list": res = {"tools": [{k: v for k, v in t.items() if k != "cmd"} for t in TOOLS]}
         elif meth == "tools/call": res = run_tool((m.get("params") or {}).get("name"), (m.get("params") or {}).get("arguments"))
         elif mid is None: continue
