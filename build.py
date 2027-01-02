@@ -133,7 +133,7 @@ def sync_prompt_fortsetzung():
         "10. **Arbeitsweise & Terminal-Workflow:** Patches als kompakte, direkt copy-paste-fähige Terminal-Einzeiler (`python3 -c` oder kurze `cat << 'EOF'`-Blöcke, max. ~25 Zeilen) liefern – keine Datei-Downloads im Chat, unbekannte Zeilenformate vorher kurz per `rg` prüfen und in Follow-ups niemals nach Pause/Feierabend fragen.",
         "11. **Proaktive Tab-Hygiene & Übergabe-Prompt:** Nach Abschluss größerer Blöcke oder bei langen Verläufen (~20–25 Turns) aktiv empfehlen, einen neuen Chat-Tab zu starten, und direkt einen kompakten Übergabe-Prompt (aktueller Stand + nächstes Ziel) für die Kombination mit `PROMPT_FORTSETZUNG.md` bereitstellen.",
         "12. **Papierkorb-Pflicht:** Niemals `rm` verwenden – alle Lösch- oder Bereinigungsvorgänge laufen ausschließlich über `mv <datei> ~/.Trash/`.",
-        "13. **Dynamik-Pflicht (Keine hartcodierten Kennzahlen & Grafiken):** Versionsnummern, Befehls- und Testzähler sowie OpenGraph-/Showcase-Grafiken (`social-preview.svg`/`.png`, `evolution.svg`, `domq-lab.html`, `evolution.html`, `governance.html`) werden nicht hartcodiert, sondern dynamisch aus `VERSION`, `cmd_meta.json` und `domquery.zsh` generiert.",
+        "13. **Dynamik-Pflicht (Keine hartcodierten Kennzahlen & Grafiken):** Versionsnummern, Befehls- und Testzähler sowie OpenGraph-/Showcase-Grafiken (`social-preview.svg`/`.png`, `evolution.svg`, `web-vs-cli.svg`, `governance-rules.svg`, `platforms-matrix.svg`, `domq-lab.html`, `evolution.html`, `governance.html`) werden nicht hartcodiert, sondern dynamisch aus `VERSION`, `cmd_meta.json` und `domquery.zsh` generiert.",
         "14. **Vorsichtige & partielle Vorgehensweise (Kein blindes Massen-Regex):** Keine ungetesteten `re.S`/`.*?`-Massenersetzungen über viele Dateien. Änderungen an Generatoren oder Templates immer zuerst rein lesend prüfen, Backup nach `~/.Trash/` sichern, an genau **1 Datei / 1 Domain** testen & verifizieren, und erst danach ausrollen.",
         "15. **Portfolio-Übersichts-Trennung (Lokal/NAS vs. Provider):** Lokal & auf dem NAS wird der vollständige Bestand (inkl. Alle/Sold/DEL) angezeigt; beim Provider-Upload (`mkit-deploy`) wird ausschließlich die auf aktive Domains beschränkte Übersicht (`index_public.html` -> `index.html`) veröffentlicht.",
         "13. **Test-First-Pflicht vor Public/Online-Aktionen:** Vor jedem `git push`, `./deploy.sh nas-web`, Artfiles-Upload oder sonstigen öffentlichen Online-Änderungen wird ausnahmslos lokal getestet und verifiziert.",
@@ -213,6 +213,19 @@ try:
             st = sp_p.read_text(encoding="utf-8")
             st = re.sub(r">\d+ / \d+<", f">{commits} / {rel_count}<", st)
             sp_p.write_text(st, encoding="utf-8")
+    _n_p = len([k for k in json.loads(Path("cmd_meta.json").read_text(encoding="utf-8")) if k != "domq-aimg"])
+    for _fn in ("web-vs-cli.svg", "governance-rules.svg", "platforms-matrix.svg"):
+        _src_svg = Path("assets") / _fn
+        if _src_svg.exists():
+            _s = _src_svg.read_text(encoding="utf-8")
+            _s = re.sub(r"\b\d+(?=/\d+ Befehle|\s+Befehle|(?=/\d+ Live-Checks))", str(_n_p), _s)
+            _s = re.sub(r"(?<=/ )\d+(?= Live-Checks)", str(_n_p), _s)
+            _s = re.sub(r"\s*·\s*v\d+\.\d+\.\d+(?=\)?</text>)", "", _s)
+            _s = re.sub(r"(ZWEI WELTEN, EIN ÖKOSYSTEM|Open-Source-Kern · MIT|SINGLE SOURCE OF TRUTH)(\)?</text>)", rf"\1 · {latest_tag}\2", _s)
+            _s = re.sub(r"(10 verifizierte Systemumgebungen)(?: · \d+ Befehle)?(</text>)", rf"\1 · {_n_p} Befehle\2", _s)
+            for _d in (Path("assets"), Path("landingpage_domquery/assets")):
+                if _d.exists():
+                    (_d / _fn).write_text(_s, encoding="utf-8")
 except Exception as _e:
     print(f"⚠️ Showcase-SVG Hinweis: {_e}")
 
@@ -383,7 +396,7 @@ assert len(_rm_rows) == _n_pub, f"❌ Checklisten-Gate: README.md hat {len(_rm_r
 _zsh_txt = pathlib.Path("domquery.zsh").read_text(encoding="utf-8")
 _comp_nums = [int(l.split("(")[-1].split(")")[0]) for l in _zsh_txt.splitlines() if "_describe -t domq-" in l and l.split("(")[-1].split(")")[0].isdigit()]
 assert sum(_comp_nums) == _n_pub, f"❌ Checklisten-Gate: Tab-Completion Gruppen-Summe {sum(_comp_nums)} != {_n_pub}!"
-for _chk_f in ["landingpage_domquery/index.html", "landingpage_domquery/glossar.html", "landingpage_domquery/demo-domq.html", "landingpage_domquery/konfigurator.html", "web_live/index.html", "assets/poster-public-protocol.svg"]:
+for _chk_f in ["landingpage_domquery/index.html", "landingpage_domquery/glossar.html", "landingpage_domquery/demo-domq.html", "landingpage_domquery/konfigurator.html", "web_live/index.html", "assets/poster-public-protocol.svg", "assets/web-vs-cli.svg", "assets/governance-rules.svg", "assets/platforms-matrix.svg"]:
     _p = pathlib.Path(_chk_f)
     if _p.exists():
         assert str(_n_pub) in _p.read_text(encoding="utf-8"), f"❌ Checklisten-Gate: Zähler {_n_pub} fehlt in {_chk_f}!"
