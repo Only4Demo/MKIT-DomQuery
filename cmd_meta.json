@@ -65,7 +65,7 @@
     ]
   ],
   "domq-card": [
-    "domq-card <Domain> [--theme dark|light|minimal|gold] [--vcard] [--sheet] [--png] [--pdf]",
+    "domq-card <Domain> [--theme dark|light|minimal|gold] [--logo <pfad.svg|png>] [--vcard] [--sheet] [--png] [--pdf]",
     "Visitenkarte 85x55 mm inkl. vCard-QR & DIN-A4-Bogen",
     [
       "--theme",
@@ -175,7 +175,7 @@
     ]
   ],
   "domq-expose": [
-    "domq-expose <domain1> [domain2] [domain3] [--deep] [--white-label] [--brand <Name>] [--contact <Kontakt>]",
+    "domq-expose <domain1> [domain2] [domain3] [--deep] [--white-label] [--brand <Name>] [--contact <Kontakt>] [--logo <pfad.svg|png>]",
     "Erstellt ein kompaktes Pitch- & Agentur-Exposé (max. 3 Domains, inkl. White-Label-Branding, Bewertung & Marktcheck)",
     [
       "--deep",

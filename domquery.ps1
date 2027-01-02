@@ -2964,8 +2964,8 @@ function domq-expose {
     param([switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     if ($Help -or ($ArgsList -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-expose"; return }
     if ($Help -or ($args -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-expose"; return }
-    $targets = @(); $wl = $false; $brand = "Domain-Exposé"; $contact = "Exposé erstellt im Kundenauftrag"; $theme = "agency"; $accent = ""
-    for ($i = 0; $i -lt $ArgsList.Count; $i++) { $a = $ArgsList[$i]; if ($a -match '^(?i)(--white-label|-WhiteLabel|--wl)$') { $wl = $true } elseif ($a -match '^(?i)(--brand|-Brand)$' -and ($i+1) -lt $ArgsList.Count) { $wl = $true; $i++; $brand = $ArgsList[$i] } elseif ($a -match '^(?i)(--contact|-Contact)$' -and ($i+1) -lt $ArgsList.Count) { $wl = $true; $i++; $contact = $ArgsList[$i] } elseif ($a -match '^(?i)(--theme|-Theme)$' -and ($i+1) -lt $ArgsList.Count) { $i++; $theme = $ArgsList[$i].ToLower() } elseif ($a -match '^(?i)(--accent|-Accent)$' -and ($i+1) -lt $ArgsList.Count) { $i++; $accent = $ArgsList[$i] } elseif ($a -and -not $a.StartsWith("-")) { $targets += $a } }
+    $targets = @(); $wl = $false; $brand = "Domain-Exposé"; $contact = "Exposé erstellt im Kundenauftrag"; $theme = "agency"; $accent = ""; $logoPath = ""; $cmpCols = @()
+    for ($i = 0; $i -lt $ArgsList.Count; $i++) { $a = $ArgsList[$i]; if ($a -match '^(?i)(--white-label|-WhiteLabel|--wl)$') { $wl = $true } elseif ($a -match '^(?i)(--brand|-Brand)$' -and ($i+1) -lt $ArgsList.Count) { $wl = $true; $i++; $brand = $ArgsList[$i] } elseif ($a -match '^(?i)(--contact|-Contact)$' -and ($i+1) -lt $ArgsList.Count) { $wl = $true; $i++; $contact = $ArgsList[$i] } elseif ($a -match '^(?i)(--theme|-Theme)$' -and ($i+1) -lt $ArgsList.Count) { $i++; $theme = $ArgsList[$i].ToLower() } elseif ($a -match '^(?i)(--accent|-Accent)$' -and ($i+1) -lt $ArgsList.Count) { $i++; $accent = $ArgsList[$i] } elseif ($a -match '^(?i)(--logo|-Logo)$' -and ($i+1) -lt $ArgsList.Count) { $wl = $true; $i++; $logoPath = $ArgsList[$i] } elseif ($a -and -not $a.StartsWith("-")) { $targets += $a } }
     if ($targets.Count -eq 0) { Write-Host "Verwendung: domq-expose <domain1> [domain2] [domain3] [--white-label] [--brand <Name>] [--theme agency|executive|minimal] [--accent <#hex>]" -ForegroundColor Yellow; Show-DomQFooter; return }
     if ($targets.Count -gt 3) { Write-Host "❌ Maximal 3 Domains pro Exposé erlaubt." -ForegroundColor Red; Show-DomQFooter; return }
     $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
@@ -2981,9 +2981,25 @@ function domq-expose {
         $rMkt = (domq-market $dom | Out-String)
         $htmlFile = Join-Path $outDir "expose_${dom}_${ts}.html"
         $esc = [System.Net.WebUtility]::HtmlEncode("$rSet`n$rDns`n$rSsl`n$rMkt")
-        $doc = "<!doctype html><html lang='de'><head><meta charset='utf-8'><title>Exposé $dom</title><style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding:2rem}pre{background:#1e293b;padding:1rem;border-radius:8px;white-space:pre-wrap}</style></head><body><h1>Domain-Exposé: $dom</h1><p>AI GENERATED (EU AI Act Art. 50) · Ohne Gewähr</p><pre>$esc</pre></body></html>"
+        $lTag = ""
+        if ($logoPath -and (Test-Path $logoPath)) {
+            $ext = [System.IO.Path]::GetExtension($logoPath).ToLower()
+            $mime = if ($ext -eq ".svg") { "image/svg+xml" } elseif ($ext -eq ".png") { "image/png" } else { "" }
+            if ($mime) {
+                $b64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes((Resolve-Path $logoPath).Path))
+                $lTag = "<img src='data:$mime;base64,$b64' style='max-height:44px;max-width:180px;display:block;margin-bottom:8px'/>"
+            }
+        }
+        $doc = "<!doctype html><html lang='de'><head><meta charset='utf-8'><title>Exposé $dom</title><style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding:2rem}pre{background:#1e293b;padding:1rem;border-radius:8px;white-space:pre-wrap}</style></head><body>$lTag<h1>Domain-Exposé: $dom</h1><p>AI GENERATED (EU AI Act Art. 50) · Ohne Gewähr</p><pre>$esc</pre></body></html>"
         Set-Content -Path $htmlFile -Value $doc -Encoding UTF8
         Write-Host "✅ Exposé HTML gespeichert: $htmlFile" -ForegroundColor Green
+        $cmpCols += "<div style='border:1px solid #334155;border-radius:10px;padding:12px;background:#1e293b'><h2>$dom</h2><pre style='font-size:.75rem;white-space:pre-wrap'>$esc</pre></div>"
+    }
+    if ($cmpCols.Count -ge 2) {
+        $cmpFile = Join-Path $outDir "expose_compare_${ts}.html"
+        $cmpDoc = "<!doctype html><html lang='de'><meta charset='utf-8'><title>Domain-Vergleich</title><body style='font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding:1.5rem'><h1>Domain-Direktvergleich ($($cmpCols.Count) Kandidaten)</h1><div style='display:grid;grid-template-columns:repeat($($cmpCols.Count),1fr);gap:12px'>$($cmpCols -join '')</div><p>AI GENERATED (EU AI Act Art. 50) · Ohne Gewähr</p></body></html>"
+        Set-Content -Path $cmpFile -Value $cmpDoc -Encoding UTF8
+        Write-Host "📊 Vergleichs-Exposé HTML gespeichert: $cmpFile" -ForegroundColor Green
     }
     Show-DomQFooter
 }

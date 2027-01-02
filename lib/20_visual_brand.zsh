@@ -1,5 +1,5 @@
 _domq_card_svg() {
-  python3 - "$1" "$2" "$3" "$4" "$5" "$6" "${7:-0}" "${8:-}" "${9:-}" "${10:-}" "${11:-dark}" << 'CPY'
+  python3 - "$1" "$2" "$3" "$4" "$5" "$6" "${7:-0}" "${8:-}" "${9:-}" "${10:-}" "${11:-dark}" "${12:-}" << 'CPY'
 import sys, html
 
 dom, name, role, mail, clean, out_f = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]=="1", sys.argv[6]
@@ -8,6 +8,7 @@ phone = sys.argv[8] if len(sys.argv)>8 else ""
 org = sys.argv[9] if len(sys.argv)>9 else ""
 back_f = sys.argv[10] if len(sys.argv)>10 else ""
 theme = (sys.argv[11] if len(sys.argv)>11 else "dark").lower()
+logo_p = sys.argv[12] if len(sys.argv)>12 else ""
 pal = {
     "dark":    {"bg":"#020617","c1":"#0b1220","c2":"#060913","bdr":"#38bdf8","acc":"#38bdf8","fg":"#f8fafc","mut":"#94a3b8","sub":"#cbd5e1","url":"#10b981","ln":"#1e293b","bdg_bg":"#0f172a","bdg_fg":"#10b981"},
     "light":   {"bg":"#e2e8f0","c1":"#ffffff","c2":"#f8fafc","bdr":"#0284c7","acc":"#0284c7","fg":"#0f172a","mut":"#475569","sub":"#1e293b","url":"#059669","ln":"#cbd5e1","bdg_bg":"#f0f9ff","bdg_fg":"#0284c7"},
@@ -93,6 +94,18 @@ def qr_svg(payload_str, x0, y0, w):
             if m[r][c]: out.append(f'<rect x="{x0+(c+3)*cell:.2f}" y="{y0+(r+3)*cell:.2f}" width="{cell:.2f}" height="{cell:.2f}" fill="#000000"/>')
     return "".join(out)
 
+import base64, os
+logo_el = ""
+dom_y = 88
+if logo_p:
+    lp = os.path.expanduser(logo_p)
+    if os.path.isfile(lp):
+        ext = os.path.splitext(lp)[1].lower()
+        mime = "image/svg+xml" if ext == ".svg" else ("image/png" if ext == ".png" else "")
+        if mime:
+            b64 = base64.b64encode(open(lp, "rb").read()).decode()
+            logo_el = f'<image href="data:{mime};base64,{b64}" x="42" y="42" width="110" height="24" preserveAspectRatio="xMinYMid meet"/>'
+            dom_y = 94
 dn = name or "Wunschdomain gesichert"
 dr = role or "Digital Presence & Web Identity"
 do = org or dom.split(".")[0].upper()
@@ -112,7 +125,7 @@ else:
 
 ns = "http://" + "www.w3." + "org/2000/svg"
 lbl_b = "RÜCKSEITE (85 x 55 mm · VCARD 3.0)" if vcard_mode else "RÜCKSEITE (85 x 55 mm)"
-svg = f'<svg xmlns="{ns}" viewBox="0 0 480 540" width="480" height="540"><rect width="480" height="540" rx="16" fill="{pal["bg"]}"/><text x="24" y="24" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">VORDERSEITE (85 x 55 mm)</text><rect x="20" y="32" width="440" height="220" rx="14" fill="{pal["c1"]}" stroke="{pal["bdr"]}" stroke-width="2"/><text x="42" y="88" fill="{pal["acc"]}" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="800">{html.escape(dom)}</text><text x="42" y="122" fill="{pal["fg"]}" font-family="-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="700">{html.escape(dn)}</text><text x="42" y="144" fill="{pal["mut"]}" font-family="-apple-system,Segoe UI,sans-serif" font-size="12">{html.escape(dr)}</text><line x1="42" y1="168" x2="300" y2="168" stroke="{pal["ln"]}" stroke-width="1.5"/><text x="42" y="192" fill="{pal["sub"]}" font-family="ui-monospace,Menlo,monospace" font-size="11.5">{html.escape(mail)}</text><text x="42" y="212" fill="{pal["url"]}" font-family="ui-monospace,Menlo,monospace" font-size="11">{html.escape(url)}</text>{pfront}{qrs}<text x="387.5" y="184" fill="{pal["mut"]}" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">Scan für Website</text><text x="24" y="278" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">{lbl_b}</text>{back_box}<text x="240" y="528" fill="#475569" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">AI GENERATED (EU AI Act Art. 50) · Rein technischer Entwurf ohne Gewähr</text></svg>'
+svg = f'<svg xmlns="{ns}" viewBox="0 0 480 540" width="480" height="540"><rect width="480" height="540" rx="16" fill="{pal["bg"]}"/><text x="24" y="24" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">VORDERSEITE (85 x 55 mm)</text><rect x="20" y="32" width="440" height="220" rx="14" fill="{pal["c1"]}" stroke="{pal["bdr"]}" stroke-width="2"/>{logo_el}<text x="42" y="{dom_y}" fill="{pal["acc"]}" font-family="ui-monospace,Menlo,monospace" font-size="22" font-weight="800">{html.escape(dom)}</text><text x="42" y="122" fill="{pal["fg"]}" font-family="-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="700">{html.escape(dn)}</text><text x="42" y="144" fill="{pal["mut"]}" font-family="-apple-system,Segoe UI,sans-serif" font-size="12">{html.escape(dr)}</text><line x1="42" y1="168" x2="300" y2="168" stroke="{pal["ln"]}" stroke-width="1.5"/><text x="42" y="192" fill="{pal["sub"]}" font-family="ui-monospace,Menlo,monospace" font-size="11.5">{html.escape(mail)}</text><text x="42" y="212" fill="{pal["url"]}" font-family="ui-monospace,Menlo,monospace" font-size="11">{html.escape(url)}</text>{pfront}{qrs}<text x="387.5" y="184" fill="{pal["mut"]}" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">Scan für Website</text><text x="24" y="278" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10">{lbl_b}</text>{back_box}<text x="240" y="528" fill="#475569" font-family="ui-monospace,Menlo,monospace" font-size="9" text-anchor="middle">AI GENERATED (EU AI Act Art. 50) · Rein technischer Entwurf ohne Gewähr</text></svg>'
 open(out_f, "w", encoding="utf-8").write(svg)
 if vcard_mode and back_f:
     open(back_f, "w", encoding="utf-8").write(f'<svg xmlns="{ns}" viewBox="20 286 440 220" width="85mm" height="55mm">{back_box}</svg>')
@@ -120,7 +133,7 @@ CPY
 }
 domq-card() {
   for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-card"; return 0; }; done
-  local dom="" name="" role="" mail="" phone="" org="" theme="dark" clean=0 open_f=0 sheet_f=0 png_f=0 pdf_f=0 vcard_f=0
+  local dom="" name="" role="" mail="" phone="" org="" theme="dark" logo="" clean=0 open_f=0 sheet_f=0 png_f=0 pdf_f=0 vcard_f=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --help|-h) echo "🪪 domq-card <domain.tld> [--name ...] [--role ...] [--email ...] [--phone ...] [--org ...] [--vcard] [--clean] [--sheet] [--png] [--pdf] [--open]"; return 0 ;;
@@ -136,6 +149,8 @@ domq-card() {
       --org=*) org="${1#*=}"; shift ;;
       --theme|-t) theme="${2:l}"; shift 2 ;;
       --theme=*) theme="${1#*=}"; theme="${theme:l}"; shift ;;
+      --logo) logo="$2"; shift 2 ;;
+      --logo=*) logo="${1#*=}"; shift ;;
       --vcard) vcard_f=1; shift ;;
       --clean) clean=1; shift ;;
       --open) open_f=1; shift ;;
@@ -153,7 +168,7 @@ domq-card() {
   local safe_dom="${dom//[^a-z0-9.-]/_}"
   local out_file="${card_dir}/domq-card-${safe_dom}.svg"
   local back_file="${card_dir}/domq-card-${safe_dom}-back.svg"
-  _domq_card_svg "$dom" "$name" "$role" "$mail" "$clean" "$out_file" "$vcard_f" "$phone" "$org" "$back_file" "$theme"
+  _domq_card_svg "$dom" "$name" "$role" "$mail" "$clean" "$out_file" "$vcard_f" "$phone" "$org" "$back_file" "$theme" "$logo"
   [[ $vcard_f -eq 1 ]] && echo "  vCard:  ✅ vCard 3.0 Rückseite -> $back_file" "$vcard_f" "$phone" "$org" "$back_file"
   [[ $vcard_f -eq 1 ]] && echo "  vCard:  ✅ vCard 3.0 Rückseite -> $back_file"
   echo "══════════════════════════════════════════════════════════════════════"
