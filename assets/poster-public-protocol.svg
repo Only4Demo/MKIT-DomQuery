@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" style="width:100%;height:auto;max-width:100vw;display:block;background:#040812">
 <rect width="1600" height="900" fill="#040812"/>
 <rect x="16" y="16" width="1568" height="868" rx="12" fill="none" stroke="#1e293b" stroke-width="2"/>
-<text x="32" y="56" fill="#38bdf8" font-size="24" font-weight="800" font-family="monospace">MKIT-DOMQUERY PROTOCOL &amp; ARCHITECTURE WALLCHART · PUBLIC EDITION (v4.59.1)</text>
+<text x="32" y="56" fill="#38bdf8" font-size="24" font-weight="800" font-family="monospace">MKIT-DOMQUERY PROTOCOL &amp; ARCHITECTURE WALLCHART · PUBLIC EDITION (v4.60.0)</text>
 <text x="32" y="80" fill="#94a3b8" font-size="13" font-family="monospace">TCP/IP-STYLE REFERENCE POSTER · 54 PUBLIC COMMANDS · ZSH / BASH / POWERSHELL · ZERO-TELEMETRY · AI GENERATED</text>
 <rect x="30" y="102" width="1540" height="64" rx="6" fill="#0b1526" stroke="#38bdf8"/>
 <text x="46" y="128" fill="#f8fafc" font-size="13" font-weight="700" font-family="monospace">PIPELINE: [CLI INPUT] -&gt; [IDNA2008 NORMALIZER] -&gt; [15-MIN RDAP CACHE] -&gt; [PARALLEL RDAP / DoH / PORT-43 / TLS] -&gt; [SCORING] -&gt; [TEXT | --JSON | HTML/PDF | MCP]</text>

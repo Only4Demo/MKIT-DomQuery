@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="Vergleich: live.domquery.de Web-Cockpit vs. MKIT-DomQuery CLI Toolkit">
   <rect width="960" height="360" rx="16" fill="#0f172a"/>
   <rect x="16" y="16" width="928" height="328" rx="12" fill="none" stroke="#334155" stroke-width="1.5"/>
-  <text x="40" y="52" fill="#22c55e" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700">TRY IN BROWSER · SCALE IN TERMINAL · ZWEI WELTEN, EIN ÖKOSYSTEM · v4.59.1</text>
+  <text x="40" y="52" fill="#22c55e" font-family="system-ui,-apple-system,sans-serif" font-size="13" font-weight="700">TRY IN BROWSER · SCALE IN TERMINAL · ZWEI WELTEN, EIN ÖKOSYSTEM · v4.60.0</text>
   <text x="40" y="80" fill="#f8fafc" font-family="system-ui,-apple-system,sans-serif" font-size="21" font-weight="700">live.domquery.de (Web-Cockpit) vs. MKIT-DomQuery (CLI-Toolkit)</text>
   <rect x="40" y="106" width="415" height="210" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>
   <text x="60" y="136" fill="#22c55e" font-family="system-ui,sans-serif" font-size="15" font-weight="700">1. WEB-EDITION · live.domquery.de</text>
