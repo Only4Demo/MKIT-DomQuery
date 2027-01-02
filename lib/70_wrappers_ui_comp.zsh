@@ -3,6 +3,7 @@ domq-combo()   { _domq_run _domq_combo_core "$@"; }
 domq-de()      { _domq_run _domq_de_core "$@"; }
 domq-dns()     { _domq_run _domq_dns_core "$@"; }
 domq-fav()     { _domq_run _domq_fav_core "$@"; }
+domq-portfolio() { _domq_run _domq_portfolio_core "$@"; }
 domq-file()    { _domq_run _domq_file_core "$@"; }
 domq-gen()     { _domq_run _domq_gen_core "$@"; }
 domq-help() {
@@ -594,6 +595,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-expire:Domain-Ablauf-Radar (Watchlist <= 60 Tage)'
         'domq-export:Pitch-Report exportieren (HTML/PDF/CSV/JSON/MD)'
         'domq-fav:Favoriten verwalten & überwachen'
+        'domq-portfolio:Domain-Portfolio, Kosten & Bulk-Audit verwalten'
       )
       g_sys=(
         'domq-audit:Website-, SEO-, JSON-LD- & Security-Audit (--demo)'
@@ -620,7 +622,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       _describe -t domq-1-check '🌐 Domain-Checks (12)' g_check
       _describe -t domq-2-sec   '🛡️  Analyse & Sicherheit (15)' g_sec
       _describe -t domq-3-gen   '🧬 Generator & Serien (3)' g_gen
-      _describe -t domq-4-watch '👁️  Watchlist & Automation (4)' g_watch
+      _describe -t domq-4-watch '👁️  Watchlist & Automation (5)' g_watch
       _describe -t domq-5-sys   '⚙️  Verwaltung & System (18)' g_sys
       return 0
     fi
@@ -637,7 +639,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       zstyle ':completion:*:*:domq-*:*' group-name ''
       zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
       compdef _domq_zsh_commands -command- 2>/dev/null || true
-      compdef _domq_zsh_args domq domq-init domq-top domq-all domq-audit domq-bdio domq-caa domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-sub domq-tech domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null || true
+      compdef _domq_zsh_args domq domq-init domq-top domq-all domq-audit domq-bdio domq-caa domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-portfolio domq-file domq-gen domq-help domq-history domq-info domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-sub domq-tech domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null || true
     fi
   }
   _domq_register_zsh_comp

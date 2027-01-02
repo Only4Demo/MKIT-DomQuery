@@ -44,6 +44,7 @@ _domq_help_core() {
   printf " 32. ${c}domq-expire${r} [TAGE] [--all] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
   printf " 33. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set mysamplename${r}\n"
   printf " 34. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
+  printf " 35. ${c}domq-portfolio${r} <add|list|audit|export|del> [domain] [--registrar R] [--cost EUR] [--tag T]\n     Beispiel: ${y}domq-portfolio add domquery.de --registrar Artfiles --cost 12 && domq-portfolio export --csv${r}\n"
   printf "
 ${m}⚙️  -> Verwaltung & System (18)${r}
 "
@@ -438,6 +439,100 @@ PLIST
       [ "$cnt" -eq 0 ] && echo "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)." && return 0
       echo "⭐ Gespeicherte Favoriten ($cnt):"; nl -w2 -s'. ' "$favfile" ;;
   esac
+}
+
+# 8c. Domain-Portfolio & Bulk-Audit-Dashboard (domq-portfolio)
+_domq_portfolio_core() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-portfolio"; return 0; }; done
+  local pfile="$HOME/.domquery/portfolio.json"
+  mkdir -p "$HOME/.domquery" "$HOME/_/DomQuery"
+  python3 - "$pfile" "$HOME/_/DomQuery" "$@" << 'PYPORT'
+import sys, os, json, csv, ssl, socket, html, urllib.request
+from datetime import datetime
+
+pfile, outdir = sys.argv[1], sys.argv[2]
+args = sys.argv[3:]
+sub = args[0].lower() if args and not args[0].startswith("-") else "list"
+rest = args[1:] if args and not args[0].startswith("-") else args
+
+dom, reg, cost, tag, fmt, compact, as_json = "", "", 0.0, "default", "csv", False, False
+i = 0
+while i < len(rest):
+    a = rest[i]
+    if a in ("--registrar", "-r") and i + 1 < len(rest): reg = rest[i+1]; i += 2
+    elif a.startswith("--registrar="): reg = a.split("=", 1)[1]; i += 1
+    elif a in ("--cost", "-c") and i + 1 < len(rest): cost = float(rest[i+1].replace(",", ".")); i += 2
+    elif a.startswith("--cost="): cost = float(a.split("=", 1)[1].replace(",", ".")); i += 1
+    elif a in ("--tag", "-t") and i + 1 < len(rest): tag = rest[i+1]; i += 2
+    elif a.startswith("--tag="): tag = a.split("=", 1)[1]; i += 1
+    elif a in ("--file",) and i + 1 < len(rest): pfile = os.path.expanduser(rest[i+1]); i += 2
+    elif a == "--html": fmt = "html"; i += 1
+    elif a == "--csv": fmt = "csv"; i += 1
+    elif a == "--compact": compact = True; i += 1
+    elif a == "--json": as_json = True; i += 1
+    elif not a.startswith("-") and not dom: dom = a.lower().lstrip("@"); i += 1
+    else: i += 1
+
+if dom and "." not in dom: dom += ".de"
+db = json.loads(open(pfile, encoding="utf-8").read()) if os.path.exists(pfile) else {"domains": []}
+items = db.get("domains", [])
+
+if sub == "add":
+    if not dom: print("Verwendung: domq-portfolio add <domain.tld> [--registrar <Name>] [--cost <EUR>] [--tag <Tag>]"); sys.exit(1)
+    items = [x for x in items if x.get("domain") != dom]
+    items.append({"domain": dom, "registrar": reg or "Unbekannt", "cost": round(cost, 2), "tag": tag, "added": datetime.now().strftime("%Y-%m-%d")})
+    db["domains"] = sorted(items, key=lambda x: x["domain"])
+    open(pfile, "w", encoding="utf-8").write(json.dumps(db, ensure_ascii=False, indent=2) + "\n")
+    print(f"✅ Portfolio aktualisiert: {dom} (Registrar: {reg or 'Unbekannt'} · {cost:.2f} €/Jahr · Tag: {tag})")
+elif sub in ("del", "rm", "remove"):
+    if not dom: print("Verwendung: domq-portfolio del <domain.tld>"); sys.exit(1)
+    before = len(items)
+    db["domains"] = [x for x in items if x.get("domain") != dom]
+    open(pfile, "w", encoding="utf-8").write(json.dumps(db, ensure_ascii=False, indent=2) + "\n")
+    print(f"🗑️  Entfernt: {dom}" if len(db["domains"]) < before else f"ℹ️  Nicht im Portfolio: {dom}")
+elif sub == "audit":
+    filt = [x for x in items if tag == "default" or x.get("tag") == tag]
+    res = []
+    for x in filt:
+        d = x["domain"]; ip_s, ssl_d = "—", "—"
+        try: ip_s = sorted(set(socket.gethostbyname_ex(d)[2]))[0]
+        except Exception: ip_s = "kein A-Record"
+        try:
+            ctx = ssl.create_default_context()
+            with socket.create_connection((d, 443), timeout=3) as sock:
+                with ctx.wrap_socket(sock, server_hostname=d) as ss:
+                    na = ss.getpeercert().get("notAfter", "")
+                    if na: ssl_d = f"{(datetime.strptime(na, '%b %d %H:%M:%S %Y %Z') - datetime.utcnow()).days}d"
+        except Exception: ssl_d = "n/a"
+        res.append({**x, "ip": ip_s, "ssl_days": ssl_d})
+    if as_json: print(json.dumps({"count": len(res), "total_cost_eur": round(sum(r.get("cost", 0) for r in res), 2), "domains": res}, ensure_ascii=False, indent=2)); sys.exit(0)
+    print(f"📊 PORTFOLIO BULK-AUDIT ({len(res)} Domains · Summe: {sum(r.get('cost',0) for r in res):.2f} €/Jahr)")
+    for r in res:
+        print(f"  • {r['domain']:<24} | IP: {r['ip']:<15} | SSL: {r['ssl_days']:<5} | {r.get('registrar','-')} ({r.get('cost',0):.2f} €)")
+elif sub == "export":
+    ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    tot = round(sum(x.get("cost", 0) for x in items), 2)
+    if fmt == "html":
+        out = os.path.join(outdir, f"portfolio_{ts}.html")
+        rows = "".join(f"<tr><td><b>{html.escape(x['domain'])}</b></td><td>{html.escape(x.get('registrar','-'))}</td><td>{x.get('cost',0):.2f} €</td><td>{html.escape(x.get('tag','default'))}</td></tr>" for x in items)
+        doc = f"<!doctype html><html lang='de'><meta charset='utf-8'><title>Domain-Portfolio</title><body style='font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding:28px;max-width:860px;margin:auto'><h1 style='color:#38bdf8'>📁 Domain-Portfolio ({len(items)} Domains · {tot:.2f} €/Jahr)</h1><table border='1' cellpadding='8' style='width:100%;border-collapse:collapse;border-color:#334155'><tr><th>Domain</th><th>Registrar</th><th>Kosten/Jahr</th><th>Tag</th></tr>{rows}</table><p style='color:#94a3b8;font-size:.8rem'>AI GENERATED (EU AI Act Art. 50) · MKIT-DomQuery · Ohne Gewähr</p></body></html>"
+        open(out, "w", encoding="utf-8").write(doc)
+    else:
+        out = os.path.join(outdir, f"portfolio_{ts}.csv")
+        with open(out, "w", newline="", encoding="utf-8") as cf:
+            w = csv.writer(cf, delimiter=";")
+            w.writerow(["Domain", "Registrar", "Kosten_EUR_Jahr", "Tag", "Hinzugefuegt"])
+            for x in items: w.writerow([x["domain"], x.get("registrar", ""), f"{x.get('cost', 0):.2f}", x.get("tag", "default"), x.get("added", "")])
+    print(f"💾 Portfolio-Export gespeichert: {out} ({len(items)} Domains · {tot:.2f} €/Jahr)")
+else:
+    filt = [x for x in items if tag == "default" or x.get("tag") == tag]
+    tot = round(sum(x.get("cost", 0) for x in filt), 2)
+    if as_json: print(json.dumps({"count": len(filt), "total_cost_eur": tot, "domains": filt}, ensure_ascii=False, indent=2)); sys.exit(0)
+    if not filt: print("📭 Portfolio ist leer (domq-portfolio add <domain.tld> --registrar Name --cost 12)."); sys.exit(0)
+    print(f"📁 DOMAIN-PORTFOLIO ({len(filt)} Domains · Jahreskosten gesamt: {tot:.2f} €)")
+    for idx, x in enumerate(filt, 1):
+        print(f"  {idx:2d}. {x['domain']:<24} | {x.get('registrar','-'):<14} | {x.get('cost',0):>6.2f} €/J | #{x.get('tag','default')}")
+PYPORT
 }
 
 # 9. Release-Automatisierung (GitHub + NAS Live-Sync + NAS ZIP-Archiv)

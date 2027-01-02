@@ -2408,6 +2408,7 @@ _domq_help_core() {
   printf " 32. ${c}domq-expire${r} [TAGE] [--all] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
   printf " 33. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set mysamplename${r}\n"
   printf " 34. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
+  printf " 35. ${c}domq-portfolio${r} <add|list|audit|export|del> [domain] [--registrar R] [--cost EUR] [--tag T]\n     Beispiel: ${y}domq-portfolio add domquery.de --registrar Artfiles --cost 12 && domq-portfolio export --csv${r}\n"
   printf "
 ${m}⚙️  -> Verwaltung & System (18)${r}
 "
@@ -2802,6 +2803,100 @@ PLIST
       [ "$cnt" -eq 0 ] && echo "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)." && return 0
       echo "⭐ Gespeicherte Favoriten ($cnt):"; nl -w2 -s'. ' "$favfile" ;;
   esac
+}
+
+# 8c. Domain-Portfolio & Bulk-Audit-Dashboard (domq-portfolio)
+_domq_portfolio_core() {
+  for _ha in "$@"; do [[ "$_ha" == "--help" || "$_ha" == "-h" || "$_ha" == "-help" ]] && { _domq_show_cmd_help "domq-portfolio"; return 0; }; done
+  local pfile="$HOME/.domquery/portfolio.json"
+  mkdir -p "$HOME/.domquery" "$HOME/_/DomQuery"
+  python3 - "$pfile" "$HOME/_/DomQuery" "$@" << 'PYPORT'
+import sys, os, json, csv, ssl, socket, html, urllib.request
+from datetime import datetime
+
+pfile, outdir = sys.argv[1], sys.argv[2]
+args = sys.argv[3:]
+sub = args[0].lower() if args and not args[0].startswith("-") else "list"
+rest = args[1:] if args and not args[0].startswith("-") else args
+
+dom, reg, cost, tag, fmt, compact, as_json = "", "", 0.0, "default", "csv", False, False
+i = 0
+while i < len(rest):
+    a = rest[i]
+    if a in ("--registrar", "-r") and i + 1 < len(rest): reg = rest[i+1]; i += 2
+    elif a.startswith("--registrar="): reg = a.split("=", 1)[1]; i += 1
+    elif a in ("--cost", "-c") and i + 1 < len(rest): cost = float(rest[i+1].replace(",", ".")); i += 2
+    elif a.startswith("--cost="): cost = float(a.split("=", 1)[1].replace(",", ".")); i += 1
+    elif a in ("--tag", "-t") and i + 1 < len(rest): tag = rest[i+1]; i += 2
+    elif a.startswith("--tag="): tag = a.split("=", 1)[1]; i += 1
+    elif a in ("--file",) and i + 1 < len(rest): pfile = os.path.expanduser(rest[i+1]); i += 2
+    elif a == "--html": fmt = "html"; i += 1
+    elif a == "--csv": fmt = "csv"; i += 1
+    elif a == "--compact": compact = True; i += 1
+    elif a == "--json": as_json = True; i += 1
+    elif not a.startswith("-") and not dom: dom = a.lower().lstrip("@"); i += 1
+    else: i += 1
+
+if dom and "." not in dom: dom += ".de"
+db = json.loads(open(pfile, encoding="utf-8").read()) if os.path.exists(pfile) else {"domains": []}
+items = db.get("domains", [])
+
+if sub == "add":
+    if not dom: print("Verwendung: domq-portfolio add <domain.tld> [--registrar <Name>] [--cost <EUR>] [--tag <Tag>]"); sys.exit(1)
+    items = [x for x in items if x.get("domain") != dom]
+    items.append({"domain": dom, "registrar": reg or "Unbekannt", "cost": round(cost, 2), "tag": tag, "added": datetime.now().strftime("%Y-%m-%d")})
+    db["domains"] = sorted(items, key=lambda x: x["domain"])
+    open(pfile, "w", encoding="utf-8").write(json.dumps(db, ensure_ascii=False, indent=2) + "\n")
+    print(f"✅ Portfolio aktualisiert: {dom} (Registrar: {reg or 'Unbekannt'} · {cost:.2f} €/Jahr · Tag: {tag})")
+elif sub in ("del", "rm", "remove"):
+    if not dom: print("Verwendung: domq-portfolio del <domain.tld>"); sys.exit(1)
+    before = len(items)
+    db["domains"] = [x for x in items if x.get("domain") != dom]
+    open(pfile, "w", encoding="utf-8").write(json.dumps(db, ensure_ascii=False, indent=2) + "\n")
+    print(f"🗑️  Entfernt: {dom}" if len(db["domains"]) < before else f"ℹ️  Nicht im Portfolio: {dom}")
+elif sub == "audit":
+    filt = [x for x in items if tag == "default" or x.get("tag") == tag]
+    res = []
+    for x in filt:
+        d = x["domain"]; ip_s, ssl_d = "—", "—"
+        try: ip_s = sorted(set(socket.gethostbyname_ex(d)[2]))[0]
+        except Exception: ip_s = "kein A-Record"
+        try:
+            ctx = ssl.create_default_context()
+            with socket.create_connection((d, 443), timeout=3) as sock:
+                with ctx.wrap_socket(sock, server_hostname=d) as ss:
+                    na = ss.getpeercert().get("notAfter", "")
+                    if na: ssl_d = f"{(datetime.strptime(na, '%b %d %H:%M:%S %Y %Z') - datetime.utcnow()).days}d"
+        except Exception: ssl_d = "n/a"
+        res.append({**x, "ip": ip_s, "ssl_days": ssl_d})
+    if as_json: print(json.dumps({"count": len(res), "total_cost_eur": round(sum(r.get("cost", 0) for r in res), 2), "domains": res}, ensure_ascii=False, indent=2)); sys.exit(0)
+    print(f"📊 PORTFOLIO BULK-AUDIT ({len(res)} Domains · Summe: {sum(r.get('cost',0) for r in res):.2f} €/Jahr)")
+    for r in res:
+        print(f"  • {r['domain']:<24} | IP: {r['ip']:<15} | SSL: {r['ssl_days']:<5} | {r.get('registrar','-')} ({r.get('cost',0):.2f} €)")
+elif sub == "export":
+    ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    tot = round(sum(x.get("cost", 0) for x in items), 2)
+    if fmt == "html":
+        out = os.path.join(outdir, f"portfolio_{ts}.html")
+        rows = "".join(f"<tr><td><b>{html.escape(x['domain'])}</b></td><td>{html.escape(x.get('registrar','-'))}</td><td>{x.get('cost',0):.2f} €</td><td>{html.escape(x.get('tag','default'))}</td></tr>" for x in items)
+        doc = f"<!doctype html><html lang='de'><meta charset='utf-8'><title>Domain-Portfolio</title><body style='font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding:28px;max-width:860px;margin:auto'><h1 style='color:#38bdf8'>📁 Domain-Portfolio ({len(items)} Domains · {tot:.2f} €/Jahr)</h1><table border='1' cellpadding='8' style='width:100%;border-collapse:collapse;border-color:#334155'><tr><th>Domain</th><th>Registrar</th><th>Kosten/Jahr</th><th>Tag</th></tr>{rows}</table><p style='color:#94a3b8;font-size:.8rem'>AI GENERATED (EU AI Act Art. 50) · MKIT-DomQuery · Ohne Gewähr</p></body></html>"
+        open(out, "w", encoding="utf-8").write(doc)
+    else:
+        out = os.path.join(outdir, f"portfolio_{ts}.csv")
+        with open(out, "w", newline="", encoding="utf-8") as cf:
+            w = csv.writer(cf, delimiter=";")
+            w.writerow(["Domain", "Registrar", "Kosten_EUR_Jahr", "Tag", "Hinzugefuegt"])
+            for x in items: w.writerow([x["domain"], x.get("registrar", ""), f"{x.get('cost', 0):.2f}", x.get("tag", "default"), x.get("added", "")])
+    print(f"💾 Portfolio-Export gespeichert: {out} ({len(items)} Domains · {tot:.2f} €/Jahr)")
+else:
+    filt = [x for x in items if tag == "default" or x.get("tag") == tag]
+    tot = round(sum(x.get("cost", 0) for x in filt), 2)
+    if as_json: print(json.dumps({"count": len(filt), "total_cost_eur": tot, "domains": filt}, ensure_ascii=False, indent=2)); sys.exit(0)
+    if not filt: print("📭 Portfolio ist leer (domq-portfolio add <domain.tld> --registrar Name --cost 12)."); sys.exit(0)
+    print(f"📁 DOMAIN-PORTFOLIO ({len(filt)} Domains · Jahreskosten gesamt: {tot:.2f} €)")
+    for idx, x in enumerate(filt, 1):
+        print(f"  {idx:2d}. {x['domain']:<24} | {x.get('registrar','-'):<14} | {x.get('cost',0):>6.2f} €/J | #{x.get('tag','default')}")
+PYPORT
 }
 
 # 9. Release-Automatisierung (GitHub + NAS Live-Sync + NAS ZIP-Archiv)
@@ -3950,7 +4045,7 @@ _domq_live_test_core() {
   local _lout_dir="$HOME/_/DomQuery"; mkdir -p "$_lout_dir"
   local _l_ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local _livelog="${_lout_dir}/testlauf_live_${_l_ts}.log"
-  local cmds=(domq domq-all domq-audit domq-bdio domq-caa domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-init domq-lab domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-sub domq-tech domq-test domq-th domq-top domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
+  local cmds=(domq domq-all domq-audit domq-bdio domq-caa domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-portfolio domq-file domq-gen domq-help domq-history domq-info domq-init domq-lab domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-sha256 domq-social domq-ssl domq-stats domq-sub domq-tech domq-test domq-th domq-top domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois)
   if [[ "$1" == "--help" || "$1" == "-h" || "$1" == "--list" || "$1" == "list" ]]; then
     echo "🎬 Verfügbare Live-Test-Szenarien (52 Befehle):"
     echo "   Verwendung: domq-test --live [befehl1 ...] [name|domain.tld]  oder  domq-test --live --all [name|domain.tld]"
@@ -4146,7 +4241,7 @@ local outdir="$HOME/_/DomQuery"
   local ok=0 fail=0 failed_tests=()
 
   local _test_had_mon=0; [[ "$-" == *m* ]] && { _test_had_mon=1; set +m 2>/dev/null || true; }
-  local _t_idx=0 _t_total=61 _t_summary=()
+  local _t_idx=0 _t_total=62 _t_summary=()
   _run_t() {
     local label="$1"; shift
     ((_t_idx++))
@@ -4190,7 +4285,7 @@ local outdir="$HOME/_/DomQuery"
     fi
   }
 
-  _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' || return 1; local _hc; for _hc in domq domq-top domq-all domq-audit domq-bdio domq-caa domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-sub domq-tech domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do "$_hc" --help >/dev/null 2>&1 || return 1; done; }
+  _domq_t_meta() { python3 -c 'import json,os; assert len(json.load(open(os.path.expanduser("~/.domquery/cmd_meta.json"))))>=41' || return 1; local _hc; for _hc in domq domq-top domq-all domq-audit domq-bdio domq-caa domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-portfolio domq-file domq-gen domq-help domq-history domq-info domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-sub domq-tech domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois; do "$_hc" --help >/dev/null 2>&1 || return 1; done; }
   _domq_t_cache() { ( unset _DOMQ_NESTED; _domq_run _domq_de_core "denic.de" --cache --nolog >/dev/null 2>&1 || true; local _co; _co=$(_domq_run _domq_de_core "denic.de" --cache --nolog 2>&1 || true); [[ "$_co" == *"RDAP-Cache: 1 Treffer"* ]] ); }
   _run_t "cmd_meta.json & --help (52 Befehle)" _domq_t_meta
   _run_t "domq (Schnellstart-Menü & Beenden)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; printf "0\n" | domq >/dev/null'
@@ -4219,6 +4314,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-fav (add/list/del)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-fav add test-selfcheck-xyz.li --nolog && domq-fav list --nolog && domq-fav del test-selfcheck-xyz.li --nolog'
   _run_t "domq-fav (alert/webhook)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-fav alert --nolog && domq-fav watch --test-alert --nolog'
   _run_t "domq-fav (watch)" _domq_fav_core watch
+  _run_t "domq-portfolio (add/list/export/del)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; _tf=$(mktemp /tmp/domq_port.XXXXXX.json); domq-portfolio add domquery.de --cost 12 --file "$_tf" --nolog && domq-portfolio list --file "$_tf" --nolog | grep -q "domquery.de" && domq-portfolio del domquery.de --file "$_tf" --nolog; rm -f "$_tf"'
   _run_t "domq-file (Temp-Liste)" bash -c 'tf=$(mktemp); printf "m1k3-selfcheck-xyz99.de\n" > "$tf"; source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-file "$tf" --nolog; rc=$?; rm -f "$tf" 2>/dev/null; find "$HOME/_/DomQuery" -maxdepth 1 \( -name "verlauf_file_*_tmp.*" -o -name "export_*_tmp.*" \) -delete 2>/dev/null; exit $rc'
   _run_t "domq-gen (--en 5 3)" bash -c 'source "$HOME/.domquery/domquery.bash" >/dev/null 2>&1 || true; out=$(_domq_gen_core --en 5 3 </dev/null 2>&1); [ -n "$out" ]'
   _run_t "domq-gen (--icao 4 2)" _domq_gen_core --icao 4 2 < /dev/null
@@ -4467,6 +4563,7 @@ domq-combo()   { _domq_run _domq_combo_core "$@"; }
 domq-de()      { _domq_run _domq_de_core "$@"; }
 domq-dns()     { _domq_run _domq_dns_core "$@"; }
 domq-fav()     { _domq_run _domq_fav_core "$@"; }
+domq-portfolio() { _domq_run _domq_portfolio_core "$@"; }
 domq-file()    { _domq_run _domq_file_core "$@"; }
 domq-gen()     { _domq_run _domq_gen_core "$@"; }
 domq-help() {
@@ -5058,6 +5155,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
         'domq-expire:Domain-Ablauf-Radar (Watchlist <= 60 Tage)'
         'domq-export:Pitch-Report exportieren (HTML/PDF/CSV/JSON/MD)'
         'domq-fav:Favoriten verwalten & überwachen'
+        'domq-portfolio:Domain-Portfolio, Kosten & Bulk-Audit verwalten'
       )
       g_sys=(
         'domq-audit:Website-, SEO-, JSON-LD- & Security-Audit (--demo)'
@@ -5084,7 +5182,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       _describe -t domq-1-check '🌐 Domain-Checks (12)' g_check
       _describe -t domq-2-sec   '🛡️  Analyse & Sicherheit (15)' g_sec
       _describe -t domq-3-gen   '🧬 Generator & Serien (3)' g_gen
-      _describe -t domq-4-watch '👁️  Watchlist & Automation (4)' g_watch
+      _describe -t domq-4-watch '👁️  Watchlist & Automation (5)' g_watch
       _describe -t domq-5-sys   '⚙️  Verwaltung & System (18)' g_sys
       return 0
     fi
@@ -5101,7 +5199,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       zstyle ':completion:*:*:domq-*:*' group-name ''
       zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
       compdef _domq_zsh_commands -command- 2>/dev/null || true
-      compdef _domq_zsh_args domq domq-init domq-top domq-all domq-audit domq-bdio domq-caa domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-file domq-gen domq-help domq-history domq-info domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-sub domq-tech domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null || true
+      compdef _domq_zsh_args domq domq-init domq-top domq-all domq-audit domq-bdio domq-caa domq-card domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-expose domq-fav domq-portfolio domq-file domq-gen domq-help domq-history domq-info domq-mail domq-market domq-matrix domq-mcp domq-price domq-puny domq-qr domq-relax domq-release domq-rollback domq-score domq-set domq-lab domq-sha256 domq-social domq-ssl domq-stats domq-sub domq-tech domq-test domq-th domq-trace domq-typo domq-ui domq-uninstall domq-update domq-version domq-whois 2>/dev/null || true
     fi
   }
   _domq_register_zsh_comp

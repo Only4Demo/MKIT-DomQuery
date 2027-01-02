@@ -26,7 +26,7 @@ cols = [
     ("LAYER 3 · GENERATOR & WATCH", "#fbbf24", sorted(g_gen + g_watch)),
     ("LAYER 2 · SYSTEM & COCKPIT", "#c084fc", g_sys),
 ]
-total_cmds = sum(len(c[2]) for c in cols)
+total_cmds = len(valid_cmds)
 
 blocks = []
 for i, (title, col, clist) in enumerate(cols):

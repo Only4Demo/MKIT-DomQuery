@@ -2513,7 +2513,53 @@ function domq-combo   { Invoke-DomQRun ${function:Invoke-domqcomboCore} $args "c
 function domq-th      { Invoke-DomQRun ${function:Invoke-domqthCore} $args "th" }
 function domq-file    { Invoke-DomQRun ${function:Invoke-domqfileCore} $args "file" }
 function domq-gen     { Invoke-DomQRun ${function:Invoke-domqgenCore} $args "gen" }
+function Invoke-domqportfolioCore {
+    param([switch]$Help, [Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    if ($Help -or ($ArgsList -match '^(?i)(--help|-h|-help)$')) { Show-DomQCmdHelp "domq-portfolio"; return }
+    $pFile = Join-Path (Join-Path $env:USERPROFILE ".domquery") "portfolio.json"
+    $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
+    New-Item -ItemType Directory -Path (Split-Path $pFile -Parent) -Force | Out-Null
+    New-Item -ItemType Directory -Path $outDir -Force | Out-Null
+    $sub = if ($ArgsList.Count -gt 0 -and -not $ArgsList[0].StartsWith("-")) { $ArgsList[0].ToLower() } else { "list" }
+    $rest = if ($ArgsList.Count -gt 0 -and -not $ArgsList[0].StartsWith("-")) { $ArgsList[1..($ArgsList.Count-1)] } else { $ArgsList }
+    $dom = ""; $reg = "Unbekannt"; [double]$cost = 0; $tag = "default"; $fmt = "csv"; $asJson = $false
+    for ($i = 0; $i -lt $rest.Count; $i++) {
+        $a = $rest[$i]
+        if ($a -in @("--registrar","-r") -and $i+1 -lt $rest.Count) { $reg = $rest[++$i] }
+        elseif ($a -in @("--cost","-c") -and $i+1 -lt $rest.Count) { $cost = [double]($rest[++$i] -replace ",",".") }
+        elseif ($a -in @("--tag","-t") -and $i+1 -lt $rest.Count) { $tag = $rest[++$i] }
+        elseif ($a -eq "--file" -and $i+1 -lt $rest.Count) { $pFile = $rest[++$i] }
+        elseif ($a -eq "--html") { $fmt = "html" }
+        elseif ($a -eq "--json") { $asJson = $true }
+        elseif (-not $a.StartsWith("-") -and -not $dom) { $dom = $a.ToLower().TrimStart("@") }
+    }
+    if ($dom -and $dom -notmatch "\.") { $dom = "$dom.de" }
+    $items = @()
+    if (Test-Path $pFile) { try { $o = Get-Content $pFile -Raw -Encoding UTF8 | ConvertFrom-Json; if ($o.domains) { $items = @($o.domains) } } catch {} }
+    if ($sub -eq "add") {
+        if (-not $dom) { Write-Host "Verwendung: domq-portfolio add <domain.tld> [--registrar R] [--cost EUR] [--tag T]"; return }
+        $items = @($items | Where-Object { $_.domain -ne $dom }) + @([pscustomobject]@{ domain=$dom; registrar=$reg; cost=[Math]::Round($cost,2); tag=$tag; added=(Get-Date -Format "yyyy-MM-dd") })
+        @{ domains = @($items | Sort-Object domain) } | ConvertTo-Json -Depth 4 | Set-Content -Path $pFile -Encoding UTF8
+        Write-Host "✅ Portfolio aktualisiert: $dom ($reg · $cost €/Jahr)"
+    } elseif ($sub -in @("del","rm","remove")) {
+        $items = @($items | Where-Object { $_.domain -ne $dom })
+        @{ domains = $items } | ConvertTo-Json -Depth 4 | Set-Content -Path $pFile -Encoding UTF8
+        Write-Host "🗑️  Entfernt: $dom"
+    } elseif ($sub -eq "export") {
+        $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
+        $out = Join-Path $outDir "portfolio_${ts}.csv"
+        $lines = @("Domain;Registrar;Kosten_EUR_Jahr;Tag;Hinzugefuegt") + @($items | ForEach-Object { "$($_.domain);$($_.registrar);$($_.cost);$($_.tag);$($_.added)" })
+        Set-Content -Path $out -Value ($lines -join "`n") -Encoding UTF8
+        Write-Host "💾 Portfolio-Export gespeichert: $out ($($items.Count) Domains)"
+    } else {
+        if ($asJson) { @{ count=$items.Count; domains=$items } | ConvertTo-Json -Depth 4; return }
+        if ($items.Count -eq 0) { Write-Host "📭 Portfolio ist leer (domq-portfolio add <domain.tld>)."; return }
+        Write-Host "📁 DOMAIN-PORTFOLIO ($($items.Count) Domains)"
+        foreach ($x in $items) { Write-Host "  • $($x.domain) | $($x.registrar) | $($x.cost) €/J | #$($x.tag)" }
+    }
+}
 function domq-fav     { Invoke-DomQRun ${function:Invoke-domqfavCore} $args "fav" }
+function domq-portfolio { Invoke-DomQRun ${function:Invoke-domqportfolioCore} $args "portfolio" }
 function domq-test    {
     foreach ($a in $args) { if ("$a" -match '^(?i)(--help|-h|-help)$') { Show-DomQCmdHelp "domq-test"; return } } $script:DomQLastLog = ""; $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqtestCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter; $script:DomQLastLog = "" }
 function Invoke-domqrollbackCore {
@@ -2609,6 +2655,8 @@ function domq-help {
     Write-Host "     Beispiel: domq-export html domq-set mysamplename" -ForegroundColor DarkGray
     Write-Host " 28. domq-fav <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]" -ForegroundColor White
     Write-Host "     Beispiel: domq-fav add wunschname.de && domq-fav check" -ForegroundColor DarkGray
+    Write-Host " 29. domq-portfolio <add|list|audit|export|del> [domain] [--registrar R] [--cost EUR]" -ForegroundColor White
+    Write-Host "     Beispiel: domq-portfolio add domquery.de --registrar Artfiles --cost 12" -ForegroundColor DarkGray
     Write-Host ""
     Write-Host "⚙️  -> Verwaltung & System (13)" -ForegroundColor Cyan
     Write-Host " 29. domq-cache [-Clear]" -ForegroundColor White
@@ -2680,7 +2728,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq,domq-init,domq-top,domq-all,domq-audit,domq-bdio,domq-caa,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-mail,domq-market,domq-matrix,domq-mcp,domq-price,domq-puny,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-lab,domq-sha256,domq-social,domq-ssl,domq-stats,domq-sub,domq-tech,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq,domq-init,domq-top,domq-all,domq-audit,domq-bdio,domq-caa,domq-card,domq-check,domq-combo,domq-de,domq-diff,domq-dns,domq-dpma,domq-expire,domq-export,domq-expose,domq-fav,domq-portfolio,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-mail,domq-market,domq-matrix,domq-mcp,domq-price,domq-puny,domq-qr,domq-relax,domq-release,domq-rollback,domq-score,domq-set,domq-lab,domq-sha256,domq-social,domq-ssl,domq-stats,domq-sub,domq-tech,domq-test,domq-th,domq-trace,domq-typo,domq-ui,domq-uninstall,domq-update,domq-version,domq-wayback,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   $c = "$cmd"; if ($c -notmatch '^domq-') { $c = "domq-$c" }
   $opts = @('-Help','--help')
@@ -3063,6 +3111,7 @@ $script:DomQMeta = @{
     "domq-expire"    = "[👁️ Watchlist & Automation] Domain-Ablauf-Radar (Watchlist <= 60 Tage)"
     "domq-export"    = "[👁️ Watchlist & Automation] Pitch-Report exportieren (HTML/PDF/CSV/JSON/MD)"
     "domq-fav"       = "[👁️ Watchlist & Automation] Favoriten verwalten & überwachen"
+    "domq-portfolio" = "[👁️ Watchlist & Automation] Domain-Portfolio, Kosten & Bulk-Audit verwalten"
     "domq-help"      = "[⚙️ Verwaltung & System] Alle 47 Befehle & Beispiele anzeigen"
     "domq-mcp"       = "[⚙️ Verwaltung & System] MCP JSON-RPC 2.0 stdio-Server für lokale KI-Agenten"
     "domq-history"   = "[⚙️ Verwaltung & System] Verlauf & gefundene freie Domains (-Free)"

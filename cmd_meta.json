@@ -328,6 +328,20 @@
       "--help"
     ]
   ],
+  "domq-portfolio": [
+    "domq-portfolio <add|list|audit|export|del> [domain] [--registrar R] [--cost EUR]",
+    "Domain-Portfolio, Jahreskosten & Bulk-Audit verwalten",
+    [
+      "--registrar <Name>",
+      "--cost <EUR>",
+      "--tag <Tag>",
+      "--csv",
+      "--html",
+      "--compact",
+      "--json",
+      "--help"
+    ]
+  ],
   "domq-price": [
     "domq-price <Domain|TLD> [--json]",
     "TLD-Preisvergleich (DE/EU/USD-Richtwerte ohne Gewähr)",
